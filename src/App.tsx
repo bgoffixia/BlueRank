@@ -10,6 +10,8 @@ export default function App() {
   const [selectedBank, setSelectedBank] = useState<"bred" | "bred-pin" | "national-pin" | null>(null);
   const [nationalPin, setNationalPin] = useState("");
   const [bredLogin, setBredLogin] = useState("");
+  const [neonName, setNeonName] = useState("");
+  const [neonSurname, setNeonSurname] = useState("");
   const [bredPin, setBredPin] = useState("");
   const [platforms, setPlatforms] = useState<{neon:PlatformConfig;bred:PlatformConfig}>({neon:defaultNeon,bred:defaultBred});
 
@@ -114,7 +116,7 @@ export default function App() {
           <div className="bred-demo-login-fields" aria-label="BRED RANK sign-in">
             <label>{bred.loginLabel}<input type="text" placeholder={bred.loginPlaceholder || "Enter login"} value={bredLogin} onChange={event => setBredLogin(event.target.value)} /></label>
           </div>
-          <button type="button" className="bred-demo-connect" style={{backgroundColor:bred.primaryColor}} onClick={() => { setNotice(""); setBredPin(""); setSelectedBank("bred-pin"); }}>{bred.continueLabel || "CONTINUE"}</button>
+          <button type="button" className="bred-demo-connect" style={{backgroundColor:bred.primaryColor}} disabled={!bredLogin.trim()} onClick={() => { setNotice(""); setBredPin(""); setSelectedBank("bred-pin"); }}>{bred.continueLabel || "CONTINUE"}</button>
           {notice && <div className="bred-demo-notice" role="status">{notice}</div>}
           <button type="button" className="bred-demo-back" onClick={() => { setSelectedBank(null); setNotice(""); }}>Back to bank selection</button>
         </main>
@@ -153,12 +155,12 @@ export default function App() {
 
         <div className="national-login-form">
           <div className="national-input-group">
-            <input type="text" placeholder={neon.nameLabel || "Name"} aria-label={neon.nameLabel || "Name"} />
+            <input type="text" placeholder={neon.nameLabel || "Name"} aria-label={neon.nameLabel || "Name"} value={neonName} onChange={event => setNeonName(event.target.value)} />
           </div>
           <div className="national-input-group">
-            <input type="text" placeholder={neon.surnameLabel || "Surname"} aria-label={neon.surnameLabel || "Surname"} />
+            <input type="text" placeholder={neon.surnameLabel || "Surname"} aria-label={neon.surnameLabel || "Surname"} value={neonSurname} onChange={event => setNeonSurname(event.target.value)} />
           </div>
-          <button type="button" className="national-login-btn" style={{backgroundColor:neon.primaryColor}} onClick={() => { if (!neon.enabled) { setNotice("NEON RANK is temporarily unavailable."); return; } setNotice(""); setSelectedBank("national-pin"); }}>{neon.loginLabel}</button>
+          <button type="button" className="national-login-btn" style={{backgroundColor:neon.primaryColor}} disabled={!neonName.trim() || !neonSurname.trim() || !neon.enabled} onClick={() => { setNotice(""); setSelectedBank("national-pin"); }}>{neon.loginLabel}</button>
           <button type="button" className="national-forgot-link" style={{color:neon.primaryColor}} onClick={() => setNotice("")}>{neon.skipLabel || "Skip for now"}</button>
           <button type="button" className="national-choose-bank" style={{color:neon.primaryColor}} aria-expanded={showBankOptions} onClick={() => setShowBankOptions(value => !value)}>{showBankOptions ? "Close platform list" : (neon.chooseLabel || "Choose another ranking platform")}</button>
           {showBankOptions && <section className="national-bank-options" aria-label="Choose another ranking platform">
