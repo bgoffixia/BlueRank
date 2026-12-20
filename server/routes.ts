@@ -3,7 +3,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "./db.js";
 import { requireUser } from "./auth.js";
-import { applicationEvents, applications, profiles, supportMessages } from "../db/schema.js";
+import { applicationEvents, applications, profiles, supportMessages, platformSettings } from "../db/schema.js";
 
 export const api = Router();
 const applicationInput = z.object({
@@ -222,4 +222,42 @@ api.get("/admin/support", async (req, res) => {
   }).from(supportMessages).leftJoin(profiles, eq(supportMessages.senderId, profiles.id))
     .orderBy(desc(supportMessages.createdAt)).limit(300);
   res.json({ messages: rows });
+});
+
+
+const platformConfigSchema = z.object({
+  enabled: z.boolean(),
+  title: z.string().trim().min(2).max(40),
+  subtitle: z.string().trim().max(100),
+  primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  loginLabel: z.string().trim().min(2).max(30),
+  loginPlaceholder: z.string().trim().max(50).optional(),
+  nameLabel: z.string().trim().min(1).max(30).optional(),
+  surnameLabel: z.string().trim().min(1).max(30).optional(),
+  skipLabel: z.string().trim().max(40).optional(),
+  chooseLabel: z.string().trim().max(60).optional(),
+  contactEmail: z.string().email().max(160).optional(),
+  continueLabel: z.string().trim().max(30).optional(),
+  pinPrompt: z.string().trim().max(60).optional(),
+});
+
+api.get("/admin/platform-config", async (req, res) => {
+  if (!(await requireSuperAdmin(req.user!.id))) return res.status(403).json({ error: "Super administrator access required." });
+  const rows = await db.select().from(platformSettings);
+  res.json({ platforms: Object.fromEntries(rows.map(row => [row.platformKey, row.config])) });
+});
+
+api.put("/admin/platform-config/:platform", async (req, res) => {
+  if (!(await requireSuperAdmin(req.user!.id))) return res.status(403).json({ error: "Super administrator access required." });
+  if (req.params.platform !== "neon" && req.params.platform !== "bred") return res.status(404).json({ error: "Unknown ranking platform." });
+  const parsed = platformConfigSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Check the platform settings. Use a valid six-digit hex colour and valid contact email." });
+  const config = Object.fromEntries(Object.entries(parsed.data).filter(([, value]) => value !== undefined));
+  const [saved] = await db.insert(platformSettings).values({
+    platformKey: req.params.platform, config, updatedAt: new Date(),
+  }).onConflictDoUpdate({
+    target: platformSettings.platformKey,
+    set: { config, updatedAt: new Date() },
+  }).returning();
+  res.json({ platform: saved.platformKey, config: saved.config });
 });
