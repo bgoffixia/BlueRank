@@ -157,3 +157,27 @@ body:has(.national-screen),body:has(.bred-demo-screen),body:has(.bsp-demo-screen
 .bred-pin-footer{display:flex;justify-content:space-between;align-items:center;padding:0 6px;margin-top:24px}
 .bred-pin-forgot{color:#23275a;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .bred-pin-footer button{padding:11px 30px;border:1px solid #2c2f5b59;border-radius:999px;background:transparent;color:#23275a;font-size:14px}
+
+/* National Bank second-page visual demo; no PIN is entered, stored, or transmitted */
+.national-pin-screen{width:100%;min-height:100vh;min-height:100svh;margin:0 auto;padding:20px 26px 36px;background:#16a34a;color:#fff;display:flex;flex-direction:column;justify-content:space-between;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body:has(.national-pin-screen){background:#0b1411}
+.national-pin-topbar{display:flex;justify-content:space-between;align-items:flex-start;padding-top:8px}
+.national-pin-menu{display:flex;flex-direction:column;gap:4.5px;padding:4px;border:0;background:none}
+.national-pin-menu span{width:22px;height:2.5px;border-radius:2px;background:#fff}
+.national-pin-language{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:16px;font-weight:500}
+.national-pin-language svg{width:24px;height:24px;border-radius:50%;overflow:hidden}
+.national-pin-caret{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:5px solid #fff}
+.national-pin-main{display:flex;flex:1;flex-direction:column;align-items:center;margin:24px auto 0;width:min(100%,360px);text-align:center}
+.national-pin-demo-label{margin:0 0 26px;padding:7px 10px;border:1px solid #ffffffa6;border-radius:5px;font-size:10px;font-weight:850;letter-spacing:.45px}
+.national-pin-main h1{margin:0 0 12px;font-size:20px;font-weight:500;letter-spacing:.2px}
+.national-pin-safety{max-width:300px;margin:0 0 35px;font-size:11px;line-height:1.5;color:#eaffef}
+.national-pin-slots{display:flex;justify-content:center;gap:18px;min-height:44px;margin-bottom:18px}
+.national-pin-slots span{width:28px;height:30px;border-bottom:2px solid #ffffffdf}
+.national-pin-divider{width:100%;height:1px;background:#ffffff40;margin-bottom:30px}
+.national-pin-keypad{display:grid;grid-template-columns:repeat(3,68px);gap:20px 26px;justify-content:center}
+.national-pin-keypad button{width:68px;height:68px;border:0;border-radius:50%;background:#ffffff24;color:#fff;font-size:24px;font-weight:600}
+.national-pin-keypad button:disabled{opacity:.7;cursor:not-allowed}
+.national-pin-notice{margin-top:18px;padding:9px 12px;border:1px solid #ffffff70;border-radius:7px;font-size:11px}
+.national-pin-footer{display:flex;justify-content:space-between;align-items:center;padding-top:28px}
+.national-pin-footer button{border:0;background:none;color:#fff;font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media(max-width:360px){.national-pin-screen{padding-left:18px;padding-right:18px}.national-pin-keypad{gap:16px 18px}.national-pin-keypad button{width:62px;height:62px}}
