@@ -3,6 +3,8 @@ import helmet from "helmet";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { api } from "./routes.js";
+import { db } from "./db.js";
+import { platformSettings } from "../db/schema.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -25,6 +27,18 @@ app.get("/api/health", (_req, res) => {
 
 app.get("/api/config", (_req, res) => {
   res.json({ appName: "BlueRank", authConfigured: Boolean(process.env.NEON_AUTH_URL) });
+});
+
+
+app.get("/api/platform-config", async (_req, res) => {
+  try {
+    const rows = await db.select().from(platformSettings);
+    const platforms = Object.fromEntries(rows.map(row => [row.platformKey, row.config]));
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ platforms });
+  } catch {
+    res.status(503).json({ error: "Platform settings are temporarily unavailable." });
+  }
 });
 
 app.use("/api", api);
