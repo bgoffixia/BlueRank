@@ -9,10 +9,11 @@ type Application = {
   updatedAt: string;
 };
 
-const categories = [
-  { icon: "01", title: "Professional services", detail: "For independent professionals and service teams." },
-  { icon: "02", title: "Business enrollment", detail: "For registered businesses and organizations." },
-  { icon: "03", title: "Community programs", detail: "For eligible community and partner initiatives." },
+const enrollmentApps = [
+  { icon: "01", title: "NATIONAL RANK", detail: "Start with the main National Rank enrollment pathway." },
+  { icon: "02", title: "BLOD RANK", detail: "Explore the BLOD RANK enrollment pathway." },
+  { icon: "03", title: "PSP RANK", detail: "Explore the PSP RANK enrollment pathway." },
+  { icon: "04", title: "ANG RANK", detail: "Explore the ANG RANK enrollment pathway." },
 ];
 
 const statusLabel: Record<string, string> = {
@@ -33,7 +34,9 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [userEmail, setUserEmail] = useState("");
   const [applications, setApplications] = useState<Application[]>([]);
-  const [category, setCategory] = useState("Professional services");
+  const [category, setCategory] = useState("NATIONAL RANK");
+  const [selectedEnrollmentApp, setSelectedEnrollmentApp] = useState("NATIONAL RANK");
+  const [enrollmentStep, setEnrollmentStep] = useState<"choose" | "alternatives" | "details">("choose");
 
   async function getAccessToken(): Promise<string> {
     if (!authClient) throw new Error("BlueRank authentication is unavailable. Please refresh and sign in again.");
@@ -206,9 +209,32 @@ export default function App() {
       {!verificationPending && <p className="auth-switch">{mode === "signup" ? "Already registered?" : "New to BlueRank?"} <button onClick={() => setMode(mode === "signup" ? "signin" : "signup")}>{mode === "signup" ? "Sign in" : "Create an account"}</button></p>}
     </section>}
 
+    {!userEmail && <section className="enrollment-start" aria-label="Choose an enrollment application">
+      <div className="section-kicker">WELCOME TO BLUERANK ENROLLMENT</div>
+      {enrollmentStep === "choose" && <>
+        <div className="enrollment-start-head"><div><h1>Choose your application</h1><p>Begin with NATIONAL RANK, or choose another enrollment pathway.</p></div><span className="enrollment-tag">STEP 1 OF 2</span></div>
+        <article className="enrollment-feature">
+          <div className="enrollment-feature-icon">N</div>
+          <div className="enrollment-feature-copy"><span className="enrollment-label">INITIAL APPLICATION</span><h2>NATIONAL RANK</h2><p>Continue with the main BlueRank enrollment application.</p></div>
+          <button className="primary" onClick={() => { setSelectedEnrollmentApp("NATIONAL RANK"); setCategory("NATIONAL RANK"); setEnrollmentStep("details"); }}>Next <span>→</span></button>
+        </article>
+        <button className="choose-another" onClick={() => setEnrollmentStep("alternatives")}>Choose another app <span>→</span></button>
+      </>}
+      {enrollmentStep === "alternatives" && <>
+        <div className="enrollment-start-head"><div><h1>Choose another app</h1><p>Select one of the other available enrollment pathways.</p></div><button className="back-link" onClick={() => setEnrollmentStep("choose")}>← Back</button></div>
+        <div className="enrollment-options">{enrollmentApps.slice(1).map(app => <button className="enrollment-option" key={app.title} onClick={() => { setSelectedEnrollmentApp(app.title); setCategory(app.title); setEnrollmentStep("details"); }}><span className="enrollment-option-number">{app.icon}</span><span><b>{app.title}</b><small>{app.detail}</small></span><span className="option-arrow">→</span></button>)}</div>
+      </>}
+      {enrollmentStep === "details" && <>
+        <div className="enrollment-start-head"><div><h1>{selectedEnrollmentApp}</h1><p>You have selected this enrollment application. You can continue when you are ready.</p></div><span className="enrollment-tag">SELECTED</span></div>
+        <div className="selected-app-summary"><span className="selected-check">✓</span><div><b>{selectedEnrollmentApp}</b><small>Your selected application pathway</small></div></div>
+        <div className="enrollment-detail-actions"><button className="back-link" onClick={() => setEnrollmentStep(selectedEnrollmentApp === "NATIONAL RANK" ? "choose" : "alternatives")}>← Change application</button><button className="primary" onClick={() => { setMode("signup"); setShowAuth(true); }}>Continue to application <span>→</span></button></div>
+        <p className="enrollment-auth-note">You do not need to sign in to choose an application. An account will be requested when you continue to save or submit your application.</p>
+      </>}
+    </section>}
+
     {userEmail && <section className="dashboard-panel">
       <div className="dashboard-head"><div><div className="section-kicker">APPLICANT PORTAL</div><h2>Your applications</h2><p>Signed in as {userEmail}</p></div><button className="primary" onClick={createApplication} disabled={busy}>Start application +</button></div>
-      <div className="new-application"><label>Application category<select value={category} onChange={e => setCategory(e.target.value)}>{categories.map(item => <option key={item.title}>{item.title}</option>)}</select></label></div>
+      <div className="new-application"><label>Application category<select value={category} onChange={e => setCategory(e.target.value)}>{enrollmentApps.map(item => <option key={item.title}>{item.title}</option>)}</select></label></div>
       {applications.length === 0 ? <div className="empty-state">You have no applications yet. Start an application to create your first draft.</div> : <div className="application-list">{applications.map(item => <article className="application-item" key={item.id}><div><b>{item.category}</b><small>Reference: {item.id.slice(0, 8).toUpperCase()}</small></div><span className={`application-status ${item.status}`}>{statusLabel[item.status] ?? item.status}</span></article>)}</div>}
     </section>}
 
@@ -238,7 +264,7 @@ export default function App() {
 
       <section className="programs section" id="programs">
         <div className="section-kicker">FIND YOUR ROUTE</div><div className="section-head"><h2>Explore enrollment options</h2><p>Choose a category to learn about the application path and its requirements.</p></div>
-        <div className="cards">{categories.map(item => <article className="program-card" key={item.title}><div className="card-number">{item.icon}</div><h3>{item.title}</h3><p>{item.detail}</p><button className="category-link" onClick={() => { setCategory(item.title); if (!userEmail) { setMode("signup"); setShowAuth(true); } else document.getElementById("programs")?.scrollIntoView({ behavior: "smooth" }); }}>Choose this category ↗</button></article>)}</div>
+        <div className="cards">{enrollmentApps.map(item => <article className="program-card" key={item.title}><div className="card-number">{item.icon}</div><h3>{item.title}</h3><p>{item.detail}</p><button className="category-link" onClick={() => { setSelectedEnrollmentApp(item.title); setCategory(item.title); if (!userEmail) setEnrollmentStep("details"); else document.getElementById("programs")?.scrollIntoView({ behavior: "smooth" }); }}>Choose this app ↗</button></article>)}</div>
       </section>
 
       <section className="process section" id="process"><div className="section-kicker">SIMPLE BY DESIGN</div><h2>From first step to final update.</h2><div className="steps"><div><b>01</b><h3>Create your account</h3><p>Register a BlueRank account and verify your email address.</p></div><div><b>02</b><h3>Complete your application</h3><p>Save a draft, provide the required details, and submit when ready.</p></div><div><b>03</b><h3>Track your progress</h3><p>Check status updates and respond to messages in your portal.</p></div></div></section>
