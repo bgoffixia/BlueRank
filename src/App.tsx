@@ -35,15 +35,29 @@ export default function App() {
   const [applications, setApplications] = useState<Application[]>([]);
   const [category, setCategory] = useState("Professional services");
 
-  async function loadDashboard() {
-    if (!authClient) return;
-    const token = await authClient.getJWTToken?.();
-    if (!token) return;
-    const response = await fetch("/api/applications", { headers: { Authorization: `Bearer ${token}` } });
-    if (response.ok) {
-      const data = await response.json();
-      setApplications(data.applications ?? []);
+  async function getAccessToken(): Promise<string> {
+    if (!authClient) throw new Error("BlueRank authentication is unavailable. Please refresh and sign in again.");
+    const directToken = await authClient.getJWTToken?.();
+    if (typeof directToken === "string" && directToken.length > 0) return directToken;
+    const result = await authClient.getSession();
+    const session = result?.data ?? result;
+    const sessionToken = session?.session?.token ?? session?.token;
+    if (typeof sessionToken === "string" && sessionToken.length > 0) return sessionToken;
+    throw new Error("Your BlueRank session could not provide an access token. Please sign out and sign in again.");
+  }
+
+  async function loadDashboard(): Promise<void> {
+    const token = await getAccessToken();
+    const response = await fetch("/api/applications", {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      throw new Error(body.error || `Applicant portal request failed (HTTP ${response.status}). Please refresh or sign in again.`);
     }
+    const data = await response.json();
+    setApplications(Array.isArray(data.applications) ? data.applications : []);
   }
 
   useEffect(() => {
@@ -56,7 +70,11 @@ export default function App() {
         const currentUser = session?.user;
         if (active && currentUser?.email) {
           setUserEmail(currentUser.email);
-          await loadDashboard();
+          try {
+            await loadDashboard();
+          } catch (error) {
+            if (active) setNotice(error instanceof Error ? error.message : "Your applications could not be loaded. Please refresh and try again.");
+          }
         }
       } catch {
         // A missing session is the normal signed-out state.
@@ -85,8 +103,12 @@ export default function App() {
         if (result?.error) throw new Error(result.error.message || "Sign in failed.");
         setUserEmail(email);
         setShowAuth(false);
-        await loadDashboard();
-        setNotice("You are signed in to BlueRank.");
+        try {
+          await loadDashboard();
+          setNotice("You are signed in to BlueRank.");
+        } catch (error) {
+          setNotice(error instanceof Error ? error.message : "You are signed in, but your applications could not be loaded. Please refresh.");
+        }
       }
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Authentication failed. Please try again.");
@@ -132,8 +154,7 @@ export default function App() {
     if (!authClient) return;
     setBusy(true);
     try {
-      const token = await authClient.getJWTToken?.();
-      if (!token) throw new Error("Please sign in again to continue.");
+      const token = await getAccessToken();
       const response = await fetch("/api/applications", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
