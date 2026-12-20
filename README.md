@@ -15,19 +15,24 @@ BlueRank is an independent application-enrollment and case-management portal. It
 - Node.js 20+, TypeScript, Express 5
 - React + Vite
 - Neon PostgreSQL + Drizzle ORM
-- Neon Auth for registration, email verification, sessions, and recovery
+- Neon Managed Auth via `@neon/auth`
 
 ## Local setup
 1. Copy `.env.example` to `.env`.
-2. Create a Neon project and enable Neon Auth.
+2. Create a Neon project, enable Managed Auth, and add `http://localhost:5173` and `https://infomail.click` as trusted origins.
 3. Set `DATABASE_URL` and `VITE_NEON_AUTH_URL` from your Neon project.
 4. Install dependencies with `npm install`.
 5. Run `npm run dev`.
 
-Neon Auth SDK wiring is intentionally isolated until the project's Neon Auth endpoint and supported SDK configuration are confirmed. Do not replace it with a custom password table.
+The auth client is initialized in `src/auth.ts`. Registration and sign-in screens, protected application APIs, and server-side session/JWT verification still need to be completed before accepting real applicants. Do not expose `DATABASE_URL` to browser code or enable write endpoints before auth verification and authorization checks are in place.
+
+## Database
+- Schema source: `db/schema.ts`
+- Generate migrations: `npm run db:generate`
+- Apply migrations: `npm run db:migrate`
 
 ## Environment
 See [`.env.example`](.env.example). Never commit real credentials.
 
 ## Production
-Target domain: **https://infomail.click**. Configure DNS/TLS and deployment platform separately; this repository does not claim that domain is already connected or deployed.
+Target domain: **https://infomail.click**. Configure DNS/TLS and deployment separately. No production deployment or domain connection is claimed by this repository scaffold.
