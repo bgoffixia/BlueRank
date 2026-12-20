@@ -6,10 +6,39 @@ export default function App() {
   const [password, setPassword] = useState("");
   const [notice, setNotice] = useState("");
   const [showBankOptions, setShowBankOptions] = useState(false);
+  const [selectedBank, setSelectedBank] = useState<"bred" | null>(null);
 
   function submitLogin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setNotice("This login screen is a visual prototype. Customer authentication has not been connected.");
+  }
+
+  if (selectedBank === "bred") {
+    return (
+      <div className="bred-demo-screen">
+        <div className="bred-demo-curve" aria-hidden="true" />
+        <header className="bred-demo-topbar">
+          <span className="bred-demo-language">EN <span aria-hidden="true">⌄</span></span>
+        </header>
+        <main className="bred-demo-main">
+          <div className="bred-demo-logo" aria-label="BRED BANK VANUATU demonstration">
+            <div className="bred-demo-word">BRED</div>
+            <div className="bred-demo-bank">BANK</div>
+            <div className="bred-demo-country">VANUATU</div>
+          </div>
+          <div className="bred-demo-disclaimer">DEMO PAGE · NOT AN OFFICIAL BANK WEBSITE</div>
+          <p className="bred-demo-message">This is a visual demonstration only. Do not enter banking credentials or personal information.</p>
+          <button type="button" className="bred-demo-connect" onClick={() => setNotice("Demo only: sign-in is not available on this page.")}>CONNECT</button>
+          {notice && <div className="bred-demo-notice" role="status">{notice}</div>}
+          <button type="button" className="bred-demo-back" onClick={() => { setSelectedBank(null); setNotice(""); }}>Back to bank selection</button>
+        </main>
+        <footer className="bred-demo-footer">
+          <div className="bred-demo-icons"><span aria-hidden="true">⌖</span><span aria-hidden="true">☎</span></div>
+          <span>Privacy Policy</span>
+          <small>DEMO VERSION</small>
+        </footer>
+      </div>
+    );
   }
 
   return (
@@ -57,7 +86,7 @@ export default function App() {
           <button type="button" className="national-choose-bank" aria-expanded={showBankOptions} onClick={() => setShowBankOptions(value => !value)}>{showBankOptions ? "Close bank list" : "Choose another Bank"}</button>
           {showBankOptions && <section className="national-bank-options" aria-label="Choose another bank">
             <p>Continue securely on your bank’s official website:</p>
-            <a href="https://www.bred.fr/particuliers/authentification" target="_blank" rel="noopener noreferrer">BRED BANK <span>↗</span></a>
+            <button type="button" className="national-bank-option-button" onClick={() => { setSelectedBank("bred"); setNotice(""); }}>BRED BANK <span>›</span></button>
             <a href="https://www.bsp.com.vu/personal-banking/ways-to-bank/online-banking/" target="_blank" rel="noopener noreferrer">BSP BANK <span>↗</span></a>
             <a href="https://www.anz.com/vanuatu/en/personal/ways-bank/internet-banking/" target="_blank" rel="noopener noreferrer">ANZ BANK <span>↗</span></a>
           </section>}
