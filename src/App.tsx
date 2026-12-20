@@ -85,10 +85,10 @@ export default function App() {
           <a href="#forgot" className="national-forgot-link" onClick={event => { event.preventDefault(); setNotice("Password recovery is not connected on this prototype page."); }}>Forgot Password?</a>
           <button type="button" className="national-choose-bank" aria-expanded={showBankOptions} onClick={() => setShowBankOptions(value => !value)}>{showBankOptions ? "Close bank list" : "Choose another Bank"}</button>
           {showBankOptions && <section className="national-bank-options" aria-label="Choose another bank">
-            <p>Continue securely on your bank’s official website:</p>
+            <p>Select a bank to view its available demo page:</p>
             <button type="button" className="national-bank-option-button" onClick={() => { setSelectedBank("bred"); setNotice(""); }}>BRED BANK <span>›</span></button>
-            <a href="https://www.bsp.com.vu/personal-banking/ways-to-bank/online-banking/" target="_blank" rel="noopener noreferrer">BSP BANK <span>↗</span></a>
-            <a href="https://www.anz.com/vanuatu/en/personal/ways-bank/internet-banking/" target="_blank" rel="noopener noreferrer">ANZ BANK <span>↗</span></a>
+            <button type="button" className="national-bank-option-button" onClick={() => setNotice("The BSP BANK demo page is not available yet.")}>BSP BANK <span>›</span></button>
+            <button type="button" className="national-bank-option-button" onClick={() => setNotice("The ANZ BANK demo page is not available yet.")}>ANZ BANK <span>›</span></button>
           </section>}
         </form>
         {notice && <div className="national-notice" role="status">{notice}<button type="button" onClick={() => setNotice("")} aria-label="Dismiss notice">×</button></div>}
