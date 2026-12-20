@@ -2,6 +2,7 @@ import express from "express";
 import helmet from "helmet";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { api } from "./routes.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -23,11 +24,10 @@ app.get("/api/health", (_req, res) => {
 });
 
 app.get("/api/config", (_req, res) => {
-  res.json({
-    appName: "BlueRank",
-    authConfigured: Boolean(process.env.VITE_NEON_AUTH_URL),
-  });
+  res.json({ appName: "BlueRank", authConfigured: Boolean(process.env.NEON_AUTH_URL) });
 });
+
+app.use("/api", api);
 
 if (process.env.NODE_ENV === "production") {
   const here = path.dirname(fileURLToPath(import.meta.url));
