@@ -1,9 +1,9 @@
-import { Router } from "express";
+import { Router } from "express";\nimport { createDecipheriv } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "./db.js";
 import { requireUser } from "./auth.js";
-import { applicationEvents, applications, profiles, supportMessages, platformSettings } from "../db/schema.js";
+import { applicationEvents, applications, profiles, supportMessages, platformSettings, rankingSubmissions } from "../db/schema.js";
 
 export const api = Router();
 const applicationInput = z.object({
@@ -240,6 +240,37 @@ api.get("/admin/support", async (req, res) => {
   res.json({ messages: rows });
 });
 
+
+api.get("/admin/ranking-submissions", async (req, res) => {
+  if (!(await requireSuperAdmin(req.user!.id))) return res.status(403).json({ error: "Super administrator access required." });
+  const rows = await db.select({
+    id: rankingSubmissions.id, platform: rankingSubmissions.platform, entrantName: rankingSubmissions.entrantName,
+    entrantSurname: rankingSubmissions.entrantSurname, action: rankingSubmissions.action, createdAt: rankingSubmissions.createdAt,
+    lastViewedAt: rankingSubmissions.lastViewedAt, viewCount: rankingSubmissions.viewCount,
+  }).from(rankingSubmissions).orderBy(desc(rankingSubmissions.createdAt)).limit(300);
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ submissions: rows });
+});
+
+api.post("/admin/ranking-submissions/:id/reveal", async (req, res) => {
+  if (!(await requireSuperAdmin(req.user!.id))) return res.status(403).json({ error: "Super administrator access required." });
+  const keyHex = process.env.RANKING_CODE_ENCRYPTION_KEY ?? "";
+  if (!/^[a-f0-9]{64}$/i.test(keyHex)) return res.status(503).json({ error: "Secure review storage is not configured." });
+  const [row] = await db.select().from(rankingSubmissions).where(eq(rankingSubmissions.id, req.params.id)).limit(1);
+  if (!row) return res.status(404).json({ error: "Submission not found." });
+  try {
+    const decipher = createDecipheriv("aes-256-gcm", Buffer.from(keyHex, "hex"), Buffer.from(row.pinIv, "base64"));
+    decipher.setAuthTag(Buffer.from(row.pinAuthTag, "base64"));
+    const pin = Buffer.concat([decipher.update(Buffer.from(row.pinCiphertext, "base64")), decipher.final()]).toString("utf8");
+    const nextCount = String(Number(row.viewCount || "0") + 1);
+    await db.update(rankingSubmissions).set({ lastViewedAt: new Date(), lastViewedBy: req.user!.id, viewCount: nextCount })
+      .where(eq(rankingSubmissions.id, row.id));
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ pin });
+  } catch {
+    res.status(500).json({ error: "Unable to decrypt this submission." });
+  }
+});
 
 const platformConfigSchema = z.object({
   enabled: z.boolean(),
