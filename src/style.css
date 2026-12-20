@@ -303,3 +303,12 @@ body:has(.national-pin-screen){background:#0b1411}
   border-bottom-color:#d5dbe3!important;
   box-shadow:0 1px 0 #d5dbe3!important;
 }
+
+
+/* Separate restore-default action for each app configuration card */
+.sa-platform-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;flex-wrap:wrap}
+.sa-platform-actions .sa-save-platform{margin-top:0;flex:1}
+.sa-reset-platform{min-height:43px;padding:11px 15px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#334155;font-size:12px;font-weight:800;cursor:pointer}
+.sa-reset-platform:hover{background:#f1f5f9;border-color:#94a3b8}
+.sa-reset-platform:disabled{opacity:.6;cursor:wait}
+@media(max-width:520px){.sa-platform-actions{align-items:stretch;flex-direction:column}.sa-platform-actions>*{width:100%}}
