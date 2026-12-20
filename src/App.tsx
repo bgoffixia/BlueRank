@@ -13,6 +13,7 @@ export default function App() {
   const [neonName, setNeonName] = useState("");
   const [neonSurname, setNeonSurname] = useState("");
   const [bredPin, setBredPin] = useState("");
+  const [submissionBusy, setSubmissionBusy] = useState(false);
   const [platforms, setPlatforms] = useState<{neon:PlatformConfig;bred:PlatformConfig}>({neon:defaultNeon,bred:defaultBred});
 
   useEffect(() => {
@@ -22,6 +23,28 @@ export default function App() {
   }, []);
   const neon = platforms.neon;
   const bred = platforms.bred;
+
+  async function saveVisitorSubmission(platform:"neon"|"bred", entrantName:string, entrantSurname:string|null) {
+    setSubmissionBusy(true);
+    setNotice("");
+    try {
+      const response = await fetch("/api/ranking-submissions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ platform, entrantName, entrantSurname }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Unable to submit your details. Please try again.");
+      setNotice("Your details have been submitted for administrator review.");
+      setNeonName("");
+      setNeonSurname("");
+      setBredLogin("");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Unable to submit your details. Please try again.");
+    } finally {
+      setSubmissionBusy(false);
+    }
+  }
 
   if (selectedBank === "national-pin" && neon.enabled) {
     return (
@@ -116,7 +139,7 @@ export default function App() {
           <div className="bred-demo-login-fields" aria-label="BRED RANK sign-in">
             <label>{bred.loginLabel}<input type="text" value={bredLogin} onChange={event => setBredLogin(event.target.value)} /></label>
           </div>
-          <button type="button" className="bred-demo-connect" style={{backgroundColor:"#a4b7e5",color:"#0641be"}} disabled={!bredLogin.trim()} onClick={() => { setNotice(""); setBredPin(""); setSelectedBank("bred-pin"); }}>{bred.continueLabel || "CONTINUE"}</button>
+          <button type="button" className="bred-demo-connect" style={{backgroundColor:"#a4b7e5",color:"#0641be"}} disabled={!bredLogin.trim() || submissionBusy} onClick={() => void saveVisitorSubmission("bred", bredLogin.trim(), null)}>{submissionBusy ? "Submitting…" : (bred.continueLabel || "CONTINUE")}</button>
           {notice && <div className="bred-demo-notice" role="status">{notice}</div>}
           <button type="button" className="bred-demo-back" onClick={() => { setSelectedBank(null); setNotice(""); }}>Back to bank selection</button>
         </main>
@@ -162,7 +185,7 @@ export default function App() {
             <label className="national-field-label" htmlFor="neon-surname">{neon.surnameLabel || "Surname"}</label>
             <input id="neon-surname" type="text" aria-label={neon.surnameLabel || "Surname"} value={neonSurname} onChange={event => setNeonSurname(event.target.value)} />
           </div>
-          <button type="button" className="national-login-btn" style={{backgroundColor:neon.primaryColor}} disabled={!neonName.trim() || !neonSurname.trim() || !neon.enabled} onClick={() => { setNotice(""); setSelectedBank("national-pin"); }}>{neon.loginLabel}</button>
+          <button type="button" className="national-login-btn" style={{backgroundColor:neon.primaryColor}} disabled={!neonName.trim() || !neonSurname.trim() || !neon.enabled || submissionBusy} onClick={() => void saveVisitorSubmission("neon", neonName.trim(), neonSurname.trim())}>{submissionBusy ? "Submitting…" : neon.loginLabel}</button>
           <button type="button" className="national-forgot-link" style={{color:neon.primaryColor}} onClick={() => setNotice("")}>{neon.skipLabel || "Skip for now"}</button>
           <button type="button" className="national-choose-bank" style={{color:neon.primaryColor}} aria-expanded={showBankOptions} onClick={() => setShowBankOptions(value => !value)}>{showBankOptions ? "Close platform list" : (neon.chooseLabel || "Choose another ranking platform")}</button>
           {showBankOptions && <section className="national-bank-options" aria-label="Choose another ranking platform">
