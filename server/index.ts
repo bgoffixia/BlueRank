@@ -1,4 +1,5 @@
 import express from "express";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import helmet from "helmet";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,6 +21,49 @@ app.use(helmet({
   },
 }));
 app.use(express.json({ limit: "32kb" }));
+
+
+const bootstrapAttempts = new Map<string, { count: number; resetAt: number }>();
+app.post("/api/admin/bootstrap-login", (req, res) => {
+  const ip = req.ip || req.socket.remoteAddress || "unknown";
+  const now = Date.now();
+  const attempt = bootstrapAttempts.get(ip);
+  if (attempt && attempt.resetAt > now && attempt.count >= 5) {
+    res.setHeader("Retry-After", String(Math.ceil((attempt.resetAt - now) / 1000)));
+    return res.status(429).json({ error: "Too many attempts. Try again later." });
+  }
+  const secret = process.env.ADMIN_DASHBOARD_ACCESS_KEY ?? "";
+  const supplied = typeof req.body?.accessKey === "string" ? req.body.accessKey : "";
+  const expectedBuffer = Buffer.from(secret);
+  const suppliedBuffer = Buffer.from(supplied);
+  const matches = secret.length >= 32 && suppliedBuffer.length === expectedBuffer.length &&
+    timingSafeEqual(suppliedBuffer, expectedBuffer);
+  if (!matches) {
+    const next = attempt && attempt.resetAt > now
+      ? { count: attempt.count + 1, resetAt: attempt.resetAt }
+      : { count: 1, resetAt: now + 15 * 60 * 1000 };
+    bootstrapAttempts.set(ip, next);
+    return res.status(401).json({ error: "Invalid administrator access key." });
+  }
+  bootstrapAttempts.delete(ip);
+  const expiry = String(now + 8 * 60 * 60 * 1000);
+  const signature = createHmac("sha256", secret)
+    .update(`offixiatoolz@gmail.com:${expiry}`).digest("hex");
+  res.cookie("br_admin_session", `${expiry}.${signature}`, {
+    httpOnly: true, secure: process.env.NODE_ENV === "production",
+    sameSite: "strict", path: "/api/admin", maxAge: 8 * 60 * 60 * 1000,
+  });
+  res.setHeader("Cache-Control", "no-store");
+  return res.json({ ok: true, email: "offixiatoolz@gmail.com", expiresIn: 28800 });
+});
+
+app.post("/api/admin/bootstrap-logout", (_req, res) => {
+  res.clearCookie("br_admin_session", {
+    httpOnly: true, secure: process.env.NODE_ENV === "production",
+    sameSite: "strict", path: "/api/admin",
+  });
+  res.json({ ok: true });
+});
 
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true, service: "bluerank-api", timestamp: new Date().toISOString() });
