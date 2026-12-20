@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from "react";
-import { authClient } from "./auth";
 
 type Tab = "overview" | "applications" | "users" | "support" | "platforms";
 type PlatformConfig = {
@@ -19,8 +18,7 @@ const defaults = {
 
 export default function SuperAdmin() {
   const [tab,setTab]=useState<Tab>("overview");
-  const [email,setEmail]=useState("");
-  const [password,setPassword]=useState("");
+  const [accessKey,setAccessKey]=useState("");
   const [signedIn,setSignedIn]=useState(false);
   const [loading,setLoading]=useState(true);
   const [busy,setBusy]=useState(false);
@@ -33,19 +31,12 @@ export default function SuperAdmin() {
   const [platforms,setPlatforms]=useState<{neon:PlatformConfig;bred:PlatformConfig}>(defaults);
   const [savingPlatform,setSavingPlatform]=useState("");
 
-  const token=useCallback(async()=>{
-    if(!authClient)throw new Error("Neon Auth is not configured.");
-    const jwt=await authClient.getJWTToken();
-    if(!jwt)throw new Error("Your session has expired. Sign in again.");
-    return jwt;
-  },[]);
   const request=useCallback(async(path:string,options:RequestInit={})=>{
-    const jwt=await token();
-    const response=await fetch(path,{...options,headers:{"Content-Type":"application/json","Authorization":`Bearer ${jwt}`,...(options.headers??{})}});
+    const response=await fetch(path,{...options,credentials:"include",headers:{"Content-Type":"application/json",...(options.headers??{})}});
     const data=await response.json().catch(()=>({}));
     if(!response.ok)throw new Error(data.error||"The request could not be completed.");
     return data;
-  },[token]);
+  },[]);
 
   const load=useCallback(async()=>{
     setBusy(true);setError("");
@@ -65,28 +56,20 @@ export default function SuperAdmin() {
     finally{setBusy(false);setLoading(false);}
   },[request]);
 
-  useEffect(()=>{
-    let active=true;
-    if(!authClient){setLoading(false);setError("Neon Auth is not configured.");return;}
-    authClient.getSession().then(result=>{
-      if(active&&result.data)void load();
-      else if(active)setLoading(false);
-    }).catch(()=>{if(active)setLoading(false);});
-    return()=>{active=false;};
-  },[load]);
+  useEffect(()=>{ void load(); },[load]);
 
   async function signIn(event:React.FormEvent){
     event.preventDefault();setBusy(true);setError("");
     try{
-      if(!authClient)throw new Error("Neon Auth is not configured.");
-      const result=await authClient.signIn.email({email,password});
-      if(result.error)throw new Error(result.error.message||"Sign in failed.");
-      setPassword("");await load();
+      await request("/api/admin/bootstrap-login",{method:"POST",body:JSON.stringify({accessKey})});
+      setAccessKey("");
+      await load();
     }catch(e){setError(e instanceof Error?e.message:"Unable to sign in.");}
     finally{setBusy(false);}
   }
   async function signOut(){
-    await authClient?.signOut();setSignedIn(false);setOverview(null);
+    try{await request("/api/admin/bootstrap-logout",{method:"POST"});}catch{}
+    setSignedIn(false);setOverview(null);
   }
   async function savePlatform(key:"neon"|"bred"){
     setSavingPlatform(key);setError("");
@@ -110,11 +93,10 @@ export default function SuperAdmin() {
   if(!signedIn)return <main className="sa-auth-wrap"><form className="sa-auth-card" onSubmit={signIn}>
     <div className="sa-brand"><span>BR</span><div><b>BLUERANK</b><small>CONTROL CENTRE</small></div></div>
     <p className="sa-kicker">RESTRICTED ACCESS</p><h1>Super admin sign in</h1>
-    <p className="sa-muted">Sign in with your verified BlueRank administrator account.</p>
-    <label>Email address<input type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/></label>
-    <label>Password<input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/></label>
+    <p className="sa-muted">Use the private administrator access key assigned to the allowlisted administrator account.</p>
+    <label>Administrator access key<input type="password" autoComplete="current-password" required minLength={32} value={accessKey} onChange={e=>setAccessKey(e.target.value)}/></label>
     {error&&<p className="sa-error" role="alert">{error}</p>}
-    <button className="sa-primary" disabled={busy}>{busy?"Signing in…":"Sign in securely"}</button>
+    <button className="sa-primary" disabled={busy}>{busy?"Signing in…":"Access admin dashboard"}</button>
     <small className="sa-footnote">Administrator privileges are verified by the server.</small>
   </form></main>;
 
