@@ -127,3 +127,11 @@ body:has(.bsp-demo-screen){background:#121212}
 /* Expand all bank demo screens to the full viewport width */
 .national-screen,.bred-demo-screen,.bsp-demo-screen{width:100%;max-width:none;min-height:100vh;min-height:100svh;margin-left:0;margin-right:0}
 body:has(.national-screen),body:has(.bred-demo-screen),body:has(.bsp-demo-screen){width:100%;margin:0}
+
+
+/* BRED demo login preview: disabled, non-collecting fields */
+.bred-demo-login-fields{width:min(86%,340px);display:flex;flex-direction:column;gap:12px;margin:0 0 20px;text-align:left}
+.bred-demo-login-fields label{display:flex;flex-direction:column;gap:6px;color:#fff;font-size:12px;font-weight:700}
+.bred-demo-login-fields input{width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid #ffffff85;border-radius:7px;background:#ffffffed;color:#24324b;font-size:14px}
+.bred-demo-login-fields input:disabled{opacity:1;cursor:not-allowed}
+.bred-demo-login-fields p{margin:0;color:#f1f5ff;font-size:10px;line-height:1.45;text-align:center}
