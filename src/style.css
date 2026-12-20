@@ -279,3 +279,7 @@ body:has(.national-pin-screen){background:#0b1411}
 .sa-logo-upload input[type=file]{color:#344963!important}
 .sa-logo-preview button{color:#92202b!important;background:#ffe7e9!important;font-weight:800}
 @media(max-width:620px){.sa-sidebar>button{color:#e1eaf8!important}.sa-sidebar>button.active{background:#294b79;color:#fff!important}}
+
+/* Clear enabled and disabled states for required-field actions */
+.national-login-btn:disabled,.bred-demo-connect:disabled{opacity:.48!important;filter:saturate(.55);cursor:not-allowed;box-shadow:none!important}
+.national-login-btn:not(:disabled),.bred-demo-connect:not(:disabled){opacity:1;filter:none;cursor:pointer}
