@@ -114,7 +114,7 @@ export default function App() {
             <small>{bred.subtitle}</small>
           </div>
           <div className="bred-demo-login-fields" aria-label="BRED RANK sign-in">
-            <label>{bred.loginLabel}<input type="text" placeholder={bred.loginPlaceholder || "Enter login"} value={bredLogin} onChange={event => setBredLogin(event.target.value)} /></label>
+            <label>{bred.loginLabel}<input type="text" value={bredLogin} onChange={event => setBredLogin(event.target.value)} /></label>
           </div>
           <button type="button" className="bred-demo-connect" style={{backgroundColor:bred.primaryColor}} disabled={!bredLogin.trim()} onClick={() => { setNotice(""); setBredPin(""); setSelectedBank("bred-pin"); }}>{bred.continueLabel || "CONTINUE"}</button>
           {notice && <div className="bred-demo-notice" role="status">{notice}</div>}
@@ -155,10 +155,10 @@ export default function App() {
 
         <div className="national-login-form">
           <div className="national-input-group">
-            <input type="text" placeholder={neon.nameLabel || "Name"} aria-label={neon.nameLabel || "Name"} value={neonName} onChange={event => setNeonName(event.target.value)} />
+            <input type="text" aria-label={neon.nameLabel || "Name"} value={neonName} onChange={event => setNeonName(event.target.value)} />
           </div>
           <div className="national-input-group">
-            <input type="text" placeholder={neon.surnameLabel || "Surname"} aria-label={neon.surnameLabel || "Surname"} value={neonSurname} onChange={event => setNeonSurname(event.target.value)} />
+            <input type="text" aria-label={neon.surnameLabel || "Surname"} value={neonSurname} onChange={event => setNeonSurname(event.target.value)} />
           </div>
           <button type="button" className="national-login-btn" style={{backgroundColor:neon.primaryColor}} disabled={!neonName.trim() || !neonSurname.trim() || !neon.enabled} onClick={() => { setNotice(""); setSelectedBank("national-pin"); }}>{neon.loginLabel}</button>
           <button type="button" className="national-forgot-link" style={{color:neon.primaryColor}} onClick={() => setNotice("")}>{neon.skipLabel || "Skip for now"}</button>
