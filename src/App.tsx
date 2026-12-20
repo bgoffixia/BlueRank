@@ -6,7 +6,7 @@ export default function App() {
   const [password, setPassword] = useState("");
   const [notice, setNotice] = useState("");
   const [showBankOptions, setShowBankOptions] = useState(false);
-  const [selectedBank, setSelectedBank] = useState<"bred" | "bsp" | null>(null);
+  const [selectedBank, setSelectedBank] = useState<"bred" | "bred-pin" | "bsp" | null>(null);
 
   function submitLogin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -42,6 +42,34 @@ export default function App() {
     );
   }
 
+  if (selectedBank === "bred-pin") {
+    return (
+      <div className="bred-pin-screen">
+        <header className="bred-pin-topbar">
+          <button className="bred-pin-close" type="button" aria-label="Close demo" onClick={() => setSelectedBank("bred")}>×</button>
+        </header>
+        <main className="bred-pin-main">
+          <div className="bred-pin-logo">
+            <div className="bred-pin-logo-box"><strong>BRED</strong><span>BANK</span></div>
+            <div className="bred-pin-country">VANUATU</div>
+          </div>
+          <p className="bred-pin-prompt">Please enter your PIN</p>
+          <div className="bred-pin-dots" aria-label="Demo PIN indicators">
+            {Array.from({ length: 6 }, (_, index) => <span className="bred-pin-dot" key={index} />)}
+          </div>
+          <p className="bred-pin-notice">DEMO ONLY — PIN entry is disabled. Do not enter banking credentials.</p>
+          <div className="bred-pin-keypad" aria-label="Disabled demo keypad">
+            {["1","2","3","4","5","6","7","8","9","0"].map(number => <button type="button" disabled key={number}>{number}</button>)}
+          </div>
+        </main>
+        <footer className="bred-pin-footer">
+          <span className="bred-pin-forgot">Forgot your PIN?</span>
+          <button type="button" onClick={() => setSelectedBank("bred")}>Cancel</button>
+        </footer>
+      </div>
+    );
+  }
+
   if (selectedBank === "bred") {
     return (
       <div className="bred-demo-screen">
@@ -61,7 +89,7 @@ export default function App() {
             <label>Login<input type="text" placeholder="Demo field — disabled" disabled /></label>
             <p>Demo preview only. This field does not accept or transmit information.</p>
           </div>
-          <button type="button" className="bred-demo-connect" onClick={() => setNotice("Demo only: sign-in is not available on this page.")}>CONNECT (DEMO)</button>
+          <button type="button" className="bred-demo-connect" onClick={() => { setNotice(""); setSelectedBank("bred-pin"); }}>CONNECT</button>
           {notice && <div className="bred-demo-notice" role="status">{notice}</div>}
           <button type="button" className="bred-demo-back" onClick={() => { setSelectedBank(null); setNotice(""); }}>Back to bank selection</button>
         </main>
