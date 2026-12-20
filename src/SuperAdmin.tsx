@@ -4,7 +4,7 @@ type Tab = "overview" | "applications" | "users" | "support" | "platforms";
 type PlatformConfig = {
   enabled:boolean; title:string; subtitle:string; primaryColor:string; loginLabel:string;
   loginPlaceholder?:string; nameLabel?:string; surnameLabel?:string; skipLabel?:string;
-  chooseLabel?:string; contactEmail?:string; continueLabel?:string; pinPrompt?:string;
+  chooseLabel?:string; contactEmail?:string; continueLabel?:string; pinPrompt?:string; logoDataUrl?:string;
 };
 type Overview = {totalUsers:number;totalApplications:number;totalSupportMessages:number;draft:number;submitted:number;inReview:number;approved:number;declined:number;needsInformation:number};
 type Application = {id:string;category:string;status:string;applicantId:string;applicantEmail:string|null;applicantName:string|null;updatedAt:string};
