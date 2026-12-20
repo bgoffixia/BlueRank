@@ -107,9 +107,10 @@ export default function App() {
           <span className="bred-demo-language">EN <span aria-hidden="true">⌄</span></span>
         </header>
         <main className="bred-demo-main">
-          <div className="bred-demo-logo" aria-label="BRED RANK">
-            <div className="bred-demo-word">BRED</div>
-            <div className="bred-demo-bank">RANK</div>
+          <div className="bred-demo-logo" aria-label={bred.title} style={{color:bred.primaryColor}}>
+            <div className="bred-demo-word">{bred.title.split(" ")[0] || "BRED"}</div>
+            <div className="bred-demo-bank">{bred.title.split(" ").slice(1).join(" ") || "RANK"}</div>
+            <small>{bred.subtitle}</small>
           </div>
           <div className="bred-demo-login-fields" aria-label="BRED RANK sign-in">
             <label>{bred.loginLabel}<input type="text" placeholder={bred.loginPlaceholder || "Enter login"} value={bredLogin} onChange={event => setBredLogin(event.target.value)} /></label>
@@ -149,7 +150,7 @@ export default function App() {
         <div className="national-logo">
           <div className="national-logo-mark" aria-hidden="true">
             <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-              <path d="M6 26V6H12L20 18V6H26V26H20L12 14V26H6Z" fill="#04a652" />
+              <path d="M6 26V6H12L20 18V6H26V26H20L12 14V26H6Z" fill={neon.primaryColor} />
             </svg>
           </div>
           <div className="national-logo-copy"><h1>{neon.title}</h1><p>{neon.subtitle}</p></div>
