@@ -4,9 +4,10 @@ BlueRank is a brand-new, independent application-enrollment and case-management 
 
 ## Product scope
 - Public information and enrollment landing page
-- Applicant account access and email verification through Neon Auth
-- Draft applications, submission, and status tracking
-- Staff review queue, decision history, and support messaging
+- Applicant account registration and sign-in through Neon Managed Auth
+- Email verification required before a verified session can use the application API
+- Applicant profile creation, draft applications, submission, status tracking, and support messages
+- Staff review queue and status decisions with event history
 - Role-based access for applicants and authorized staff
 
 **Security boundary:** BlueRank must never request, proxy, store, or validate third-party account passwords, MFA codes, recovery codes, or session cookies. Authentication is only for BlueRank accounts, through the configured Neon Auth project.
@@ -16,26 +17,51 @@ BlueRank is a brand-new, independent application-enrollment and case-management 
 - React + Vite
 - Neon PostgreSQL + Drizzle ORM
 - Neon Managed Auth via `@neon/auth`
+- JWT verification with the Neon Auth JWKS endpoint
 
 ## Local setup
 1. Copy `.env.example` to `.env`.
-2. Create a Neon project, enable Managed Auth, and add `http://localhost:5173` and `https://infomail.click` as trusted origins.
-3. Set `DATABASE_URL` and `VITE_NEON_AUTH_URL` from your Neon project.
-4. Install dependencies with `npm install`.
-5. Run `npm run dev`.
+2. Set `DATABASE_URL` to the pooled connection string for the BlueRank production database (server-only; never use a `VITE_` prefix).
+3. Set `NEON_AUTH_URL` and `VITE_NEON_AUTH_URL` to the BlueRank Neon Auth base URL.
+4. Add `http://localhost:5173` as a trusted Neon Auth origin for local development. The production origin `https://infomail.click` is already configured.
+5. Install dependencies with `npm install`.
+6. Run `npm run dev`.
 
-The auth client is initialized in `src/auth.ts`. Registration and sign-in screens, protected application APIs, and server-side session/JWT verification still need to be completed before accepting real applicants. Do not expose `DATABASE_URL` to browser code or enable write endpoints before auth verification and authorization checks are in place.
+The React app uses Neon Auth for registration and sign-in. New users must verify their email before the API will accept their session. The Express API verifies bearer JWTs against Neon Auth JWKS before handling applicant or staff requests.
+
+## API
+- `GET /api/health` — health check
+- `GET /api/me` — signed-in profile and role
+- `GET /api/applications` — applicant's own applications
+- `POST /api/applications` — create a draft
+- `PATCH /api/applications/:id` — edit an owned draft or information-requested application
+- `POST /api/applications/:id/submit` — submit an application
+- `GET /api/applications/:id/events` — view own application history
+- `POST /api/support/messages` — send a support message
+- `GET /api/staff/applications` — staff review queue
+- `PATCH /api/staff/applications/:id/status` — staff review decision
+
+The API derives the applicant identity from the verified Neon Auth JWT. It never accepts an applicant ID or role from the browser. Applicant records are scoped to the authenticated user. Staff access is denied by default.
+
+## Staff access
+A trusted database administrator must explicitly promote an existing, verified BlueRank profile. For example, after that person has registered and their profile has been created:
+
+```sql
+UPDATE profiles
+SET role = 'staff', updated_at = now()
+WHERE email = 'reviewer@example.com';
+```
+
+Use `admin` for an administrator. Never expose a role-edit endpoint to applicants and never promote an account based only on a submitted email address.
 
 ## Fresh database only
-- Create a brand-new Neon PostgreSQL project/database for BlueRank.
-- Enable a new Neon Auth tenant for BlueRank; do not connect an existing customer directory.
-- Schema source: `db/schema.ts`
-- Initial empty schema: `db/migrations/0000_bluerank_initial.sql`
-- Apply migrations only to the new empty database: `npm run db:migrate`
-- Do not import, restore, sync, or migrate users or application data from any other project.
+- BlueRank uses its own Neon PostgreSQL project and Managed Auth tenant.
+- The initial empty schema is in `db/migrations/0000_bluerank_initial.sql` and has been applied to the BlueRank production branch.
+- No users, profiles, applications, files, passwords, or records were imported.
+- Future schema changes should be made through Drizzle migrations.
 
 ## Environment
-See [`.env.example`](.env.example). Never commit real credentials.
+See [`.env.example`](.env.example). Never commit real credentials. `DATABASE_URL` must remain a server-side secret.
 
 ## Production
-Target domain: **https://infomail.click**. Configure DNS/TLS and deployment separately. No production deployment or domain connection is claimed by this repository scaffold.
+Target domain: **https://infomail.click**. Neon Auth trusts this origin. DNS, hosting, TLS, and production environment secrets still need to be configured and verified separately. The current Neon email provider uses Neon's shared sender; configure a verified BlueRank sender (for example through Resend SMTP) before public launch.
