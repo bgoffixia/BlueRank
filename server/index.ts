@@ -31,7 +31,7 @@ app.use("/api", api);
 
 if (process.env.NODE_ENV === "production") {
   const here = path.dirname(fileURLToPath(import.meta.url));
-  const webRoot = path.resolve(here, "../dist");
+  const webRoot = path.resolve(here, "../../dist");
   app.use(express.static(webRoot));
   app.get("*", (_req, res) => res.sendFile(path.join(webRoot, "index.html")));
 }
