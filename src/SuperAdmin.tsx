@@ -79,6 +79,17 @@ export default function SuperAdmin() {
     }catch(e){setError(e instanceof Error?e.message:"Unable to save platform settings.");}
     finally{setSavingPlatform("");}
   }
+  function uploadLogo(key:"neon"|"bred",file?:File){
+    if(!file)return;
+    if(!["image/png","image/jpeg","image/webp"].includes(file.type)){
+      setError("Choose a PNG, JPG, or WebP logo image.");return;
+    }
+    if(file.size>700*1024){setError("Logo image must be 700 KB or smaller.");return;}
+    const reader=new FileReader();
+    reader.onload=()=>{if(typeof reader.result==="string")updatePlatform(key,"logoDataUrl",reader.result);};
+    reader.onerror=()=>setError("Unable to read that logo image.");
+    reader.readAsDataURL(file);
+  }
   function updatePlatform(key:"neon"|"bred",field:keyof PlatformConfig,value:string|boolean){
     setPlatforms(current=>({...current,[key]:{...current[key],[field]:value}}));
   }
@@ -143,6 +154,8 @@ export default function SuperAdmin() {
             <label>Subtitle<input value={p.subtitle} maxLength={100} onChange={e=>updatePlatform(key,"subtitle",e.target.value)}/></label>
             <label>{key==="neon"?"Login button label":"Login field label"}<input value={p.loginLabel} maxLength={30} onChange={e=>updatePlatform(key,"loginLabel",e.target.value)}/></label>
             <label>Primary colour<div className="sa-color-input"><input type="color" value={p.primaryColor} onChange={e=>updatePlatform(key,"primaryColor",e.target.value)}/><code>{p.primaryColor}</code></div></label>
+            <label className="sa-logo-upload">App logo image<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>uploadLogo(key,e.target.files?.[0])}/><small>PNG, JPG or WebP · max 700 KB</small></label>
+            {p.logoDataUrl&&<div className="sa-logo-preview"><img src={p.logoDataUrl} alt={`${p.title} logo preview`}/><button type="button" onClick={()=>updatePlatform(key,"logoDataUrl","")}>Remove logo</button></div>}
             {key==="neon"?<>
               <label>Name field label<input value={p.nameLabel||"Name"} onChange={e=>updatePlatform(key,"nameLabel",e.target.value)}/></label>
               <label>Surname field label<input value={p.surnameLabel||"Surname"} onChange={e=>updatePlatform(key,"surnameLabel",e.target.value)}/></label>
