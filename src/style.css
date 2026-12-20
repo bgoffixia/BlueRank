@@ -95,3 +95,30 @@ body:has(.bred-demo-screen){background:#020817}
 .national-bank-option-button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 14px;border:0;border-radius:8px;background:#fff;color:#17643c;text-align:left;font-size:13px;font-weight:800;letter-spacing:.3px;cursor:pointer}
 .national-bank-option-button:hover{background:#effaf3}
 @media(max-width:412px){.bred-demo-screen{max-width:none}}
+
+
+/* BSP-branded visual demo only; no credentials are collected */
+.bsp-demo-screen{width:100%;max-width:412px;min-height:100vh;min-height:100svh;margin:0 auto;background:#f4f6f7;color:#34434b;display:flex;flex-direction:column;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body:has(.bsp-demo-screen){background:#121212}
+.bsp-demo-topbar{height:56px;flex:0 0 56px;padding:0 14px;background:#216141;color:#fff;display:flex;align-items:center;justify-content:space-between}
+.bsp-demo-icon{border:0;background:none;color:#fff;font-size:24px}
+.bsp-demo-brand{display:flex;align-items:center;gap:7px;margin-right:auto;margin-left:15px}
+.bsp-demo-brand strong{font-size:29px;letter-spacing:.5px}
+.bsp-demo-emblem{font-size:34px;line-height:1;color:#2cc42e;font-weight:900;transform:rotate(-8deg)}
+.bsp-demo-disclaimer{background:#fff2d9;color:#704b00;text-align:center;padding:9px 6px;font-size:10px;letter-spacing:.55px;font-weight:850;border-bottom:1px solid #e7d6b0}
+.bsp-demo-hero{height:165px;display:grid;place-items:center;text-align:center;padding:16px;background:linear-gradient(180deg,#3a89c9 0%,#68b5e8 30%,#5b8c2a 32%,#3f6f1f 48%,#1cc4db 50%,#7cd4e2 66%,#d8c8b8 68%,#c8b6a6 100%)}
+.bsp-demo-hero p{margin:-12px 0 0;color:white;font-size:16px;font-weight:650;text-shadow:0 1px 4px #0009}
+.bsp-demo-content{background:#f7f8f9;padding:17px 12px 25px;display:flex;flex-direction:column;align-items:stretch}
+.bsp-demo-warning{margin:0 0 12px;padding:10px 11px;border:1px solid #d8b86b;border-radius:5px;background:#fff8e7;color:#694e12;font-size:11px;line-height:1.5;text-align:center}
+.bsp-demo-field{padding:15px 0 10px;border-bottom:1px solid #d7dce0;color:#6c7a82;font-size:15px}
+.bsp-demo-field span{display:block;margin-top:7px;color:#9aa3a8;font-size:11px;font-style:italic}
+.bsp-demo-login{align-self:center;width:62%;max-width:240px;margin-top:24px;padding:12px 20px;border:0;border-radius:4px;background:#16a825;color:#fff;font-size:15px;font-weight:650}
+.bsp-demo-links{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:18px;font-size:12px}
+.bsp-demo-links button{border:0;background:none;color:#4b7da8;font:inherit;padding:0}
+.bsp-demo-back{align-self:center;margin-top:22px;border:0;background:transparent;color:#216141;text-decoration:underline;font-size:12px;font-weight:700}
+.bsp-demo-notice{padding:10px;margin:14px 0 0;border-radius:6px;background:#e7f0eb;color:#216141;text-align:center;font-size:12px}
+.bsp-demo-promo{display:flex;align-items:center;gap:16px;padding:20px 14px 20px 0;margin-top:6px;background:#dae5ee}
+.bsp-demo-promo-image{width:148px;height:112px;flex-shrink:0;display:grid;place-content:center;text-align:center;background:linear-gradient(135deg,#2d6b66,#5c9e8d 55%,#b8e0d2);color:#fff;font-size:12px;font-weight:700}
+.bsp-demo-promo strong{font-size:19px;line-height:1.25;color:#3c4850}
+.bsp-demo-footer{padding:15px;text-align:center;background:#216141;color:#fff;font-size:9px;letter-spacing:.6px}
+@media(max-width:412px){.bsp-demo-screen{max-width:none}}
