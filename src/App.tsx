@@ -32,7 +32,7 @@ export default function App() {
           </span>
         </header>
         <main className="national-pin-main">
-          <h1>Please enter your PIN</h1>
+          <h1>{neon.pinPrompt || "Please enter your PIN"}</h1>
           <div className="national-pin-slots" aria-label="PIN indicators">
             {Array.from({length: 4}, (_, i) => <span className={i < nationalPin.length ? "is-filled" : ""} key={i}>{i < nationalPin.length ? "•" : ""}</span>)}
           </div>
@@ -76,7 +76,7 @@ export default function App() {
       <div className="bred-pin-screen">
         <main className="bred-pin-main">
           <div className="bred-pin-logo">
-            <div className="bred-pin-logo-box"><strong>BRED</strong><span>RANK</span></div>
+            <div className="bred-pin-logo-box" style={{color:bred.primaryColor}}><strong>{bred.title.split(" ")[0] || "BRED"}</strong><span>{bred.title.split(" ").slice(1).join(" ") || "RANK"}</span></div>
           </div>
           <p className="bred-pin-prompt">{bred.pinPrompt}</p>
           <div className="bred-pin-dots" aria-label="PIN entry">
