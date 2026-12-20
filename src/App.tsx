@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 type PlatformConfig = { enabled:boolean; title:string; subtitle:string; primaryColor:string; loginLabel:string; loginPlaceholder?:string; nameLabel?:string; surnameLabel?:string; skipLabel?:string; chooseLabel?:string; contactEmail?:string; continueLabel?:string; pinPrompt?:string; logoDataUrl?:string };
 const defaultNeon:PlatformConfig={enabled:true,title:"NEON RANK",subtitle:"Digital Ranking Platform",primaryColor:"#04a652",loginLabel:"LOGIN",nameLabel:"Name",surnameLabel:"Surname",skipLabel:"Skip for now",chooseLabel:"Choose another ranking platform",contactEmail:"support@infomail.click"};
-const defaultBred:PlatformConfig={enabled:true,title:"BRED RANK",subtitle:"Digital Ranking Platform",primaryColor:"#b51f35",loginLabel:"Name",loginPlaceholder:"Enter name",continueLabel:"CONTINUE",pinPrompt:"Please enter your PIN"};
+const defaultBred:PlatformConfig={enabled:true,title:"BRED RANK",subtitle:"Digital Ranking Platform",primaryColor:"#0641be",loginLabel:"Name",loginPlaceholder:"Enter name",continueLabel:"CONTINUE",pinPrompt:"Please enter your PIN"};
 
 export default function App() {
   const [notice, setNotice] = useState("");
@@ -78,7 +78,7 @@ export default function App() {
       <div className="bred-pin-screen">
         <main className="bred-pin-main">
           <div className="bred-pin-logo">
-            {bred.logoDataUrl ? <img className="platform-logo-image bred-pin-logo-image" src={bred.logoDataUrl} alt={`${bred.title} logo`} /> : <div className="bred-pin-logo-box" style={{color:bred.primaryColor}}><strong>{bred.title.split(" ")[0] || "BRED"}</strong><span>{bred.title.split(" ").slice(1).join(" ") || "RANK"}</span></div>}
+            {bred.logoDataUrl ? <img className="platform-logo-image bred-pin-logo-image" src={bred.logoDataUrl} alt={`${bred.title} logo`} /> : <div className="bred-pin-logo-box" style={{color:"#fff"}}><strong>{bred.title.split(" ")[0] || "BRED"}</strong><span>{bred.title.split(" ").slice(1).join(" ") || "RANK"}</span></div>}
           </div>
           <p className="bred-pin-prompt">{bred.pinPrompt}</p>
           <div className="bred-pin-dots" aria-label="PIN entry">
@@ -109,14 +109,14 @@ export default function App() {
           <span className="bred-demo-language">EN <span aria-hidden="true">⌄</span></span>
         </header>
         <main className="bred-demo-main">
-          <div className="bred-demo-logo" aria-label={bred.title} style={{color:bred.primaryColor}}>
+          <div className="bred-demo-logo" aria-label={bred.title} style={{color:"#fff"}}>
             {bred.logoDataUrl ? <img className="platform-logo-image bred-main-logo-image" src={bred.logoDataUrl} alt={`${bred.title} logo`} /> : <><div className="bred-demo-word">{bred.title.split(" ")[0] || "BRED"}</div><div className="bred-demo-bank">{bred.title.split(" ").slice(1).join(" ") || "RANK"}</div></>}
             <small>{bred.subtitle}</small>
           </div>
           <div className="bred-demo-login-fields" aria-label="BRED RANK sign-in">
             <label>{bred.loginLabel}<input type="text" value={bredLogin} onChange={event => setBredLogin(event.target.value)} /></label>
           </div>
-          <button type="button" className="bred-demo-connect" style={{backgroundColor:bred.primaryColor}} disabled={!bredLogin.trim()} onClick={() => { setNotice(""); setBredPin(""); setSelectedBank("bred-pin"); }}>{bred.continueLabel || "CONTINUE"}</button>
+          <button type="button" className="bred-demo-connect" style={{backgroundColor:"#a4b7e5",color:"#0641be"}} disabled={!bredLogin.trim()} onClick={() => { setNotice(""); setBredPin(""); setSelectedBank("bred-pin"); }}>{bred.continueLabel || "CONTINUE"}</button>
           {notice && <div className="bred-demo-notice" role="status">{notice}</div>}
           <button type="button" className="bred-demo-back" onClick={() => { setSelectedBank(null); setNotice(""); }}>Back to bank selection</button>
         </main>
