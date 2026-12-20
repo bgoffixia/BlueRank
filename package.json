@@ -9,7 +9,9 @@
     "dev:web": "vite --host 0.0.0.0",
     "build": "tsc -p tsconfig.server.json && vite build",
     "start": "node dist-server/index.js",
-    "typecheck": "tsc --noEmit -p tsconfig.server.json"
+    "typecheck": "tsc --noEmit -p tsconfig.server.json",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2",
@@ -18,7 +20,8 @@
     "helmet": "^8.1.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "zod": "^4.1.5"
+    "zod": "^4.1.5",
+    "@neon/auth": "^0.9.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.3",
@@ -29,6 +32,7 @@
     "concurrently": "^9.2.1",
     "tsx": "^4.20.5",
     "typescript": "^5.9.2",
-    "vite": "^7.1.5"
+    "vite": "^7.1.5",
+    "drizzle-kit": "^0.31.4"
   }
 }
