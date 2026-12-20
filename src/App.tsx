@@ -21,7 +21,7 @@ export default function App() {
         <main className="national-pin-main">
           <h1>Please enter your PIN</h1>
           <div className="national-pin-slots" aria-label="PIN indicators">
-            {Array.from({length: 5}, (_, i) => <span className={i < nationalPin.length ? "is-filled" : ""} key={i}>{i < nationalPin.length ? "•" : ""}</span>)}
+            {Array.from({length: 4}, (_, i) => <span className={i < nationalPin.length ? "is-filled" : ""} key={i}>{i < nationalPin.length ? "•" : ""}</span>)}
           </div>
           <div className="national-pin-divider" />
           <div className="national-pin-keypad" aria-label="PIN keypad">
@@ -29,11 +29,11 @@ export default function App() {
               <button
                 type="button"
                 key={key}
-                disabled={key === "submit" && nationalPin.length !== 5}
+                disabled={key === "submit" && nationalPin.length !== 4}
                 aria-label={key === "backspace" ? "Delete last digit" : key === "submit" ? "Submit PIN" : key}
                 onClick={() => {
                   if (/^[0-9]$/.test(key)) {
-                    setNationalPin(value => value.length < 5 ? value + key : value);
+                    setNationalPin(value => value.length < 4 ? value + key : value);
                     setNotice("");
                   } else if (key === "backspace") {
                     setNationalPin(value => value.slice(0, -1));
