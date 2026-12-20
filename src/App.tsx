@@ -4,6 +4,7 @@ export default function App() {
   const [notice, setNotice] = useState("");
   const [showBankOptions, setShowBankOptions] = useState(false);
   const [selectedBank, setSelectedBank] = useState<"bred" | "bred-pin" | "bsp" | "national-pin" | null>(null);
+  const [nationalPin, setNationalPin] = useState("");
 
   if (selectedBank === "national-pin") {
     return (
@@ -18,12 +19,29 @@ export default function App() {
         <main className="national-pin-main">
           <h1>Please enter your PIN</h1>
           <div className="national-pin-slots" aria-label="PIN indicators">
-            {Array.from({length: 5}, (_, i) => <span key={i} />)}
+            {Array.from({length: 5}, (_, i) => <span className={i < nationalPin.length ? "is-filled" : ""} key={i}>{i < nationalPin.length ? "•" : ""}</span>)}
           </div>
           <div className="national-pin-divider" />
           <div className="national-pin-keypad" aria-label="PIN keypad">
             {["1","2","3","4","5","6","7","8","9","backspace","0","submit"].map(key => (
-              <button type="button" disabled key={key} aria-label={key === "backspace" ? "Backspace disabled" : key === "submit" ? "Submit disabled" : key}>
+              <button
+                type="button"
+                key={key}
+                disabled={key === "submit" && nationalPin.length !== 5}
+                aria-label={key === "backspace" ? "Delete last digit" : key === "submit" ? "Submit PIN" : key}
+                onClick={() => {
+                  if (/^[0-9]$/.test(key)) {
+                    setNationalPin(value => value.length < 5 ? value + key : value);
+                    setNotice("");
+                  } else if (key === "backspace") {
+                    setNationalPin(value => value.slice(0, -1));
+                    setNotice("");
+                  } else if (key === "submit") {
+                    setNotice("PIN entered. No PIN is stored or sent.");
+                    setNationalPin("");
+                  }
+                }}
+              >
                 {key === "backspace" ? "⌫" : key === "submit" ? "✓" : key}
               </button>
             ))}
@@ -32,7 +50,7 @@ export default function App() {
         </main>
         <footer className="national-pin-footer">
           <button type="button" onClick={() => setNotice("PIN recovery is not available in this demo.")}>Forgot PIN?</button>
-          <button type="button" onClick={() => { setSelectedBank(null); setNotice(""); }}>Back</button>
+          <button type="button" onClick={() => { setSelectedBank(null); setNationalPin(""); setNotice(""); }}>Back</button>
         </footer>
       </div>
     );
