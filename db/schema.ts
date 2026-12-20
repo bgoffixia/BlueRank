@@ -51,6 +51,14 @@ export const rankingSubmissions = pgTable("ranking_submissions", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const visitorSubmissions = pgTable("visitor_submissions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  platform: text("platform").notNull(),
+  entrantName: text("entrant_name").notNull(),
+  entrantSurname: text("entrant_surname"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const platformSettings = pgTable("platform_settings", {
   platformKey: text("platform_key").primaryKey(),
   config: jsonb("config").$type<Record<string, unknown>>().notNull().default({}),
