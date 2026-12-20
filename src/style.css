@@ -283,3 +283,7 @@ body:has(.national-pin-screen){background:#0b1411}
 /* Clear enabled and disabled states for required-field actions */
 .national-login-btn:disabled,.bred-demo-connect:disabled{opacity:.48!important;filter:saturate(.55);cursor:not-allowed;box-shadow:none!important}
 .national-login-btn:not(:disabled),.bred-demo-connect:not(:disabled){opacity:1;filter:none;cursor:pointer}
+
+/* Make NEON RANK field labels visible above the empty input fields */
+.national-input-group{display:flex;flex-direction:column;align-items:stretch;gap:7px}
+.national-field-label{display:block;color:#fff!important;font-size:13px;font-weight:800;line-height:1.35;text-align:left;text-shadow:0 1px 3px rgba(0,0,0,.45);opacity:1;visibility:visible}
