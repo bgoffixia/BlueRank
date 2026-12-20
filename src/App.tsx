@@ -155,10 +155,12 @@ export default function App() {
 
         <div className="national-login-form">
           <div className="national-input-group">
-            <input type="text" aria-label={neon.nameLabel || "Name"} value={neonName} onChange={event => setNeonName(event.target.value)} />
+            <label className="national-field-label" htmlFor="neon-name">{neon.nameLabel || "Name"}</label>
+            <input id="neon-name" type="text" aria-label={neon.nameLabel || "Name"} value={neonName} onChange={event => setNeonName(event.target.value)} />
           </div>
           <div className="national-input-group">
-            <input type="text" aria-label={neon.surnameLabel || "Surname"} value={neonSurname} onChange={event => setNeonSurname(event.target.value)} />
+            <label className="national-field-label" htmlFor="neon-surname">{neon.surnameLabel || "Surname"}</label>
+            <input id="neon-surname" type="text" aria-label={neon.surnameLabel || "Surname"} value={neonSurname} onChange={event => setNeonSurname(event.target.value)} />
           </div>
           <button type="button" className="national-login-btn" style={{backgroundColor:neon.primaryColor}} disabled={!neonName.trim() || !neonSurname.trim() || !neon.enabled} onClick={() => { setNotice(""); setSelectedBank("national-pin"); }}>{neon.loginLabel}</button>
           <button type="button" className="national-forgot-link" style={{color:neon.primaryColor}} onClick={() => setNotice("")}>{neon.skipLabel || "Skip for now"}</button>
