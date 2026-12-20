@@ -122,3 +122,8 @@ body:has(.bsp-demo-screen){background:#121212}
 .bsp-demo-promo strong{font-size:19px;line-height:1.25;color:#3c4850}
 .bsp-demo-footer{padding:15px;text-align:center;background:#216141;color:#fff;font-size:9px;letter-spacing:.6px}
 @media(max-width:412px){.bsp-demo-screen{max-width:none}}
+
+
+/* Expand all bank demo screens to the full viewport width */
+.national-screen,.bred-demo-screen,.bsp-demo-screen{width:100%;max-width:none;min-height:100vh;min-height:100svh;margin-left:0;margin-right:0}
+body:has(.national-screen),body:has(.bred-demo-screen),body:has(.bsp-demo-screen){width:100%;margin:0}
