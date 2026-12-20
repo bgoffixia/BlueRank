@@ -1,9 +1,21 @@
 import express from "express";
 import helmet from "helmet";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const app = express();
 app.disable("x-powered-by");
-app.use(helmet());
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      scriptSrc: ["'self'"],
+      imgSrc: ["'self'", "data:"],
+      connectSrc: ["'self'", "https://*.neon.tech", "https://*.neon.build"],
+    },
+  },
+}));
 app.use(express.json({ limit: "32kb" }));
 
 app.get("/api/health", (_req, res) => {
@@ -17,7 +29,14 @@ app.get("/api/config", (_req, res) => {
   });
 });
 
+if (process.env.NODE_ENV === "production") {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const webRoot = path.resolve(here, "../dist");
+  app.use(express.static(webRoot));
+  app.get("*", (_req, res) => res.sendFile(path.join(webRoot, "index.html")));
+}
+
 const port = Number(process.env.PORT || 3000);
 app.listen(port, "0.0.0.0", () => {
-  console.log(`BlueRank API listening on ${port}`);
+  console.log(`BlueRank server listening on ${port}`);
 });
