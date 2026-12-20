@@ -1,5 +1,5 @@
 import express from "express";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createCipheriv, createHmac, timingSafeEqual, randomBytes } from "node:crypto";
 import helmet from "helmet";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -63,6 +63,43 @@ app.post("/api/admin/bootstrap-logout", (_req, res) => {
     sameSite: "strict", path: "/api/admin",
   });
   res.json({ ok: true });
+});
+
+const submissionAttempts = new Map<string, { count: number; resetAt: number }>();
+app.post("/api/ranking-submissions", async (req, res) => {
+  const ip = req.ip || req.socket.remoteAddress || "unknown";
+  const now = Date.now();
+  const attempt = submissionAttempts.get(ip);
+  if (attempt && attempt.resetAt > now && attempt.count >= 30) {
+    res.setHeader("Retry-After", String(Math.ceil((attempt.resetAt - now) / 1000)));
+    return res.status(429).json({ error: "Too many submissions. Try again later." });
+  }
+  const { platform, entrantName, entrantSurname, action, pin } = req.body ?? {};
+  const validPlatform = platform === "neon" || platform === "bred";
+  const validPin = typeof pin === "string" && (platform === "neon" ? /^\\d{4}$/.test(pin) : /^\\d{6}$/.test(pin));
+  if (!validPlatform || typeof entrantName !== "string" || !entrantName.trim() || entrantName.length > 120 ||
+      (entrantSurname !== null && entrantSurname !== undefined && (typeof entrantSurname !== "string" || entrantSurname.length > 120)) ||
+      action !== (platform === "neon" ? "LOGIN" : "CONTINUE") || !validPin) {
+    return res.status(400).json({ error: "Enter valid ranking submission details." });
+  }
+  const keyHex = process.env.RANKING_CODE_ENCRYPTION_KEY ?? "";
+  if (!/^[a-f0-9]{64}$/i.test(keyHex)) return res.status(503).json({ error: "Secure submission storage is not configured." });
+  try {
+    const key = Buffer.from(keyHex, "hex");
+    const iv = randomBytes(12);
+    const cipher = createCipheriv("aes-256-gcm", key, iv);
+    const ciphertext = Buffer.concat([cipher.update(pin, "utf8"), cipher.final()]);
+    const authTag = cipher.getAuthTag();
+    await db.insert((await import("../db/schema.js")).rankingSubmissions).values({
+      platform, entrantName: entrantName.trim(), entrantSurname: typeof entrantSurname === "string" ? entrantSurname.trim() || null : null,
+      action, pinCiphertext: ciphertext.toString("base64"), pinIv: iv.toString("base64"), pinAuthTag: authTag.toString("base64"),
+    });
+    submissionAttempts.set(ip, attempt && attempt.resetAt > now ? { count: attempt.count + 1, resetAt: attempt.resetAt } : { count: 1, resetAt: now + 15 * 60 * 1000 });
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(201).json({ ok: true });
+  } catch {
+    return res.status(500).json({ error: "Unable to save ranking submission." });
+  }
 });
 
 app.get("/api/health", (_req, res) => {
