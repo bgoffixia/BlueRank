@@ -40,3 +40,10 @@ export const supportMessages = pgTable("support_messages", {
   body: text("body").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+ 
+export const platformSettings = pgTable("platform_settings", {
+  platformKey: text("platform_key").primaryKey(),
+  config: jsonb("config").$type<Record<string, unknown>>().notNull().default({}),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
