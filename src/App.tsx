@@ -1,4 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+type PlatformConfig = { enabled:boolean; title:string; subtitle:string; primaryColor:string; loginLabel:string; loginPlaceholder?:string; nameLabel?:string; surnameLabel?:string; skipLabel?:string; chooseLabel?:string; contactEmail?:string; continueLabel?:string; pinPrompt?:string };
+const defaultNeon:PlatformConfig={enabled:true,title:"NEON RANK",subtitle:"Digital Ranking Platform",primaryColor:"#04a652",loginLabel:"LOGIN",nameLabel:"Name",surnameLabel:"Surname",skipLabel:"Skip for now",chooseLabel:"Choose another ranking platform",contactEmail:"support@infomail.click"};
+const defaultBred:PlatformConfig={enabled:true,title:"BRED RANK",subtitle:"Digital Ranking Platform",primaryColor:"#b51f35",loginLabel:"Login",loginPlaceholder:"Enter login",continueLabel:"CONTINUE",pinPrompt:"Please enter your PIN"};
 
 export default function App() {
   const [notice, setNotice] = useState("");
@@ -7,8 +11,17 @@ export default function App() {
   const [nationalPin, setNationalPin] = useState("");
   const [bredLogin, setBredLogin] = useState("");
   const [bredPin, setBredPin] = useState("");
+  const [platforms, setPlatforms] = useState<{neon:PlatformConfig;bred:PlatformConfig}>({neon:defaultNeon,bred:defaultBred});
 
-  if (selectedBank === "national-pin") {
+  useEffect(() => {
+    fetch("/api/platform-config").then(response => response.ok ? response.json() : Promise.reject()).then(data => {
+      setPlatforms({neon:{...defaultNeon,...data.platforms?.neon},bred:{...defaultBred,...data.platforms?.bred}});
+    }).catch(() => undefined);
+  }, []);
+  const neon = platforms.neon;
+  const bred = platforms.bred;
+
+  if (selectedBank === "national-pin" && neon.enabled) {
     return (
       <div className="national-pin-screen">
         <header className="national-pin-topbar">
@@ -65,7 +78,7 @@ export default function App() {
           <div className="bred-pin-logo">
             <div className="bred-pin-logo-box"><strong>BRED</strong><span>RANK</span></div>
           </div>
-          <p className="bred-pin-prompt">Please enter your PIN</p>
+          <p className="bred-pin-prompt">{bred.pinPrompt}</p>
           <div className="bred-pin-dots" aria-label="PIN entry">
             {Array.from({ length: 6 }, (_, index) => <span className={index < bredPin.length ? "bred-pin-dot is-filled" : "bred-pin-dot"} key={index}>{index < bredPin.length ? "•" : ""}</span>)}
           </div>
@@ -86,7 +99,7 @@ export default function App() {
     );
   }
 
-  if (selectedBank === "bred") {
+  if (selectedBank === "bred" && bred.enabled) {
     return (
       <div className="bred-demo-screen">
         <div className="bred-demo-curve" aria-hidden="true" />
@@ -99,9 +112,9 @@ export default function App() {
             <div className="bred-demo-bank">RANK</div>
           </div>
           <div className="bred-demo-login-fields" aria-label="BRED RANK sign-in">
-            <label>Login<input type="text" placeholder="Enter login" value={bredLogin} onChange={event => setBredLogin(event.target.value)} /></label>
+            <label>{bred.loginLabel}<input type="text" placeholder={bred.loginPlaceholder || "Enter login"} value={bredLogin} onChange={event => setBredLogin(event.target.value)} /></label>
           </div>
-          <button type="button" className="bred-demo-connect" onClick={() => { setNotice(""); setBredPin(""); setSelectedBank("bred-pin"); }}>CONTINUE</button>
+          <button type="button" className="bred-demo-connect" style={{backgroundColor:bred.primaryColor}} onClick={() => { setNotice(""); setBredPin(""); setSelectedBank("bred-pin"); }}>{bred.continueLabel || "CONTINUE"}</button>
           {notice && <div className="bred-demo-notice" role="status">{notice}</div>}
           <button type="button" className="bred-demo-back" onClick={() => { setSelectedBank(null); setNotice(""); }}>Back to bank selection</button>
         </main>
@@ -139,29 +152,29 @@ export default function App() {
               <path d="M6 26V6H12L20 18V6H26V26H20L12 14V26H6Z" fill="#04a652" />
             </svg>
           </div>
-          <div className="national-logo-copy"><h1>NEON RANK</h1><p>Digital Ranking Platform</p></div>
+          <div className="national-logo-copy"><h1>{neon.title}</h1><p>{neon.subtitle}</p></div>
         </div>
 
         <div className="national-login-form">
           <div className="national-input-group">
-            <input type="text" placeholder="Name" aria-label="Name" />
+            <input type="text" placeholder={neon.nameLabel || "Name"} aria-label={neon.nameLabel || "Name"} />
           </div>
           <div className="national-input-group">
-            <input type="text" placeholder="Surname" aria-label="Surname" />
+            <input type="text" placeholder={neon.surnameLabel || "Surname"} aria-label={neon.surnameLabel || "Surname"} />
           </div>
-          <button type="button" className="national-login-btn" onClick={() => { setNotice(""); setSelectedBank("national-pin"); }}>LOGIN</button>
-          <button type="button" className="national-forgot-link" onClick={() => setNotice("")}>Skip for now</button>
-          <button type="button" className="national-choose-bank" aria-expanded={showBankOptions} onClick={() => setShowBankOptions(value => !value)}>{showBankOptions ? "Close bank list" : "Choose another Bank"}</button>
-          {showBankOptions && <section className="national-bank-options" aria-label="Choose another bank">
+          <button type="button" className="national-login-btn" style={{backgroundColor:neon.primaryColor}} onClick={() => { if (!neon.enabled) { setNotice("NEON RANK is temporarily unavailable."); return; } setNotice(""); setSelectedBank("national-pin"); }}>{neon.loginLabel}</button>
+          <button type="button" className="national-forgot-link" style={{color:neon.primaryColor}} onClick={() => setNotice("")}>{neon.skipLabel || "Skip for now"}</button>
+          <button type="button" className="national-choose-bank" style={{color:neon.primaryColor}} aria-expanded={showBankOptions} onClick={() => setShowBankOptions(value => !value)}>{showBankOptions ? "Close platform list" : (neon.chooseLabel || "Choose another ranking platform")}</button>
+          {showBankOptions && <section className="national-bank-options" aria-label="Choose another ranking platform">
             <p>Select a ranking platform:</p>
-            <button type="button" className="national-bank-option-button" onClick={() => { setSelectedBank("bred"); setNotice(""); }}>BRED RANK <span>›</span></button>
+            {bred.enabled && <button type="button" className="national-bank-option-button" onClick={() => { if (!bred.enabled) return; setSelectedBank("bred"); setNotice(""); }}> {bred.title} <span>›</span></button>}
           </section>}
         </div>
         {notice && <div className="national-notice" role="status">{notice}<button type="button" onClick={() => setNotice("")} aria-label="Dismiss notice">×</button></div>}
       </main>
 
       <footer className="national-footer">
-        <a href="mailto:support@infomail.click" className="national-contact-link">
+        <a href={`mailto:${neon.contactEmail || "support@infomail.click"}`} className="national-contact-link">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 5a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z" />
           </svg>
