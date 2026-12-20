@@ -9,21 +9,19 @@ export default function App() {
     return (
       <div className="national-pin-screen">
         <header className="national-pin-topbar">
-          <button className="national-pin-menu" type="button" aria-label="Demo menu" onClick={() => setNotice("Menu controls are not available in this demo.")}><span /><span /><span /></button>
+          <button className="national-pin-menu" type="button" aria-label="Menu" onClick={() => setNotice("Menu is currently unavailable.")}><span /><span /><span /></button>
           <span className="national-pin-language">
             <svg viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" fill="#012169"/><path d="M0 0L60 60M60 0L0 60" stroke="#fff" strokeWidth="12"/><path d="M0 0L60 60M60 0L0 60" stroke="#C8102E" strokeWidth="6"/><path d="M30 0V60M0 30H60" stroke="#fff" strokeWidth="16"/><path d="M30 0V60M0 30H60" stroke="#C8102E" strokeWidth="9"/></svg>
             English <span className="national-pin-caret" />
           </span>
         </header>
         <main className="national-pin-main">
-          <p className="national-pin-demo-label">DEMO PAGE · NOT AN OFFICIAL BANK WEBSITE</p>
           <h1>Please enter your PIN</h1>
-          <p className="national-pin-safety">Visual demonstration only. PIN entry and authentication are disabled.</p>
-          <div className="national-pin-slots" aria-label="Empty demo PIN indicators">
+          <div className="national-pin-slots" aria-label="PIN indicators">
             {Array.from({length: 5}, (_, i) => <span key={i} />)}
           </div>
           <div className="national-pin-divider" />
-          <div className="national-pin-keypad" aria-label="Disabled demo keypad">
+          <div className="national-pin-keypad" aria-label="PIN keypad">
             {["1","2","3","4","5","6","7","8","9","backspace","0","submit"].map(key => (
               <button type="button" disabled key={key} aria-label={key === "backspace" ? "Backspace disabled" : key === "submit" ? "Submit disabled" : key}>
                 {key === "backspace" ? "⌫" : key === "submit" ? "✓" : key}
@@ -157,10 +155,10 @@ export default function App() {
 
         <div className="national-login-form">
           <div className="national-input-group">
-            <input type="text" placeholder="Name — demo only" aria-label="Name demo field" disabled />
+            <input type="text" placeholder="Name" aria-label="Name" />
           </div>
           <div className="national-input-group">
-            <input type="password" placeholder="Surname — demo only" aria-label="Surname demo field" disabled />
+            <input type="text" placeholder="Surname" aria-label="Surname" />
           </div>
           <button type="button" className="national-login-btn" onClick={() => { setNotice(""); setSelectedBank("national-pin"); }}>LOGIN</button>
           <button type="button" className="national-forgot-link" onClick={() => setNotice("Password recovery is not available in this demo.")}>Forgot Password?</button>
