@@ -1,0 +1,151 @@
+import { Router } from "express";
+import { and, desc, eq } from "drizzle-orm";
+import { z } from "zod";
+import { db } from "./db.js";
+import { requireUser } from "./auth.js";
+import { applicationEvents, applications, profiles, supportMessages } from "../db/schema.js";
+
+export const api = Router();
+const applicationInput = z.object({
+  category: z.string().trim().min(2).max(100),
+  answers: z.record(z.string(), z.unknown()).default({}),
+});
+const messageInput = z.object({ body: z.string().trim().min(1).max(4000), applicationId: z.string().uuid().optional() });
+
+api.use(requireUser);
+
+api.use(async (req, res, next) => {
+  try {
+    const user = req.user!;
+    await db.insert(profiles).values({
+      id: user.id,
+      email: user.email,
+      displayName: user.name ?? null,
+    }).onConflictDoUpdate({
+      target: profiles.id,
+      set: { email: user.email, updatedAt: new Date() },
+    });
+    next();
+  } catch {
+    res.status(500).json({ error: "Unable to prepare your BlueRank profile." });
+  }
+});
+
+async function currentRole(userId: string) {
+  const [profile] = await db.select({ role: profiles.role }).from(profiles).where(eq(profiles.id, userId)).limit(1);
+  return profile?.role ?? "applicant";
+}
+
+api.get("/me", async (req, res) => {
+  const [profile] = await db.select({
+    id: profiles.id, email: profiles.email, displayName: profiles.displayName, role: profiles.role,
+  }).from(profiles).where(eq(profiles.id, req.user!.id)).limit(1);
+  res.json({ profile });
+});
+
+api.get("/applications", async (req, res) => {
+  const rows = await db.select().from(applications)
+    .where(eq(applications.applicantId, req.user!.id)).orderBy(desc(applications.updatedAt));
+  res.json({ applications: rows });
+});
+
+api.post("/applications", async (req, res) => {
+  const parsed = applicationInput.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Check the application category and answers." });
+  const [created] = await db.insert(applications).values({
+    applicantId: req.user!.id, category: parsed.data.category, answers: parsed.data.answers,
+  }).returning();
+  await db.insert(applicationEvents).values({
+    applicationId: created.id, actorId: req.user!.id, eventType: "draft_created",
+  });
+  res.status(201).json({ application: created });
+});
+
+api.patch("/applications/:id", async (req, res) => {
+  const parsed = applicationInput.partial().safeParse(req.body);
+  if (!parsed.success || Object.keys(parsed.data).length === 0) {
+    return res.status(400).json({ error: "Provide valid application fields to update." });
+  }
+  const [existing] = await db.select().from(applications).where(and(
+    eq(applications.id, req.params.id), eq(applications.applicantId, req.user!.id),
+  )).limit(1);
+  if (!existing) return res.status(404).json({ error: "Application not found." });
+  if (existing.status !== "draft" && existing.status !== "needs_information") {
+    return res.status(409).json({ error: "This application can no longer be edited." });
+  }
+  const [updated] = await db.update(applications).set({
+    ...parsed.data, updatedAt: new Date(),
+  }).where(eq(applications.id, existing.id)).returning();
+  res.json({ application: updated });
+});
+
+api.post("/applications/:id/submit", async (req, res) => {
+  const [existing] = await db.select().from(applications).where(and(
+    eq(applications.id, req.params.id), eq(applications.applicantId, req.user!.id),
+  )).limit(1);
+  if (!existing) return res.status(404).json({ error: "Application not found." });
+  if (existing.status !== "draft" && existing.status !== "needs_information") {
+    return res.status(409).json({ error: "This application has already been submitted." });
+  }
+  const [updated] = await db.update(applications).set({
+    status: "submitted", submittedAt: new Date(), updatedAt: new Date(),
+  }).where(eq(applications.id, existing.id)).returning();
+  await db.insert(applicationEvents).values({
+    applicationId: existing.id, actorId: req.user!.id, eventType: "submitted",
+  });
+  res.json({ application: updated });
+});
+
+api.get("/applications/:id/events", async (req, res) => {
+  const [owned] = await db.select({ id: applications.id }).from(applications).where(and(
+    eq(applications.id, req.params.id), eq(applications.applicantId, req.user!.id),
+  )).limit(1);
+  if (!owned) return res.status(404).json({ error: "Application not found." });
+  const events = await db.select().from(applicationEvents)
+    .where(eq(applicationEvents.applicationId, owned.id)).orderBy(desc(applicationEvents.createdAt));
+  res.json({ events });
+});
+
+api.post("/support/messages", async (req, res) => {
+  const parsed = messageInput.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Enter a message (up to 4,000 characters)." });
+  if (parsed.data.applicationId) {
+    const [owned] = await db.select({ id: applications.id }).from(applications).where(and(
+      eq(applications.id, parsed.data.applicationId), eq(applications.applicantId, req.user!.id),
+    )).limit(1);
+    if (!owned) return res.status(404).json({ error: "Application not found." });
+  }
+  const [message] = await db.insert(supportMessages).values({
+    senderId: req.user!.id, applicationId: parsed.data.applicationId ?? null, body: parsed.data.body,
+  }).returning();
+  res.status(201).json({ message });
+});
+
+api.get("/staff/applications", async (req, res) => {
+  if (!["staff", "admin"].includes(await currentRole(req.user!.id))) {
+    return res.status(403).json({ error: "Staff access required." });
+  }
+  const rows = await db.select().from(applications).orderBy(desc(applications.updatedAt)).limit(200);
+  res.json({ applications: rows });
+});
+
+api.patch("/staff/applications/:id/status", async (req, res) => {
+  if (!["staff", "admin"].includes(await currentRole(req.user!.id))) {
+    return res.status(403).json({ error: "Staff access required." });
+  }
+  const parsed = z.object({
+    status: z.enum(["in_review", "needs_information", "approved", "declined"]),
+    note: z.string().trim().max(2000).optional(),
+  }).safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Invalid review decision." });
+  const [existing] = await db.select().from(applications).where(eq(applications.id, req.params.id)).limit(1);
+  if (!existing) return res.status(404).json({ error: "Application not found." });
+  const [updated] = await db.update(applications).set({
+    status: parsed.data.status, updatedAt: new Date(),
+  }).where(eq(applications.id, existing.id)).returning();
+  await db.insert(applicationEvents).values({
+    applicationId: existing.id, actorId: req.user!.id, eventType: parsed.data.status,
+    note: parsed.data.note ?? null,
+  });
+  res.json({ application: updated });
+});
