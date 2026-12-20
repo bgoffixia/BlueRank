@@ -83,8 +83,6 @@ export default function App() {
             <div className="bred-demo-bank">BANK</div>
             <div className="bred-demo-country">VANUATU</div>
           </div>
-          <div className="bred-demo-disclaimer">DEMO PAGE · NOT AN OFFICIAL BANK WEBSITE</div>
-          <p className="bred-demo-message">This is a visual demonstration only. Do not enter banking credentials or personal information.</p>
           <div className="bred-demo-login-fields" aria-label="Non-functional login field preview">
             <label>Login<input type="text" placeholder="Demo field — disabled" disabled /></label>
             <p>Demo preview only. This field does not accept or transmit information.</p>
