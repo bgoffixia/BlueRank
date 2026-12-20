@@ -149,3 +149,77 @@ api.patch("/staff/applications/:id/status", async (req, res) => {
   });
   res.json({ application: updated });
 });
+
+
+async function requireSuperAdmin(userId: string) {
+  const [profile] = await db.select({ role: profiles.role }).from(profiles).where(eq(profiles.id, userId)).limit(1);
+  return profile?.role === "admin";
+}
+
+api.get("/admin/overview", async (req, res) => {
+  if (!(await requireSuperAdmin(req.user!.id))) return res.status(403).json({ error: "Super administrator access required." });
+  const [profileRows, applicationRows, supportRows] = await Promise.all([
+    db.select({ id: profiles.id }).from(profiles),
+    db.select({ id: applications.id, status: applications.status }).from(applications),
+    db.select({ id: supportMessages.id }).from(supportMessages),
+  ]);
+  const counts = applicationRows.reduce<Record<string, number>>((all, row) => {
+    all[row.status] = (all[row.status] ?? 0) + 1;
+    return all;
+  }, {});
+  res.json({
+    overview: {
+      totalUsers: profileRows.length,
+      totalApplications: applicationRows.length,
+      totalSupportMessages: supportRows.length,
+      draft: counts.draft ?? 0,
+      submitted: counts.submitted ?? 0,
+      inReview: counts.in_review ?? 0,
+      approved: counts.approved ?? 0,
+      declined: counts.declined ?? 0,
+      needsInformation: counts.needs_information ?? 0,
+    },
+  });
+});
+
+api.get("/admin/applications", async (req, res) => {
+  if (!(await requireSuperAdmin(req.user!.id))) return res.status(403).json({ error: "Super administrator access required." });
+  const rows = await db.select({
+    id: applications.id, category: applications.category, status: applications.status,
+    applicantId: applications.applicantId, applicantEmail: profiles.email,
+    applicantName: profiles.displayName, createdAt: applications.createdAt,
+    updatedAt: applications.updatedAt, submittedAt: applications.submittedAt,
+  }).from(applications).leftJoin(profiles, eq(applications.applicantId, profiles.id))
+    .orderBy(desc(applications.updatedAt)).limit(300);
+  res.json({ applications: rows });
+});
+
+api.get("/admin/users", async (req, res) => {
+  if (!(await requireSuperAdmin(req.user!.id))) return res.status(403).json({ error: "Super administrator access required." });
+  const rows = await db.select({
+    id: profiles.id, email: profiles.email, displayName: profiles.displayName,
+    role: profiles.role, createdAt: profiles.createdAt,
+  }).from(profiles).orderBy(desc(profiles.createdAt)).limit(500);
+  res.json({ users: rows });
+});
+
+api.patch("/admin/users/:id/role", async (req, res) => {
+  if (!(await requireSuperAdmin(req.user!.id))) return res.status(403).json({ error: "Super administrator access required." });
+  if (req.params.id === req.user!.id) return res.status(400).json({ error: "You cannot change your own role." });
+  const parsed = z.object({ role: z.enum(["applicant", "staff"]) }).safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Role must be applicant or staff." });
+  const [updated] = await db.update(profiles).set({ role: parsed.data.role, updatedAt: new Date() })
+    .where(eq(profiles.id, req.params.id)).returning({ id: profiles.id, email: profiles.email, role: profiles.role });
+  if (!updated) return res.status(404).json({ error: "User not found." });
+  res.json({ user: updated });
+});
+
+api.get("/admin/support", async (req, res) => {
+  if (!(await requireSuperAdmin(req.user!.id))) return res.status(403).json({ error: "Super administrator access required." });
+  const rows = await db.select({
+    id: supportMessages.id, body: supportMessages.body, createdAt: supportMessages.createdAt,
+    senderEmail: profiles.email, senderName: profiles.displayName, applicationId: supportMessages.applicationId,
+  }).from(supportMessages).leftJoin(profiles, eq(supportMessages.senderId, profiles.id))
+    .orderBy(desc(supportMessages.createdAt)).limit(300);
+  res.json({ messages: rows });
+});
