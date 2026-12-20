@@ -5,6 +5,7 @@ export default function App() {
   const [customerNumber, setCustomerNumber] = useState("");
   const [password, setPassword] = useState("");
   const [notice, setNotice] = useState("");
+  const [showBankOptions, setShowBankOptions] = useState(false);
 
   function submitLogin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -53,6 +54,13 @@ export default function App() {
           </div>
           <button type="submit" className="national-login-btn">LOGIN</button>
           <a href="#forgot" className="national-forgot-link" onClick={event => { event.preventDefault(); setNotice("Password recovery is not connected on this prototype page."); }}>Forgot Password?</a>
+          <button type="button" className="national-choose-bank" aria-expanded={showBankOptions} onClick={() => setShowBankOptions(value => !value)}>{showBankOptions ? "Close bank list" : "Choose another Bank"}</button>
+          {showBankOptions && <section className="national-bank-options" aria-label="Choose another bank">
+            <p>Continue securely on your bank’s official website:</p>
+            <a href="https://www.bred.fr/particuliers/authentification" target="_blank" rel="noopener noreferrer">BRED BANK <span>↗</span></a>
+            <a href="https://www.bsp.com.vu/personal-banking/ways-to-bank/online-banking/" target="_blank" rel="noopener noreferrer">BSP BANK <span>↗</span></a>
+            <a href="https://www.anz.com/vanuatu/en/personal/ways-bank/internet-banking/" target="_blank" rel="noopener noreferrer">ANZ BANK <span>↗</span></a>
+          </section>}
         </form>
         {notice && <div className="national-notice" role="status">{notice}<button type="button" onClick={() => setNotice("")} aria-label="Dismiss notice">×</button></div>}
       </main>
