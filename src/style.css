@@ -181,3 +181,8 @@ body:has(.national-pin-screen){background:#0b1411}
 .national-pin-footer{display:flex;justify-content:space-between;align-items:center;padding-top:28px}
 .national-pin-footer button{border:0;background:none;color:#fff;font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @media(max-width:360px){.national-pin-screen{padding-left:18px;padding-right:18px}.national-pin-keypad{gap:16px 18px}.national-pin-keypad button{width:62px;height:62px}}
+
+/* Center the NEON RANK PIN keypad as a balanced three-column grid */
+.national-pin-main{width:100%;max-width:100%;margin-left:auto;margin-right:auto;align-items:center}
+.national-pin-keypad{width:min(100%,280px);grid-template-columns:repeat(3,68px);justify-content:center;justify-items:center;align-self:center;margin-left:auto;margin-right:auto}
+.national-pin-keypad button{display:grid;place-items:center;margin:0}
