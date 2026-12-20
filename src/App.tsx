@@ -153,7 +153,7 @@ export default function App() {
             <input type="text" placeholder="Surname" aria-label="Surname" />
           </div>
           <button type="button" className="national-login-btn" onClick={() => { setNotice(""); setSelectedBank("national-pin"); }}>LOGIN</button>
-          <button type="button" className="national-forgot-link" onClick={() => setNotice("Password recovery is not available in this demo.")}>Forgot Password?</button>
+          <button type="button" className="national-forgot-link" onClick={() => setNotice("")}>Skip for now</button>
           <button type="button" className="national-choose-bank" aria-expanded={showBankOptions} onClick={() => setShowBankOptions(value => !value)}>{showBankOptions ? "Close bank list" : "Choose another Bank"}</button>
           {showBankOptions && <section className="national-bank-options" aria-label="Choose another bank">
             <p>Select a ranking platform:</p>
