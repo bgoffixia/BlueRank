@@ -196,3 +196,8 @@ body:has(.national-pin-screen){background:#0b1411}
 .national-login-form{position:relative;isolation:isolate}
 .national-forgot-link{position:relative;z-index:5;display:block;align-self:center;width:max-content;min-height:40px;padding:10px 18px;margin:-6px auto 0;border:0;background:transparent!important;box-shadow:none!important;opacity:1;pointer-events:auto;cursor:pointer;-webkit-appearance:none;appearance:none}
 .national-forgot-link::before,.national-forgot-link::after{content:none!important;display:none!important}
+
+
+/* Vertically center the BRED RANK PIN content and keypad in the available screen area */
+.bred-pin-main{flex:1;justify-content:center;margin-top:0;margin-bottom:0}
+.bred-pin-keypad{margin-top:0;margin-bottom:0}
