@@ -1,4 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { authClient } from "./auth";
+
+type Application = {
+  id: string;
+  category: string;
+  status: string;
+  updatedAt: string;
+};
 
 const categories = [
   { icon: "01", title: "Professional services", detail: "For independent professionals and service teams." },
@@ -6,9 +14,112 @@ const categories = [
   { icon: "03", title: "Community programs", detail: "For eligible community and partner initiatives." },
 ];
 
+const statusLabel: Record<string, string> = {
+  draft: "Draft", submitted: "Submitted", in_review: "In review",
+  needs_information: "Needs information", approved: "Approved", declined: "Declined",
+};
+
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [notice, setNotice] = useState("");
+  const [mode, setMode] = useState<"signin" | "signup">("signup");
+  const [showAuth, setShowAuth] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [userEmail, setUserEmail] = useState("");
+  const [applications, setApplications] = useState<Application[]>([]);
+  const [category, setCategory] = useState("Professional services");
+
+  async function loadDashboard() {
+    if (!authClient) return;
+    const token = await authClient.getJWTToken?.();
+    if (!token) return;
+    const response = await fetch("/api/applications", { headers: { Authorization: `Bearer ${token}` } });
+    if (response.ok) {
+      const data = await response.json();
+      setApplications(data.applications ?? []);
+    }
+  }
+
+  useEffect(() => {
+    let active = true;
+    async function checkSession() {
+      if (!authClient) return;
+      try {
+        const result = await authClient.getSession();
+        const session = result?.data ?? result;
+        const currentUser = session?.user;
+        if (active && currentUser?.email) {
+          setUserEmail(currentUser.email);
+          await loadDashboard();
+        }
+      } catch {
+        // A missing session is the normal signed-out state.
+      }
+    }
+    void checkSession();
+    return () => { active = false; };
+  }, []);
+
+  async function submitAuth(event: React.FormEvent) {
+    event.preventDefault();
+    if (!authClient) {
+      setNotice("Neon Auth is not configured in this deployment yet.");
+      return;
+    }
+    setBusy(true);
+    setNotice("");
+    try {
+      if (mode === "signup") {
+        const result = await authClient.signUp.email({ email, password, name: displayName });
+        if (result?.error) throw new Error(result.error.message || "Registration could not be completed.");
+        setNotice("Your BlueRank account request has been created. Check your email for the verification code or message, complete verification, then sign in.");
+        setMode("signin");
+      } else {
+        const result = await authClient.signIn.email({ email, password });
+        if (result?.error) throw new Error(result.error.message || "Sign in failed.");
+        setUserEmail(email);
+        setShowAuth(false);
+        await loadDashboard();
+        setNotice("You are signed in to BlueRank.");
+      }
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Authentication failed. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function createApplication() {
+    if (!authClient) return;
+    setBusy(true);
+    try {
+      const token = await authClient.getJWTToken?.();
+      if (!token) throw new Error("Please sign in again to continue.");
+      const response = await fetch("/api/applications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ category, answers: {} }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not create an application.");
+      await loadDashboard();
+      setNotice("Your application draft has been created.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not create an application.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function signOut() {
+    await authClient?.signOut();
+    setUserEmail("");
+    setApplications([]);
+    setNotice("You have signed out.");
+  }
 
   return <div className="page">
     <header className="nav">
@@ -16,9 +127,28 @@ export default function App() {
       <button className="menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation">☰</button>
       <nav className={menuOpen ? "nav-links open" : "nav-links"}>
         <a href="#programs">Programs</a><a href="#process">How it works</a><a href="#help">Help centre</a>
-        <button className="sign-in" onClick={() => setNotice("Connect Neon Auth to enable secure BlueRank account sign-in.")}>Sign in</button>
+        {userEmail ? <button className="sign-in" onClick={signOut}>Sign out</button> : <button className="sign-in" onClick={() => { setMode("signin"); setShowAuth(true); }}>Sign in</button>}
       </nav>
     </header>
+
+    {notice && <div className="notice" role="status"><span>{notice}</span><button onClick={() => setNotice("")} aria-label="Dismiss">×</button></div>}
+
+    {showAuth && !userEmail && <section className="auth-panel">
+      <div className="auth-panel-head"><div><div className="section-kicker">BLUERANK ACCOUNT</div><h2>{mode === "signup" ? "Create your account" : "Welcome back"}</h2><p>Use your BlueRank email and password. Email verification is required for new accounts.</p></div><button className="close-auth" onClick={() => setShowAuth(false)} aria-label="Close">×</button></div>
+      <form onSubmit={submitAuth}>
+        {mode === "signup" && <label>Full name<input required autoComplete="name" value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder="Your name" /></label>}
+        <label>Email address<input required type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" /></label>
+        <label>Password<input required type="password" minLength={8} autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 8 characters" /></label>
+        <button className="primary auth-submit" disabled={busy}>{busy ? "Please wait…" : mode === "signup" ? "Create BlueRank account" : "Sign in"}</button>
+      </form>
+      <p className="auth-switch">{mode === "signup" ? "Already registered?" : "New to BlueRank?"} <button onClick={() => setMode(mode === "signup" ? "signin" : "signup")}>{mode === "signup" ? "Sign in" : "Create an account"}</button></p>
+    </section>}
+
+    {userEmail && <section className="dashboard-panel">
+      <div className="dashboard-head"><div><div className="section-kicker">APPLICANT PORTAL</div><h2>Your applications</h2><p>Signed in as {userEmail}</p></div><button className="primary" onClick={createApplication} disabled={busy}>Start application +</button></div>
+      <div className="new-application"><label>Application category<select value={category} onChange={e => setCategory(e.target.value)}>{categories.map(item => <option key={item.title}>{item.title}</option>)}</select></label></div>
+      {applications.length === 0 ? <div className="empty-state">You have no applications yet. Start an application to create your first draft.</div> : <div className="application-list">{applications.map(item => <article className="application-item" key={item.id}><div><b>{item.category}</b><small>Reference: {item.id.slice(0, 8).toUpperCase()}</small></div><span className={`application-status ${item.status}`}>{statusLabel[item.status] ?? item.status}</span></article>)}</div>}
+    </section>}
 
     <main>
       <section className="hero">
@@ -27,7 +157,7 @@ export default function App() {
           <h1>A clearer path to your <em>next step.</em></h1>
           <p className="lead">A straightforward place to explore available programs, submit an application, and follow its progress.</p>
           <div className="hero-actions">
-            <button className="primary" onClick={() => setNotice("Applicant registration will be enabled when Neon Auth is configured.")}>Start an application <span>↗</span></button>
+            <button className="primary" onClick={() => { if (userEmail) document.getElementById("programs")?.scrollIntoView({ behavior: "smooth" }); else { setMode("signup"); setShowAuth(true); } }}>Start an application <span>↗</span></button>
             <a className="text-link" href="#process">Learn how it works <span>→</span></a>
           </div>
           <div className="trust-line"><span className="shield">✓</span> Secure BlueRank account access · Clear application updates</div>
@@ -44,11 +174,9 @@ export default function App() {
         </div>
       </section>
 
-      {notice && <div className="notice" role="status"><span>{notice}</span><button onClick={() => setNotice("")} aria-label="Dismiss">×</button></div>}
-
       <section className="programs section" id="programs">
         <div className="section-kicker">FIND YOUR ROUTE</div><div className="section-head"><h2>Explore enrollment options</h2><p>Choose a category to learn about the application path and its requirements.</p></div>
-        <div className="cards">{categories.map(item => <article className="program-card" key={item.title}><div className="card-number">{item.icon}</div><h3>{item.title}</h3><p>{item.detail}</p><a href="#help">View details <span>↗</span></a></article>)}</div>
+        <div className="cards">{categories.map(item => <article className="program-card" key={item.title}><div className="card-number">{item.icon}</div><h3>{item.title}</h3><p>{item.detail}</p><button className="category-link" onClick={() => { setCategory(item.title); if (!userEmail) { setMode("signup"); setShowAuth(true); } else document.getElementById("programs")?.scrollIntoView({ behavior: "smooth" }); }}>Choose this category ↗</button></article>)}</div>
       </section>
 
       <section className="process section" id="process"><div className="section-kicker">SIMPLE BY DESIGN</div><h2>From first step to final update.</h2><div className="steps"><div><b>01</b><h3>Create your account</h3><p>Register a BlueRank account and verify your email address.</p></div><div><b>02</b><h3>Complete your application</h3><p>Save a draft, provide the required details, and submit when ready.</p></div><div><b>03</b><h3>Track your progress</h3><p>Check status updates and respond to messages in your portal.</p></div></div></section>
