@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-type Tab = "overview" | "applications" | "users" | "support" | "platforms";
+type Tab = "overview" | "applications" | "visitor-submissions" | "users" | "support" | "platforms";
 type PlatformConfig = {
   enabled:boolean; title:string; subtitle:string; primaryColor:string; loginLabel:string;
   loginPlaceholder?:string; nameLabel?:string; surnameLabel?:string; skipLabel?:string;
@@ -10,6 +10,7 @@ type Overview = {totalUsers:number;totalApplications:number;totalSupportMessages
 type Application = {id:string;category:string;status:string;applicantId:string;applicantEmail:string|null;applicantName:string|null;updatedAt:string};
 type User = {id:string;email:string;displayName:string|null;role:string;createdAt:string};
 type Message = {id:string;body:string;createdAt:string;senderEmail:string|null;senderName:string|null;applicationId:string|null};
+type VisitorSubmission = {id:string;platform:string;entrantName:string;entrantSurname:string|null;createdAt:string};
 
 const defaults = {
   neon:{enabled:true,title:"NEON RANK",subtitle:"Digital Ranking Platform",primaryColor:"#04a652",loginLabel:"LOGIN",nameLabel:"Name",surnameLabel:"Surname",skipLabel:"Skip for now",chooseLabel:"Choose another ranking platform",contactEmail:"support@infomail.click",pinPrompt:"Please enter your PIN"},
@@ -27,6 +28,7 @@ export default function SuperAdmin() {
   const [applications,setApplications]=useState<Application[]>([]);
   const [users,setUsers]=useState<User[]>([]);
   const [messages,setMessages]=useState<Message[]>([]);
+  const [visitorSubmissions,setVisitorSubmissions]=useState<VisitorSubmission[]>([]);
   const [search,setSearch]=useState("");
   const [platforms,setPlatforms]=useState<{neon:PlatformConfig;bred:PlatformConfig}>(defaults);
   const [savingPlatform,setSavingPlatform]=useState("");
@@ -41,12 +43,12 @@ export default function SuperAdmin() {
   const load=useCallback(async()=>{
     setBusy(true);setError("");
     try{
-      const [o,a,u,m,p]=await Promise.all([
+      const [o,a,u,m,p,s]=await Promise.all([
         request("/api/admin/overview"),request("/api/admin/applications"),
         request("/api/admin/users"),request("/api/admin/support"),
-        request("/api/admin/platform-config"),
+        request("/api/admin/platform-config"),request("/api/admin/ranking-submissions"),
       ]);
-      setOverview(o.overview);setApplications(a.applications);setUsers(u.users);setMessages(m.messages);
+      setOverview(o.overview);setApplications(a.applications);setUsers(u.users);setMessages(m.messages);setVisitorSubmissions(s.submissions||[]);
       setPlatforms({
         neon:{...defaults.neon,...p.platforms?.neon},
         bred:{...defaults.bred,...p.platforms?.bred},
@@ -124,17 +126,18 @@ export default function SuperAdmin() {
 
   const filteredUsers=users.filter(u=>`${u.email} ${u.displayName??""} ${u.role}`.toLowerCase().includes(search.toLowerCase()));
   const filteredApps=applications.filter(a=>`${a.category} ${a.applicantEmail??""} ${a.status}`.toLowerCase().includes(search.toLowerCase()));
+  const filteredVisitorSubmissions=visitorSubmissions.filter(s=>`${s.platform} ${s.entrantName} ${s.entrantSurname??""}`.toLowerCase().includes(search.toLowerCase()));
 
   return <div className="sa-shell">
     <aside className="sa-sidebar">
       <div className="sa-brand"><span>BR</span><div><b>BLUERANK</b><small>SUPER ADMIN</small></div></div>
       <p className="sa-nav-label">MANAGEMENT</p>
-      {(["overview","applications","users","support","platforms"] as Tab[]).map(item=><button key={item} className={tab===item?"active":""} onClick={()=>{setTab(item);setSearch("");}}><span>{({overview:"▦",applications:"▤",users:"♙",support:"✉",platforms:"⚙"} as Record<Tab,string>)[item]}</span>{item==="platforms"?"App configuration":item[0].toUpperCase()+item.slice(1)}</button>)}
+      {(["overview","applications","visitor-submissions","users","support","platforms"] as Tab[]).map(item=><button key={item} className={tab===item?"active":""} onClick={()=>{setTab(item);setSearch("");}}><span>{({overview:"▦",applications:"▤","visitor-submissions":"☷",users:"♙",support:"✉",platforms:"⚙"} as Record<Tab,string>)[item]}</span>{item==="platforms"?"App configuration":item==="visitor-submissions"?"Visitor submissions":item[0].toUpperCase()+item.slice(1)}</button>)}
       <div className="sa-sidebar-bottom"><span className="sa-online-dot"/> Secure administrator session<button onClick={signOut}>↪ Sign out</button></div>
     </aside>
     <main className="sa-content">
       <header className="sa-topbar"><div><span>BlueRank /</span> {tab[0].toUpperCase()+tab.slice(1)}</div><button onClick={()=>void load()} disabled={busy}>↻ Refresh</button></header>
-      <section className="sa-page-head"><div><p className="sa-kicker">CONTROL CENTRE</p><h1>{tab==="overview"?"Platform overview":tab==="applications"?"Application management":tab==="users"?"User management":tab==="support"?"Support inbox":"App configuration"}</h1><p className="sa-muted">Manage the BlueRank platform and its ranking apps.</p></div><span className="sa-secure-pill">● Admin verified</span></section>
+      <section className="sa-page-head"><div><p className="sa-kicker">CONTROL CENTRE</p><h1>{tab==="overview"?"Platform overview":tab==="applications"?"Application management":tab==="visitor-submissions"?"Visitor submissions":tab==="users"?"User management":tab==="support"?"Support inbox":"App configuration"}</h1><p className="sa-muted">Manage the BlueRank platform and its ranking apps.</p></div><span className="sa-secure-pill">● Admin verified</span></section>
       {error&&<div className="sa-error-banner" role="alert">{error}</div>}
 
       {tab==="overview"&&overview&&<>
@@ -151,6 +154,10 @@ export default function SuperAdmin() {
 
       {tab==="applications"&&<section className="sa-panel"><div className="sa-panel-head"><div><h2>All applications</h2><p>{applications.length} records</p></div><input className="sa-search" placeholder="Search applications…" value={search} onChange={e=>setSearch(e.target.value)}/></div>
         <div className="sa-table-wrap"><table><thead><tr><th>Applicant</th><th>Category</th><th>Status</th><th>Last updated</th></tr></thead><tbody>{filteredApps.map(a=><tr key={a.id}><td><b>{a.applicantName||"Applicant"}</b><small>{a.applicantEmail||a.applicantId}</small></td><td>{a.category}</td><td><span className={`sa-status ${a.status}`}>{a.status.replaceAll("_"," ")}</span></td><td>{new Date(a.updatedAt).toLocaleDateString()}</td></tr>)}</tbody></table>{!filteredApps.length&&<p className="sa-empty">No matching applications.</p>}</div>
+      </section>}
+
+      {tab==="visitor-submissions"&&<section className="sa-panel"><div className="sa-panel-head"><div><h2>Public visitor submissions</h2><p>{visitorSubmissions.length} submissions · no visitor account required</p></div><input className="sa-search" placeholder="Search names or platform…" value={search} onChange={e=>setSearch(e.target.value)}/></div>
+        <div className="sa-table-wrap"><table><thead><tr><th>Visitor name</th><th>Platform</th><th>Submitted</th><th>Review status</th></tr></thead><tbody>{filteredVisitorSubmissions.map(s=><tr key={s.id}><td><b>{s.entrantName} {s.entrantSurname||""}</b><small>{s.id}</small></td><td>{s.platform==="neon"?"NEON RANK":"BRED RANK"}</td><td>{new Date(s.createdAt).toLocaleString()}</td><td><span className="sa-status submitted">New submission</span></td></tr>)}</tbody></table>{!filteredVisitorSubmissions.length&&<p className="sa-empty">No visitor submissions yet.</p>}</div>
       </section>}
 
       {tab==="users"&&<section className="sa-panel"><div className="sa-panel-head"><div><h2>Registered users</h2><p>{users.length} accounts · administrator roles protected</p></div><input className="sa-search" placeholder="Search users…" value={search} onChange={e=>setSearch(e.target.value)}/></div>
