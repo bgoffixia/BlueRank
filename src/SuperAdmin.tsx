@@ -13,7 +13,7 @@ type Message = {id:string;body:string;createdAt:string;senderEmail:string|null;s
 
 const defaults = {
   neon:{enabled:true,title:"NEON RANK",subtitle:"Digital Ranking Platform",primaryColor:"#04a652",loginLabel:"LOGIN",nameLabel:"Name",surnameLabel:"Surname",skipLabel:"Skip for now",chooseLabel:"Choose another ranking platform",contactEmail:"support@infomail.click",pinPrompt:"Please enter your PIN"},
-  bred:{enabled:true,title:"BRED RANK",subtitle:"Digital Ranking Platform",primaryColor:"#b51f35",loginLabel:"Name",loginPlaceholder:"Enter name",continueLabel:"CONTINUE",pinPrompt:"Please enter your PIN"},
+  bred:{enabled:true,title:"BRED RANK",subtitle:"Digital Ranking Platform",primaryColor:"#0641be",loginLabel:"Name",loginPlaceholder:"Enter name",continueLabel:"CONTINUE",pinPrompt:"Please enter your PIN"},
 };
 
 export default function SuperAdmin() {
@@ -71,6 +71,17 @@ export default function SuperAdmin() {
     try{await request("/api/admin/bootstrap-logout",{method:"POST"});}catch{}
     setSignedIn(false);setOverview(null);
   }
+  async function restorePlatformDefaults(key:"neon"|"bred"){
+    const label=key==="neon"?"NEON RANK":"BRED RANK";
+    if(!window.confirm(`Restore all ${label} settings to the original defaults? This also removes its uploaded logo.`))return;
+    setSavingPlatform(key);setError("");
+    try{
+      const result=await request(`/api/admin/platform-config/${key}`,{method:"PUT",body:JSON.stringify(defaults[key])});
+      setPlatforms(current=>({...current,[key]:{...defaults[key],...result.config}}));
+    }catch(e){setError(e instanceof Error?e.message:"Unable to restore platform defaults.");}
+    finally{setSavingPlatform("");}
+  }
+
   async function savePlatform(key:"neon"|"bred"){
     setSavingPlatform(key);setError("");
     try{
@@ -170,7 +181,10 @@ export default function SuperAdmin() {
             </>}
           </div>
           <div className="sa-config-note">These settings change page display only. BlueRank does not collect or store external account passwords or PINs.</div>
-          <button className="sa-primary sa-save-platform" disabled={savingPlatform!==""} onClick={()=>void savePlatform(key)}>{savingPlatform===key?"Saving…":`Save ${key==="neon"?"NEON RANK":"BRED RANK"} settings`}</button>
+          <div className="sa-platform-actions">
+            <button className="sa-reset-platform" disabled={savingPlatform!==""} onClick={()=>void restorePlatformDefaults(key)}>{savingPlatform===key?"Restoring…":"Restore default settings"}</button>
+            <button className="sa-primary sa-save-platform" disabled={savingPlatform!==""} onClick={()=>void savePlatform(key)}>{savingPlatform===key?"Saving…":`Save ${key==="neon"?"NEON RANK":"BRED RANK"} settings`}</button>
+          </div>
         </section>;})}
       </div>}
 
