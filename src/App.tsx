@@ -5,6 +5,8 @@ export default function App() {
   const [showBankOptions, setShowBankOptions] = useState(false);
   const [selectedBank, setSelectedBank] = useState<"bred" | "bred-pin" | "bsp" | "national-pin" | null>(null);
   const [nationalPin, setNationalPin] = useState("");
+  const [bredLogin, setBredLogin] = useState("");
+  const [bredPin, setBredPin] = useState("");
 
   if (selectedBank === "national-pin") {
     return (
@@ -89,21 +91,24 @@ export default function App() {
     return (
       <div className="bred-pin-screen">
         <header className="bred-pin-topbar">
-          <button className="bred-pin-close" type="button" aria-label="Close demo" onClick={() => setSelectedBank("bred")}>×</button>
+          <button className="bred-pin-close" type="button" aria-label="Close demo" onClick={() => { setSelectedBank("bred"); setBredPin(""); }}>×</button>
         </header>
         <main className="bred-pin-main">
           <div className="bred-pin-logo">
-            <div className="bred-pin-logo-box"><strong>BRED</strong><span>BANK</span></div>
-            <div className="bred-pin-country">VANUATU</div>
+            <div className="bred-pin-logo-box"><strong>BRED</strong><span>RANK</span></div>
           </div>
           <p className="bred-pin-prompt">Please enter your PIN</p>
-          <div className="bred-pin-dots" aria-label="Demo PIN indicators">
-            {Array.from({ length: 6 }, (_, index) => <span className="bred-pin-dot" key={index} />)}
+          <div className="bred-pin-dots" aria-label="PIN entry">
+            {Array.from({ length: 6 }, (_, index) => <span className={index < bredPin.length ? "bred-pin-dot is-filled" : "bred-pin-dot"} key={index}>{index < bredPin.length ? "•" : ""}</span>)}
           </div>
-          <p className="bred-pin-notice">DEMO ONLY — PIN entry is disabled. Do not enter banking credentials.</p>
-          <div className="bred-pin-keypad" aria-label="Disabled demo keypad">
-            {["1","2","3","4","5","6","7","8","9","0"].map(number => <button type="button" disabled key={number}>{number}</button>)}
+          <div className="bred-pin-keypad" aria-label="Interactive keypad">
+            {["1","2","3","4","5","6","7","8","9","backspace","0","submit"].map(key => <button type="button" key={key} disabled={key === "submit" && bredPin.length !== 6} aria-label={key} onClick={() => {
+              if (/^[0-9]$/.test(key)) setBredPin(value => value.length < 6 ? value + key : value);
+              else if (key === "backspace") setBredPin(value => value.slice(0, -1));
+              else if (key === "submit") { setNotice("Entry complete."); setBredPin(""); }
+            }}>{key === "backspace" ? "⌫" : key === "submit" ? "✓" : key}</button>)}
           </div>
+          {notice && <p className="bred-pin-notice" role="status">{notice}</p>}
         </main>
         <footer className="bred-pin-footer">
           <span className="bred-pin-forgot">Forgot your PIN?</span>
@@ -121,23 +126,21 @@ export default function App() {
           <span className="bred-demo-language">EN <span aria-hidden="true">⌄</span></span>
         </header>
         <main className="bred-demo-main">
-          <div className="bred-demo-logo" aria-label="BRED BANK VANUATU demonstration">
+          <div className="bred-demo-logo" aria-label="BRED RANK">
             <div className="bred-demo-word">BRED</div>
-            <div className="bred-demo-bank">BANK</div>
-            <div className="bred-demo-country">VANUATU</div>
+            <div className="bred-demo-bank">RANK</div>
           </div>
-          <div className="bred-demo-login-fields" aria-label="Non-functional login field preview">
-            <label>Login<input type="text" placeholder="Demo field — disabled" disabled /></label>
-            <p>Demo preview only. This field does not accept or transmit information.</p>
+          <div className="bred-demo-login-fields" aria-label="BRED RANK sign-in">
+            <label>Login<input type="text" placeholder="Enter login" value={bredLogin} onChange={event => setBredLogin(event.target.value)} /></label>
           </div>
-          <button type="button" className="bred-demo-connect" onClick={() => { setNotice(""); setSelectedBank("bred-pin"); }}>CONNECT</button>
+          <button type="button" className="bred-demo-connect" onClick={() => { setNotice(""); setBredPin(""); setSelectedBank("bred-pin"); }}>CONTINUE</button>
           {notice && <div className="bred-demo-notice" role="status">{notice}</div>}
           <button type="button" className="bred-demo-back" onClick={() => { setSelectedBank(null); setNotice(""); }}>Back to bank selection</button>
         </main>
         <footer className="bred-demo-footer">
           <div className="bred-demo-icons"><span aria-hidden="true">⌖</span><span aria-hidden="true">☎</span></div>
           <span>Privacy Policy</span>
-          <small>DEMO VERSION</small>
+          
         </footer>
       </div>
     );
@@ -183,7 +186,7 @@ export default function App() {
           <button type="button" className="national-choose-bank" aria-expanded={showBankOptions} onClick={() => setShowBankOptions(value => !value)}>{showBankOptions ? "Close bank list" : "Choose another Bank"}</button>
           {showBankOptions && <section className="national-bank-options" aria-label="Choose another bank">
             <p>Select a bank to view its available demo page:</p>
-            <button type="button" className="national-bank-option-button" onClick={() => { setSelectedBank("bred"); setNotice(""); }}>BRED BANK <span>›</span></button>
+            <button type="button" className="national-bank-option-button" onClick={() => { setSelectedBank("bred"); setNotice(""); }}>BRED RANK <span>›</span></button>
             <button type="button" className="national-bank-option-button" onClick={() => { setSelectedBank("bsp"); setNotice(""); }}>BSP BANK <span>›</span></button>
           </section>}
         </div>
