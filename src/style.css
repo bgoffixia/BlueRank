@@ -287,3 +287,19 @@ body:has(.national-pin-screen){background:#0b1411}
 /* Make NEON RANK field labels visible above the empty input fields */
 .national-input-group{display:flex;flex-direction:column;align-items:stretch;gap:7px}
 .national-field-label{display:block;color:#fff!important;font-size:13px;font-weight:800;line-height:1.35;text-align:left;text-shadow:0 1px 3px rgba(0,0,0,.45);opacity:1;visibility:visible}
+
+/* BRED RANK entry field: minimal gray underline instead of a boxed input */
+.bred-demo-login-fields input{
+  border:0!important;
+  border-bottom:1.5px solid #aeb7c4!important;
+  border-radius:0!important;
+  background:transparent!important;
+  color:#fff!important;
+  padding:12px 2px 10px!important;
+  box-shadow:none!important;
+  outline:none;
+}
+.bred-demo-login-fields input:focus{
+  border-bottom-color:#d5dbe3!important;
+  box-shadow:0 1px 0 #d5dbe3!important;
+}
