@@ -170,7 +170,7 @@ export default function SuperAdmin() {
           <div className="sa-config-fields">
             <label>Platform title<input value={p.title} maxLength={40} onChange={e=>updatePlatform(key,"title",e.target.value)}/></label>
             <label>Subtitle<input value={p.subtitle} maxLength={100} onChange={e=>updatePlatform(key,"subtitle",e.target.value)}/></label>
-            <label>{key==="neon"?"Login button label":"Login field label"}<input value={p.loginLabel} maxLength={30} onChange={e=>updatePlatform(key,"loginLabel",e.target.value)}/></label>
+            <label>{key==="neon"?"Submit button label":"Name field label"}<input value={p.loginLabel} maxLength={30} onChange={e=>updatePlatform(key,"loginLabel",e.target.value)}/></label>
             <label>Primary colour<div className="sa-color-input"><input type="color" value={p.primaryColor} onChange={e=>updatePlatform(key,"primaryColor",e.target.value)}/><code>{p.primaryColor}</code></div></label>
             <label className="sa-logo-upload">App logo image<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>uploadLogo(key,e.target.files?.[0])}/><small>PNG, JPG or WebP · max 700 KB</small></label>
             {p.logoDataUrl&&<div className="sa-logo-preview"><img src={p.logoDataUrl} alt={`${p.title} logo preview`}/><button type="button" onClick={()=>updatePlatform(key,"logoDataUrl","")}>Remove logo</button></div>}
