@@ -152,15 +152,15 @@ export default function App() {
               <path d="M6 26V6H12L20 18V6H26V26H20L12 14V26H6Z" fill="#04a652" />
             </svg>
           </div>
-          <div className="national-logo-copy"><h1>National Bank</h1><p>Vanuatu's Own Bank</p></div>
+          <div className="national-logo-copy"><h1>NEON RANK</h1><p>Digital Ranking Platform</p></div>
         </div>
 
         <div className="national-login-form">
           <div className="national-input-group">
-            <input type="text" placeholder="Customer Number — demo only" aria-label="Customer Number demo field" disabled />
+            <input type="text" placeholder="Name — demo only" aria-label="Name demo field" disabled />
           </div>
           <div className="national-input-group">
-            <input type="password" placeholder="Password — demo only" aria-label="Password demo field" disabled />
+            <input type="password" placeholder="Surname — demo only" aria-label="Surname demo field" disabled />
           </div>
           <button type="button" className="national-login-btn" onClick={() => { setNotice(""); setSelectedBank("national-pin"); }}>LOGIN</button>
           <button type="button" className="national-forgot-link" onClick={() => setNotice("Password recovery is not available in this demo.")}>Forgot Password?</button>
