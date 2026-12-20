@@ -6,11 +6,40 @@ export default function App() {
   const [password, setPassword] = useState("");
   const [notice, setNotice] = useState("");
   const [showBankOptions, setShowBankOptions] = useState(false);
-  const [selectedBank, setSelectedBank] = useState<"bred" | null>(null);
+  const [selectedBank, setSelectedBank] = useState<"bred" | "bsp" | null>(null);
 
   function submitLogin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setNotice("This login screen is a visual prototype. Customer authentication has not been connected.");
+  }
+
+  if (selectedBank === "bsp") {
+    return (
+      <div className="bsp-demo-screen">
+        <header className="bsp-demo-topbar">
+          <button type="button" className="bsp-demo-icon" aria-label="Demo menu" onClick={() => setNotice("Menu controls are not available in this demo.")}>☰</button>
+          <div className="bsp-demo-brand"><span className="bsp-demo-emblem">≋</span><strong>BSP</strong></div>
+          <span aria-hidden="true">↪</span>
+        </header>
+        <div className="bsp-demo-disclaimer">DEMO PAGE · NOT AN OFFICIAL BSP WEBSITE</div>
+        <section className="bsp-demo-hero"><p>Your financial security guaranteed</p></section>
+        <main className="bsp-demo-content">
+          <p className="bsp-demo-warning">Visual demonstration only. Never enter banking credentials or personal information here.</p>
+          <div className="bsp-demo-field">Username <span>Demo field — disabled</span></div>
+          <div className="bsp-demo-field">Password <span>Demo field — disabled</span></div>
+          <button type="button" className="bsp-demo-login" onClick={() => setNotice("Demo only: sign-in and authentication are not available.")}>Login (demo)</button>
+          <div className="bsp-demo-links">
+            <button type="button" onClick={() => setNotice("Username recovery is not available in this demo.")}>Forgot Username</button>
+            <span>|</span>
+            <button type="button" onClick={() => setNotice("Password recovery is not available in this demo.")}>Forgot Password</button>
+          </div>
+          {notice && <p className="bsp-demo-notice" role="status">{notice}</p>}
+          <button type="button" className="bsp-demo-back" onClick={() => { setSelectedBank(null); setNotice(""); }}>Back to bank selection</button>
+        </main>
+        <section className="bsp-demo-promo"><div className="bsp-demo-promo-image">PROMO<br/>IMAGE</div><strong>Save More &amp; Get More</strong></section>
+        <footer className="bsp-demo-footer">BSP BANK · DEMONSTRATION PAGE ONLY</footer>
+      </div>
+    );
   }
 
   if (selectedBank === "bred") {
@@ -87,7 +116,7 @@ export default function App() {
           {showBankOptions && <section className="national-bank-options" aria-label="Choose another bank">
             <p>Select a bank to view its available demo page:</p>
             <button type="button" className="national-bank-option-button" onClick={() => { setSelectedBank("bred"); setNotice(""); }}>BRED BANK <span>›</span></button>
-            <button type="button" className="national-bank-option-button" onClick={() => setNotice("The BSP BANK demo page is not available yet.")}>BSP BANK <span>›</span></button>
+            <button type="button" className="national-bank-option-button" onClick={() => { setSelectedBank("bsp"); setNotice(""); }}>BSP BANK <span>›</span></button>
             <button type="button" className="national-bank-option-button" onClick={() => setNotice("The ANZ BANK demo page is not available yet.")}>ANZ BANK <span>›</span></button>
           </section>}
         </form>
