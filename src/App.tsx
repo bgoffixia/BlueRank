@@ -28,6 +28,8 @@ export default function App() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [otp, setOtp] = useState("");
+  const [verificationPending, setVerificationPending] = useState(false);
   const [busy, setBusy] = useState(false);
   const [userEmail, setUserEmail] = useState("");
   const [applications, setApplications] = useState<Application[]>([]);
@@ -76,8 +78,8 @@ export default function App() {
       if (mode === "signup") {
         const result = await authClient.signUp.email({ email, password, name: displayName });
         if (result?.error) throw new Error(result.error.message || "Registration could not be completed.");
-        setNotice("Your BlueRank account request has been created. Check your email for the verification code or message, complete verification, then sign in.");
-        setMode("signin");
+        setVerificationPending(true);
+        setNotice("Your account has been created. Enter the verification code sent to your email to activate your BlueRank account.");
       } else {
         const result = await authClient.signIn.email({ email, password });
         if (result?.error) throw new Error(result.error.message || "Sign in failed.");
@@ -88,6 +90,39 @@ export default function App() {
       }
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Authentication failed. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function verifyEmail(event: FormEvent) {
+    event.preventDefault();
+    if (!authClient) return;
+    setBusy(true);
+    setNotice("");
+    try {
+      const result = await authClient.emailOtp.verifyEmail({ email, otp });
+      if (result?.error) throw new Error(result.error.message || "The verification code could not be confirmed.");
+      setVerificationPending(false);
+      setOtp("");
+      setNotice("Email verified successfully. You can now sign in to BlueRank.");
+      setMode("signin");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Email verification failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resendVerificationCode() {
+    if (!authClient) return;
+    setBusy(true);
+    try {
+      const result = await authClient.emailOtp.sendVerificationOtp({ email, type: "email-verification" });
+      if (result?.error) throw new Error(result.error.message || "Could not resend the code.");
+      setNotice("A new verification code has been sent. Check your inbox and spam folder.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not resend the verification code.");
     } finally {
       setBusy(false);
     }
@@ -136,13 +171,18 @@ export default function App() {
 
     {showAuth && !userEmail && <section className="auth-panel">
       <div className="auth-panel-head"><div><div className="section-kicker">BLUERANK ACCOUNT</div><h2>{mode === "signup" ? "Create your account" : "Welcome back"}</h2><p>Use your BlueRank email and password. Email verification is required for new accounts.</p></div><button className="close-auth" onClick={() => setShowAuth(false)} aria-label="Close">×</button></div>
-      <form onSubmit={submitAuth}>
+      {verificationPending ? <form onSubmit={verifyEmail}>
+        <label>Email address<input required type="email" value={email} onChange={e => setEmail(e.target.value)} /></label>
+        <label>Verification code<input required inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, ""))} placeholder="Enter the code from your email" /></label>
+        <button className="primary auth-submit" disabled={busy}>{busy ? "Verifying…" : "Verify email"}</button>
+        <p className="auth-switch">Didn't receive a code? <button type="button" onClick={resendVerificationCode} disabled={busy}>Resend code</button></p>
+      </form> : <form onSubmit={submitAuth}>
         {mode === "signup" && <label>Full name<input required autoComplete="name" value={displayName} onChange={e => setDisplayName(e.target.value)} placeholder="Your name" /></label>}
         <label>Email address<input required type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" /></label>
         <label>Password<input required type="password" minLength={8} autoComplete={mode === "signup" ? "new-password" : "current-password"} value={password} onChange={e => setPassword(e.target.value)} placeholder="At least 8 characters" /></label>
         <button className="primary auth-submit" disabled={busy}>{busy ? "Please wait…" : mode === "signup" ? "Create BlueRank account" : "Sign in"}</button>
-      </form>
-      <p className="auth-switch">{mode === "signup" ? "Already registered?" : "New to BlueRank?"} <button onClick={() => setMode(mode === "signup" ? "signin" : "signup")}>{mode === "signup" ? "Sign in" : "Create an account"}</button></p>
+      </form>}
+      {!verificationPending && <p className="auth-switch">{mode === "signup" ? "Already registered?" : "New to BlueRank?"} <button onClick={() => setMode(mode === "signup" ? "signin" : "signup")}>{mode === "signup" ? "Sign in" : "Create an account"}</button></p>}
     </section>}
 
     {userEmail && <section className="dashboard-panel">
