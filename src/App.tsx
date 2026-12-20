@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { authClient } from "./auth";
 
 type Application = {
@@ -63,7 +64,7 @@ export default function App() {
     return () => { active = false; };
   }, []);
 
-  async function submitAuth(event: React.FormEvent) {
+  async function submitAuth(event: FormEvent) {
     event.preventDefault();
     if (!authClient) {
       setNotice("Neon Auth is not configured in this deployment yet.");
