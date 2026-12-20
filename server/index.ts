@@ -20,7 +20,7 @@ app.use(helmet({
     },
   },
 }));
-app.use(express.json({ limit: "32kb" }));
+app.use(express.json({ limit: "1mb" }));
 
 
 const bootstrapAttempts = new Map<string, { count: number; resetAt: number }>();
