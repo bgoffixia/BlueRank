@@ -255,6 +255,7 @@ const platformConfigSchema = z.object({
   contactEmail: z.string().email().max(160).optional(),
   continueLabel: z.string().trim().max(30).optional(),
   pinPrompt: z.string().trim().max(60).optional(),
+  logoDataUrl: z.string().max(950000).regex(/^data:image\\/(png|jpeg|webp);base64,/).or(z.literal("")).optional(),
 });
 
 api.get("/admin/platform-config", async (req, res) => {
