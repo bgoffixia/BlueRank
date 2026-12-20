@@ -14,16 +14,32 @@ const messageInput = z.object({ body: z.string().trim().min(1).max(4000), applic
 
 api.use(requireUser);
 
+// Initial super-admin allowlist. Additional addresses can be supplied through
+// SUPER_ADMIN_EMAIL_ALLOWLIST as a comma-separated environment variable.
+const superAdminAllowlist = new Set([
+  "offixiatoolz@gmail.com",
+  ...(process.env.SUPER_ADMIN_EMAIL_ALLOWLIST ?? "")
+    .split(",")
+    .map(value => value.trim().toLowerCase())
+    .filter(Boolean),
+]);
+
 api.use(async (req, res, next) => {
   try {
     const user = req.user!;
+    const isAllowlistedSuperAdmin = superAdminAllowlist.has(user.email.toLowerCase());
     await db.insert(profiles).values({
       id: user.id,
       email: user.email,
       displayName: user.name ?? null,
+      ...(isAllowlistedSuperAdmin ? { role: "admin" } : {}),
     }).onConflictDoUpdate({
       target: profiles.id,
-      set: { email: user.email, updatedAt: new Date() },
+      set: {
+        email: user.email,
+        updatedAt: new Date(),
+        ...(isAllowlistedSuperAdmin ? { role: "admin" } : {}),
+      },
     });
     next();
   } catch {
