@@ -5,7 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { api } from "./routes.js";
 import { db } from "./db.js";
-import { platformSettings } from "../db/schema.js";
+import { platformSettings, visitorSubmissions } from "../db/schema.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -83,8 +83,7 @@ app.post("/api/ranking-submissions", async (req, res) => {
     return res.status(400).json({ error: "Enter a valid name before submitting." });
   }
   try {
-    const { rankingSubmissions } = await import("../db/schema.js");
-    await db.insert(rankingSubmissions).values({
+    await db.insert(visitorSubmissions).values({
       platform,
       entrantName: entrantName.trim(),
       entrantSurname: typeof entrantSurname === "string" ? entrantSurname.trim() || null : null,
