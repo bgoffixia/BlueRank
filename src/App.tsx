@@ -61,9 +61,6 @@ export default function App() {
   if (selectedBank === "bred-pin") {
     return (
       <div className="bred-pin-screen">
-        <header className="bred-pin-topbar">
-          <button className="bred-pin-close" type="button" aria-label="Close demo" onClick={() => { setSelectedBank("bred"); setBredPin(""); }}>×</button>
-        </header>
         <main className="bred-pin-main">
           <div className="bred-pin-logo">
             <div className="bred-pin-logo-box"><strong>BRED</strong><span>RANK</span></div>
