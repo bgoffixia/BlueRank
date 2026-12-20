@@ -259,3 +259,23 @@ body:has(.national-pin-screen){background:#0b1411}
 .sa-logo-preview{display:flex;align-items:center;gap:12px;padding:9px;border:1px solid #e2e8f0;border-radius:7px;min-width:0}
 .sa-logo-preview img{width:74px;height:55px;object-fit:contain;background:#f7f9fc;border-radius:5px}
 .sa-logo-preview button{border:0;background:#fff0f0;color:#b42332;border-radius:5px;padding:7px 9px;font-size:10px;font-weight:700;cursor:pointer}
+
+/* Visibility and contrast fixes for public ranking screens and admin controls */
+.national-login-btn{background:#fff!important;color:#123b29!important;font-weight:750;min-height:48px}
+.national-forgot-link{color:#fff!important;font-weight:650;text-shadow:0 1px 2px rgba(0,0,0,.28)}
+.national-choose-bank{color:#fff!important;border-color:rgba(255,255,255,.95);font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.22)}
+.national-input-group input{color:#fff!important;caret-color:#fff}
+.national-input-group input::placeholder{color:#fff!important;opacity:1}
+.national-contact-link{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.national-bank-option-button{background:#fff!important;color:#125b37!important;border:1px solid #d9f2e3;font-weight:800}
+.sa-config-fields>label,.sa-auth-card label{color:#263b58!important;font-weight:800}
+.sa-config-fields input:not([type=color]),.sa-auth-card input{color:#172941!important;background:#fff!important}
+.sa-config-fields input::placeholder,.sa-auth-card input::placeholder{color:#68788e!important;opacity:1}
+.sa-primary{background:#174fb5!important;color:#fff!important;font-weight:850;min-height:43px}
+.sa-primary:disabled{background:#667a9c!important;color:#fff!important;opacity:1}
+.sa-topbar button,.sa-panel-head>button,.sa-sidebar-bottom button{color:#174fb5!important;font-weight:800}
+.sa-sidebar>button{color:#e1eaf8}
+.sa-sidebar>button.active,.sa-sidebar>button:hover{color:#fff!important}
+.sa-logo-upload input[type=file]{color:#344963!important}
+.sa-logo-preview button{color:#92202b!important;background:#ffe7e9!important;font-weight:800}
+@media(max-width:620px){.sa-sidebar>button{color:#e1eaf8!important}.sa-sidebar>button.active{background:#294b79;color:#fff!important}}
