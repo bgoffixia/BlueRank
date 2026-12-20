@@ -1,6 +1,6 @@
 # BlueRank
 
-BlueRank is an independent application-enrollment and case-management portal. It is not affiliated with or endorsed by Microsoft or any other identity provider.
+BlueRank is a brand-new, independent application-enrollment and case-management website. It starts with an empty database and a new authentication tenant. No users, profiles, applications, files, passwords, or records are imported from the reference repository or any previous system. BlueRank is not affiliated with or endorsed by Microsoft or any other identity provider.
 
 ## Product scope
 - Public information and enrollment landing page
@@ -26,10 +26,13 @@ BlueRank is an independent application-enrollment and case-management portal. It
 
 The auth client is initialized in `src/auth.ts`. Registration and sign-in screens, protected application APIs, and server-side session/JWT verification still need to be completed before accepting real applicants. Do not expose `DATABASE_URL` to browser code or enable write endpoints before auth verification and authorization checks are in place.
 
-## Database
+## Fresh database only
+- Create a brand-new Neon PostgreSQL project/database for BlueRank.
+- Enable a new Neon Auth tenant for BlueRank; do not connect an existing customer directory.
 - Schema source: `db/schema.ts`
-- Generate migrations: `npm run db:generate`
-- Apply migrations: `npm run db:migrate`
+- Initial empty schema: `db/migrations/0000_bluerank_initial.sql`
+- Apply migrations only to the new empty database: `npm run db:migrate`
+- Do not import, restore, sync, or migrate users or application data from any other project.
 
 ## Environment
 See [`.env.example`](.env.example). Never commit real credentials.
