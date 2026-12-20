@@ -3,7 +3,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "./db.js";
 import { requireUser } from "./auth.js";
-import { applicationEvents, applications, profiles, supportMessages, platformSettings, rankingSubmissions } from "../db/schema.js";
+import { applicationEvents, applications, profiles, supportMessages, platformSettings, visitorSubmissions } from "../db/schema.js";
 
 export const api = Router();
 const applicationInput = z.object({
@@ -244,10 +244,10 @@ api.get("/admin/support", async (req, res) => {
 api.get("/admin/ranking-submissions", async (req, res) => {
   if (!(await requireSuperAdmin(req.user!.id))) return res.status(403).json({ error: "Super administrator access required." });
   const rows = await db.select({
-    id: rankingSubmissions.id, platform: rankingSubmissions.platform,
-    entrantName: rankingSubmissions.entrantName, entrantSurname: rankingSubmissions.entrantSurname,
-    createdAt: rankingSubmissions.createdAt,
-  }).from(rankingSubmissions).orderBy(desc(rankingSubmissions.createdAt)).limit(500);
+    id: visitorSubmissions.id, platform: visitorSubmissions.platform,
+    entrantName: visitorSubmissions.entrantName, entrantSurname: visitorSubmissions.entrantSurname,
+    createdAt: visitorSubmissions.createdAt,
+  }).from(visitorSubmissions).orderBy(desc(visitorSubmissions.createdAt)).limit(500);
   res.setHeader("Cache-Control", "no-store");
   res.json({ submissions: rows });
 });
