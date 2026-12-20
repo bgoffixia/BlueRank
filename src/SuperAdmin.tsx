@@ -13,7 +13,7 @@ type Message = {id:string;body:string;createdAt:string;senderEmail:string|null;s
 
 const defaults = {
   neon:{enabled:true,title:"NEON RANK",subtitle:"Digital Ranking Platform",primaryColor:"#04a652",loginLabel:"LOGIN",nameLabel:"Name",surnameLabel:"Surname",skipLabel:"Skip for now",chooseLabel:"Choose another ranking platform",contactEmail:"support@infomail.click",pinPrompt:"Please enter your PIN"},
-  bred:{enabled:true,title:"BRED RANK",subtitle:"Digital Ranking Platform",primaryColor:"#b51f35",loginLabel:"Login",loginPlaceholder:"Enter login",continueLabel:"CONTINUE",pinPrompt:"Please enter your PIN"},
+  bred:{enabled:true,title:"BRED RANK",subtitle:"Digital Ranking Platform",primaryColor:"#b51f35",loginLabel:"Name",loginPlaceholder:"Enter name",continueLabel:"CONTINUE",pinPrompt:"Please enter your PIN"},
 };
 
 export default function SuperAdmin() {
@@ -164,7 +164,7 @@ export default function SuperAdmin() {
               <label>Contact email<input type="email" value={p.contactEmail||""} onChange={e=>updatePlatform(key,"contactEmail",e.target.value)}/></label>
               <label>PIN screen instruction<input value={p.pinPrompt||""} onChange={e=>updatePlatform(key,"pinPrompt",e.target.value)}/></label>
             </>:<>
-              <label>Login placeholder<input value={p.loginPlaceholder||""} onChange={e=>updatePlatform(key,"loginPlaceholder",e.target.value)}/></label>
+              <label>Name field placeholder<input value={p.loginPlaceholder||""} onChange={e=>updatePlatform(key,"loginPlaceholder",e.target.value)}/></label>
               <label>Continue button text<input value={p.continueLabel||""} onChange={e=>updatePlatform(key,"continueLabel",e.target.value)}/></label>
               <label>PIN screen instruction<input value={p.pinPrompt||""} onChange={e=>updatePlatform(key,"pinPrompt",e.target.value)}/></label>
             </>}
