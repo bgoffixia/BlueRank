@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 
 const authBaseUrl = process.env.NEON_AUTH_URL;
@@ -24,9 +25,30 @@ declare global {
   }
 }
 
+function hasAdminBootstrapSession(req: Request) {
+  if (!req.path.startsWith("/admin/")) return false;
+  const secret = process.env.ADMIN_DASHBOARD_ACCESS_KEY ?? "";
+  if (secret.length < 32) return false;
+  const cookie = (req.headers.cookie ?? "").split(";").map(part => part.trim())
+    .find(part => part.startsWith("br_admin_session="))?.slice("br_admin_session=".length);
+  if (!cookie) return false;
+  const [expiryText, signature] = cookie.split(".");
+  const expiry = Number(expiryText);
+  if (!Number.isSafeInteger(expiry) || expiry <= Date.now() || expiry > Date.now() + 8 * 60 * 60 * 1000 || !signature) return false;
+  const email = "offixiatoolz@gmail.com";
+  const expected = createHmac("sha256", secret).update(`${email}:${expiryText}`).digest("hex");
+  const actualBuffer = Buffer.from(signature, "hex");
+  const expectedBuffer = Buffer.from(expected, "hex");
+  return actualBuffer.length === expectedBuffer.length && timingSafeEqual(actualBuffer, expectedBuffer);
+}
+
 export async function requireUser(req: Request, res: Response, next: NextFunction) {
   const header = req.header("authorization");
   const token = header?.startsWith("Bearer ") ? header.slice(7) : "";
+  if (!token && hasAdminBootstrapSession(req)) {
+    req.user = { id: "admin-bootstrap:offixiatoolz@gmail.com", email: "offixiatoolz@gmail.com" };
+    return next();
+  }
   if (!token) return res.status(401).json({ error: "Sign in to continue." });
 
   try {
