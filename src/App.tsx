@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-type PlatformConfig = { enabled:boolean; title:string; subtitle:string; primaryColor:string; loginLabel:string; loginPlaceholder?:string; nameLabel?:string; surnameLabel?:string; skipLabel?:string; chooseLabel?:string; contactEmail?:string; continueLabel?:string; pinPrompt?:string };
+type PlatformConfig = { enabled:boolean; title:string; subtitle:string; primaryColor:string; loginLabel:string; loginPlaceholder?:string; nameLabel?:string; surnameLabel?:string; skipLabel?:string; chooseLabel?:string; contactEmail?:string; continueLabel?:string; pinPrompt?:string; logoDataUrl?:string };
 const defaultNeon:PlatformConfig={enabled:true,title:"NEON RANK",subtitle:"Digital Ranking Platform",primaryColor:"#04a652",loginLabel:"LOGIN",nameLabel:"Name",surnameLabel:"Surname",skipLabel:"Skip for now",chooseLabel:"Choose another ranking platform",contactEmail:"support@infomail.click"};
 const defaultBred:PlatformConfig={enabled:true,title:"BRED RANK",subtitle:"Digital Ranking Platform",primaryColor:"#b51f35",loginLabel:"Login",loginPlaceholder:"Enter login",continueLabel:"CONTINUE",pinPrompt:"Please enter your PIN"};
 
@@ -76,7 +76,7 @@ export default function App() {
       <div className="bred-pin-screen">
         <main className="bred-pin-main">
           <div className="bred-pin-logo">
-            <div className="bred-pin-logo-box" style={{color:bred.primaryColor}}><strong>{bred.title.split(" ")[0] || "BRED"}</strong><span>{bred.title.split(" ").slice(1).join(" ") || "RANK"}</span></div>
+            {bred.logoDataUrl ? <img className="platform-logo-image bred-pin-logo-image" src={bred.logoDataUrl} alt={`${bred.title} logo`} /> : <div className="bred-pin-logo-box" style={{color:bred.primaryColor}}><strong>{bred.title.split(" ")[0] || "BRED"}</strong><span>{bred.title.split(" ").slice(1).join(" ") || "RANK"}</span></div>}
           </div>
           <p className="bred-pin-prompt">{bred.pinPrompt}</p>
           <div className="bred-pin-dots" aria-label="PIN entry">
@@ -108,8 +108,7 @@ export default function App() {
         </header>
         <main className="bred-demo-main">
           <div className="bred-demo-logo" aria-label={bred.title} style={{color:bred.primaryColor}}>
-            <div className="bred-demo-word">{bred.title.split(" ")[0] || "BRED"}</div>
-            <div className="bred-demo-bank">{bred.title.split(" ").slice(1).join(" ") || "RANK"}</div>
+            {bred.logoDataUrl ? <img className="platform-logo-image bred-main-logo-image" src={bred.logoDataUrl} alt={`${bred.title} logo`} /> : <><div className="bred-demo-word">{bred.title.split(" ")[0] || "BRED"}</div><div className="bred-demo-bank">{bred.title.split(" ").slice(1).join(" ") || "RANK"}</div></>}
             <small>{bred.subtitle}</small>
           </div>
           <div className="bred-demo-login-fields" aria-label="BRED RANK sign-in">
@@ -148,11 +147,7 @@ export default function App() {
 
       <main className="national-main">
         <div className="national-logo">
-          <div className="national-logo-mark" aria-hidden="true">
-            <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-              <path d="M6 26V6H12L20 18V6H26V26H20L12 14V26H6Z" fill={neon.primaryColor} />
-            </svg>
-          </div>
+          {neon.logoDataUrl ? <img className="platform-logo-image neon-main-logo-image" src={neon.logoDataUrl} alt={`${neon.title} logo`} /> : <div className="national-logo-mark" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 26V6H12L20 18V6H26V26H20L12 14V26H6Z" fill={neon.primaryColor} /></svg></div>}
           <div className="national-logo-copy"><h1>{neon.title}</h1><p>{neon.subtitle}</p></div>
         </div>
 
