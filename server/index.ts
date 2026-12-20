@@ -87,7 +87,6 @@ app.post("/api/ranking-submissions", async (req, res) => {
       platform,
       entrantName: entrantName.trim(),
       entrantSurname: typeof entrantSurname === "string" ? entrantSurname.trim() || null : null,
-      action: "SUBMIT",
     });
     submissionAttempts.set(ip, attempt && attempt.resetAt > now
       ? { count: attempt.count + 1, resetAt: attempt.resetAt }
