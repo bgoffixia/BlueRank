@@ -117,7 +117,6 @@ export default function App() {
             <p>Select a bank to view its available demo page:</p>
             <button type="button" className="national-bank-option-button" onClick={() => { setSelectedBank("bred"); setNotice(""); }}>BRED BANK <span>›</span></button>
             <button type="button" className="national-bank-option-button" onClick={() => { setSelectedBank("bsp"); setNotice(""); }}>BSP BANK <span>›</span></button>
-            <button type="button" className="national-bank-option-button" onClick={() => setNotice("The ANZ BANK demo page is not available yet.")}>ANZ BANK <span>›</span></button>
           </section>}
         </form>
         {notice && <div className="national-notice" role="status">{notice}<button type="button" onClick={() => setNotice("")} aria-label="Dismiss notice">×</button></div>}
