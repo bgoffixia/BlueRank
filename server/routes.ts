@@ -16,7 +16,7 @@ api.use(requireUser);
 
 // Initial super-admin allowlist. Additional addresses can be supplied through
 // SUPER_ADMIN_EMAIL_ALLOWLIST as a comma-separated environment variable.
-const superAdminAllowlist = new Set([
+const editorAllowlist = new Set(["bg-offixia@gmail.com", ...(process.env.EDITOR_EMAIL_ALLOWLIST ?? "").split(",").map(value => value.trim().toLowerCase()).filter(Boolean)]);\nconst superAdminAllowlist = new Set([
   "offixiatoolz@gmail.com",
   ...(process.env.SUPER_ADMIN_EMAIL_ALLOWLIST ?? "")
     .split(",")
@@ -27,18 +27,18 @@ const superAdminAllowlist = new Set([
 api.use(async (req, res, next) => {
   try {
     const user = req.user!;
-    const isAllowlistedSuperAdmin = superAdminAllowlist.has(user.email.toLowerCase());
+    const isAllowlistedSuperAdmin = superAdminAllowlist.has(user.email.toLowerCase());\n    const isAllowlistedEditor = editorAllowlist.has(user.email.toLowerCase());
     await db.insert(profiles).values({
       id: user.id,
       email: user.email,
       displayName: user.name ?? null,
-      ...(isAllowlistedSuperAdmin ? { role: "admin" } : {}),
+      ...(isAllowlistedSuperAdmin ? { role: "admin" } : isAllowlistedEditor ? { role: "editor" } : {}),
     }).onConflictDoUpdate({
       target: profiles.id,
       set: {
         email: user.email,
         updatedAt: new Date(),
-        ...(isAllowlistedSuperAdmin ? { role: "admin" } : {}),
+        ...(isAllowlistedSuperAdmin ? { role: "admin" } : isAllowlistedEditor ? { role: "editor" } : {}),
       },
     });
     next();
@@ -291,6 +291,28 @@ const platformConfigSchema = z.object({
   logoDataUrl: z.string().max(950000).refine(value => value.startsWith("data:image/") && /^(png|jpeg|webp);base64,/.test(value.slice(11))).or(z.literal("")).optional(),
   backgroundColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), surfaceColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), textColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), fontFamily: z.enum(["Inter","Arial","Georgia","Verdana","system-ui"]).optional(), borderRadius: z.number().int().min(0).max(32).optional(), contentWidth: z.number().int().min(300).max(700).optional(), pageLayout: z.enum(["centered","wide","compact","minimal"]).optional(), showLogo: z.boolean().optional(), showSubtitle: z.boolean().optional(), showSkipButton: z.boolean().optional(), showPlatformPicker: z.boolean().optional(), showContactLink: z.boolean().optional(), showSurnameField: z.boolean().optional(), showNameField: z.boolean().optional(), showBackButton: z.boolean().optional(), showFooter: z.boolean().optional(), submitButtonEnabled: z.boolean().optional(), namePlaceholder: z.string().max(60).optional(), surnamePlaceholder: z.string().max(60).optional(), primaryButtonText: z.string().trim().max(40).optional(), secondaryButtonText: z.string().trim().max(40).optional(), heroText: z.string().trim().max(120).optional(),
   codeScreenTitle: z.string().trim().max(80).optional(), codeFieldLabel: z.string().trim().max(50).optional(), codeNotice: z.string().trim().max(160).optional(), codeSuccessMessage: z.string().trim().max(180).optional(), codeFooterLabel: z.string().trim().max(50).optional(), codeBackLabel: z.string().trim().max(24).optional(), codeSubmitLabel: z.string().trim().max(30).optional(), codeDeleteLabel: z.string().trim().max(30).optional(), pageFooterCaption: z.string().trim().max(60).optional(), contactLinkLabel: z.string().trim().max(30).optional(), optionListTitle: z.string().trim().max(60).optional(), optionListLabel: z.string().trim().max(40).optional(),
+});
+
+
+async function requireEditorOrAdmin(userId: string) {
+  const [profile] = await db.select({ role: profiles.role }).from(profiles).where(eq(profiles.id, userId)).limit(1);
+  return profile?.role === "editor" || profile?.role === "admin";
+}
+api.get("/editor/platform-config", async (req, res) => {
+  if (!(await requireEditorOrAdmin(req.user!.id))) return res.status(403).json({ error: "Editor access required." });
+  const rows = await db.select().from(platformSettings);
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ platforms: Object.fromEntries(rows.map(row => [row.platformKey, row.config])) });
+});
+api.put("/editor/platform-config/:platform", async (req, res) => {
+  if (!(await requireEditorOrAdmin(req.user!.id))) return res.status(403).json({ error: "Editor access required." });
+  if (!["neon","bred","bsg","banz"].includes(req.params.platform)) return res.status(404).json({ error: "Unknown ranking platform." });
+  const parsed = platformConfigSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: "Check the platform settings. Use valid colours and contact email." });
+  const config = Object.fromEntries(Object.entries(parsed.data).filter(([, value]) => value !== undefined));
+  const [saved] = await db.insert(platformSettings).values({ platformKey: req.params.platform, config, updatedAt: new Date() })
+    .onConflictDoUpdate({ target: platformSettings.platformKey, set: { config, updatedAt: new Date() } }).returning();
+  res.json({ platform: saved.platformKey, config: saved.config });
 });
 
 api.get("/admin/platform-config", async (req, res) => {
