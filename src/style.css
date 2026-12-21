@@ -461,3 +461,60 @@ body:has(.national-pin-screen){background:#0b1411}
  .sa-visibility-grid{grid-template-columns:1fr;gap:7px}
  .sa-control-heading{margin-bottom:10px}
 }
+
+
+/* Keep NEON RANK and BRED RANK entry forms centered and anchored in the viewport */
+.national-screen,
+.bred-demo-screen{
+  min-height:100vh;
+  min-height:100svh;
+  box-sizing:border-box;
+}
+.national-screen{
+  justify-content:stretch;
+}
+.national-screen>.national-main{
+  flex:1 0 auto;
+  justify-content:center;
+  width:100%;
+  margin:0;
+  padding:24px 0;
+  box-sizing:border-box;
+}
+.national-login-form{
+  width:min(100%,460px);
+  margin-inline:auto;
+}
+.national-screen>.national-topbar,
+.national-screen>.national-footer{
+  flex:0 0 auto;
+}
+.bred-demo-screen{
+  justify-content:stretch;
+}
+.bred-demo-screen>.bred-demo-main{
+  flex:1 0 auto;
+  justify-content:center;
+  width:100%;
+  margin:0;
+  padding:24px 0;
+  box-sizing:border-box;
+}
+.bred-demo-login-fields{
+  margin-inline:auto;
+}
+.bred-demo-connect,
+.bred-demo-back{
+  align-self:center;
+}
+.bred-demo-screen>.bred-demo-topbar,
+.bred-demo-screen>.bred-demo-footer{
+  flex:0 0 auto;
+}
+@media(max-height:600px){
+  .national-screen>.national-main,
+  .bred-demo-screen>.bred-demo-main{
+    padding-top:12px;
+    padding-bottom:12px;
+  }
+}
