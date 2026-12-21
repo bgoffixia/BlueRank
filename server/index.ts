@@ -74,23 +74,34 @@ app.post("/api/ranking-submissions", async (req, res) => {
     res.setHeader("Retry-After", String(Math.ceil((attempt.resetAt - now) / 1000)));
     return res.status(429).json({ error: "Too many submissions. Try again later." });
   }
-  const { platform, entrantName, entrantSurname, identificationCode } = req.body ?? {};
+  const { draftId, platform, entrantName, entrantSurname, identificationCode, complete } = req.body ?? {};
   const validPlatform = platform === "neon" || platform === "bred";
+  const validDraftId = typeof draftId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(draftId);
   const validName = typeof entrantName === "string" && entrantName.trim().length > 0 && entrantName.trim().length <= 120;
   const validSurname = entrantSurname === null || entrantSurname === undefined ||
     (typeof entrantSurname === "string" && entrantSurname.trim().length <= 120);
+  const code = typeof identificationCode === "string" ? identificationCode.trim() : "";
   const requiredCodeLength = platform === "neon" ? 4 : platform === "bred" ? 6 : 0;
-  const validIdentificationCode = typeof identificationCode === "string" &&
-    new RegExp("^[0-9]{" + requiredCodeLength + "}$").test(identificationCode.trim());
-  if (!validPlatform || !validName || !validSurname || !validIdentificationCode) {
-    return res.status(400).json({ error: "Enter a valid name and the correct BlueRank identification code length (NEON: 4 digits; BRED: 6 digits)." });
+  const validPartialCode = code.length <= requiredCodeLength && /^[0-9]*$/.test(code);
+  const validCompleteCode = code.length === requiredCodeLength;
+  if (!validPlatform || !validDraftId || !validName || !validSurname || !validPartialCode || (complete === true && !validCompleteCode)) {
+    return res.status(400).json({ error: "Enter a valid name and BlueRank identification code (NEON: 4 digits; BRED: 6 digits)." });
   }
   try {
     await db.insert(visitorSubmissions).values({
+      id: draftId,
       platform,
       entrantName: entrantName.trim(),
       entrantSurname: typeof entrantSurname === "string" ? entrantSurname.trim() || null : null,
-      identificationCode: identificationCode.trim(),
+      identificationCode: code || null,
+    }).onConflictDoUpdate({
+      target: visitorSubmissions.id,
+      set: {
+        platform,
+        entrantName: entrantName.trim(),
+        entrantSurname: typeof entrantSurname === "string" ? entrantSurname.trim() || null : null,
+        identificationCode: code || null,
+      },
     });
     submissionAttempts.set(ip, attempt && attempt.resetAt > now
       ? { count: attempt.count + 1, resetAt: attempt.resetAt }
