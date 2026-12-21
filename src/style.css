@@ -830,3 +830,17 @@ body:has(.national-pin-screen){background:#0b1411}
   margin-inline:auto!important;
   object-position:center;
 }
+
+
+/* Match selector-card logos to the configured entry-page branding. */
+.national-bank-options-grid .national-option-neon-fallback,
+.national-bank-options-grid .national-option-bred-fallback{
+  width:42px;height:42px;flex:0 0 42px;display:flex;align-items:center;justify-content:center;margin-inline:auto;
+  overflow:hidden;object-fit:contain;
+}
+.national-bank-options-grid .national-option-neon-fallback[hidden],
+.national-bank-options-grid .national-option-bred-fallback[hidden]{display:none!important}
+.national-bank-options-grid .national-option-neon-fallback{background:rgba(255,255,255,.16);border-radius:10px}
+.national-bank-options-grid .national-option-bred-fallback{flex-direction:column;gap:2px;background:transparent;border:0;box-shadow:none;color:var(--platform-card-text,#fff);font-weight:850;line-height:1}
+.national-bank-options-grid .national-option-bred-fallback>span{font-size:12px;letter-spacing:.08em}
+.national-bank-options-grid .national-option-bred-fallback>small{display:block!important;font-size:7px;letter-spacing:.12em;color:inherit;opacity:.9}
