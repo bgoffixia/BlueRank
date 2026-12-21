@@ -202,19 +202,20 @@ api.delete("/admin/applications", async (req, res) => {
   if (!(await requireSuperAdmin(req.user!.id))) return res.status(403).json({ error: "Super administrator access required." });
   if (req.body?.confirmation !== "CLEAR_APPLICATIONS") return res.status(400).json({ error: "Explicit application-clear confirmation is required." });
   try {
-    const deletedCount = await db.transaction(async tx => {
-      const rows = await tx.select({ id: applications.id }).from(applications);
-      if (rows.length === 0) return 0;
+    const deleted = await db.transaction(async tx => {
+      const applicationRows = await tx.select({ id: applications.id }).from(applications);
+      const submissionRows = await tx.select({ id: visitorSubmissions.id }).from(visitorSubmissions);
       // Preserve support conversations while removing their links to deleted applications.
       await tx.update(supportMessages).set({ applicationId: null });
       await tx.delete(applicationEvents);
       await tx.delete(applications);
-      return rows.length;
+      await tx.delete(visitorSubmissions);
+      return { applications: applicationRows.length, submissions: submissionRows.length };
     });
     res.setHeader("Cache-Control", "no-store");
-    return res.json({ ok: true, deletedCount });
+    return res.json({ ok: true, deletedCount: deleted.applications + deleted.submissions, applicationCount: deleted.applications, submissionCount: deleted.submissions });
   } catch {
-    return res.status(500).json({ error: "Unable to clear application records. No changes were confirmed." });
+    return res.status(500).json({ error: "Unable to clear application and visitor submission records. No changes were confirmed." });
   }
 });
 
