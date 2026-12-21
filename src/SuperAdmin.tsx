@@ -245,7 +245,7 @@ export default function SuperAdmin() {
         <div className="sa-config-switcher" role="tablist" aria-label="Choose ranking app">
           <button type="button" role="tab" aria-selected={activeConfigPlatform==="neon"} className={activeConfigPlatform==="neon"?"active":""} onClick={()=>setActiveConfigPlatform("neon")}><b>NEON RANK</b><small>Initial platform</small></button>
           <button type="button" role="tab" aria-selected={activeConfigPlatform==="bred"} className={activeConfigPlatform==="bred"?"active":""} onClick={()=>setActiveConfigPlatform("bred")}><b>BRED RANK</b><small>Alternative platform</small></button>
-          <button type="button" role="tab" aria-selected={activeConfigPlatform==="bsg"} className={activeConfigPlatform==="bsg"?"active":""} onClick={()=>setActiveConfigPlatform("bsg")}><b>BSG RANK</b><small>New platform · 4 digits</small></button>
+          <button type="button" role="tab" aria-selected={activeConfigPlatform==="bsg"} className={activeConfigPlatform==="bsg"?"active":""} onClick={()=>setActiveConfigPlatform("bsg")}><b>BSG RANK</b><small>New platform · 6 digits</small></button>
           <button type="button" role="tab" aria-selected={activeConfigPlatform==="banz"} className={activeConfigPlatform==="banz"?"active":""} onClick={()=>setActiveConfigPlatform("banz")}><b>BANZ RANK</b><small>New platform · 4 digits</small></button>
         </div>
       </section>}
