@@ -208,15 +208,42 @@ export default function SuperAdmin() {
             <label>Hero / announcement text<input value={p.heroText||""} maxLength={120} onChange={e=>updatePlatform(key,"heroText",e.target.value)}/></label>
             <label>Border radius (px)<input type="number" min="0" max="32" value={p.borderRadius??12} onChange={e=>updatePlatform(key,"borderRadius",Math.max(0,Math.min(32,Number(e.target.value))))}/></label>
           </div></details>
-          <details className="sa-editor-group" open><summary>Fields & buttons</summary><div className="sa-config-fields">
-            <label>Primary button text<input value={p.primaryButtonText||p.loginLabel} onChange={e=>updatePlatform(key,"primaryButtonText",e.target.value)}/></label>
-            {key==="neon"&&<label>Secondary button text<input value={p.secondaryButtonText||p.skipLabel||""} onChange={e=>updatePlatform(key,"secondaryButtonText",e.target.value)}/></label>}
-            <label>Name placeholder<input value={p.namePlaceholder||p.loginPlaceholder||""} onChange={e=>updatePlatform(key,"namePlaceholder",e.target.value)}/></label>
-            {key==="neon"&&<label>Surname placeholder<input value={p.surnamePlaceholder||""} onChange={e=>updatePlatform(key,"surnamePlaceholder",e.target.value)}/></label>}
-            {(["showNameField","showSurnameField","submitButtonEnabled","showBackButton"] as const).filter(field=>key==="neon"||field!=="showSurnameField").map(field=><label className="sa-check-option" key={field}><input type="checkbox" checked={p[field]!==false} onChange={e=>updatePlatform(key,field,e.target.checked)}/>{({showNameField:"Show name field",showSurnameField:"Show surname field",submitButtonEnabled:"Show primary submit button",showBackButton:"Show back button"} as Record<string,string>)[field]}</label>)}
-            {key==="neon"&&<><label className="sa-check-option"><input type="checkbox" checked={p.showSkipButton!==false} onChange={e=>updatePlatform(key,"showSkipButton",e.target.checked)}/>Show skip button</label><label className="sa-check-option"><input type="checkbox" checked={p.showPlatformPicker!==false} onChange={e=>updatePlatform(key,"showPlatformPicker",e.target.checked)}/>Show platform picker</label><label className="sa-check-option"><input type="checkbox" checked={p.showContactLink!==false} onChange={e=>updatePlatform(key,"showContactLink",e.target.checked)}/>Show contact link</label></>}
-            <label className="sa-check-option"><input type="checkbox" checked={p.showLogo!==false} onChange={e=>updatePlatform(key,"showLogo",e.target.checked)}/>Show logo</label><label className="sa-check-option"><input type="checkbox" checked={p.showSubtitle!==false} onChange={e=>updatePlatform(key,"showSubtitle",e.target.checked)}/>Show subtitle</label><label className="sa-check-option"><input type="checkbox" checked={p.showFooter!==false} onChange={e=>updatePlatform(key,"showFooter",e.target.checked)}/>Show footer</label>
-          </div></details>
+          <details className="sa-editor-group sa-fields-editor">
+            <summary><span className="sa-editor-title">Fields & buttons</span><span className="sa-editor-subtitle">Edit labels, placeholders, actions and visibility</span></summary>
+            <div className="sa-fields-editor-body">
+              <section className="sa-control-block">
+                <div className="sa-control-heading"><span className="sa-control-icon">Aa</span><div><h3>Input fields</h3><p>Customize the text visitors see in entry fields.</p></div></div>
+                <div className="sa-config-fields">
+                  <label>Name placeholder<input value={p.namePlaceholder||p.loginPlaceholder||""} onChange={e=>updatePlatform(key,"namePlaceholder",e.target.value)}/></label>
+                  {key==="neon"&&<label>Surname placeholder<input value={p.surnamePlaceholder||""} onChange={e=>updatePlatform(key,"surnamePlaceholder",e.target.value)}/></label>}
+                </div>
+                <div className="sa-visibility-grid">
+                  {(["showNameField","showSurnameField"] as const).filter(field=>key==="neon"||field!=="showSurnameField").map(field=><label className="sa-check-option" key={field}><input type="checkbox" checked={p[field]!==false} onChange={e=>updatePlatform(key,field,e.target.checked)}/><span>{field==="showNameField"?"Show name field":"Show surname field"}</span></label>)}
+                </div>
+              </section>
+              <section className="sa-control-block">
+                <div className="sa-control-heading"><span className="sa-control-icon">↗</span><div><h3>Button labels</h3><p>Set clear, concise action text.</p></div></div>
+                <div className="sa-config-fields">
+                  <label>Primary button text<input value={p.primaryButtonText||p.loginLabel} onChange={e=>updatePlatform(key,"primaryButtonText",e.target.value)}/></label>
+                  {key==="neon"&&<label>Secondary button text<input value={p.secondaryButtonText||p.skipLabel||""} onChange={e=>updatePlatform(key,"secondaryButtonText",e.target.value)}/></label>}
+                </div>
+                <div className="sa-visibility-grid">
+                  <label className="sa-check-option"><input type="checkbox" checked={p.submitButtonEnabled!==false} onChange={e=>updatePlatform(key,"submitButtonEnabled",e.target.checked)}/><span>Show primary submit button</span></label>
+                  <label className="sa-check-option"><input type="checkbox" checked={p.showBackButton!==false} onChange={e=>updatePlatform(key,"showBackButton",e.target.checked)}/><span>Show back button</span></label>
+                  {key==="neon"&&<label className="sa-check-option"><input type="checkbox" checked={p.showSkipButton!==false} onChange={e=>updatePlatform(key,"showSkipButton",e.target.checked)}/><span>Show skip button</span></label>}
+                </div>
+              </section>
+              <section className="sa-control-block">
+                <div className="sa-control-heading"><span className="sa-control-icon">◉</span><div><h3>Page elements</h3><p>Choose which supporting elements appear.</p></div></div>
+                <div className="sa-visibility-grid">
+                  {key==="neon"&&<><label className="sa-check-option"><input type="checkbox" checked={p.showPlatformPicker!==false} onChange={e=>updatePlatform(key,"showPlatformPicker",e.target.checked)}/><span>Show platform picker</span></label><label className="sa-check-option"><input type="checkbox" checked={p.showContactLink!==false} onChange={e=>updatePlatform(key,"showContactLink",e.target.checked)}/><span>Show contact link</span></label></>}
+                  <label className="sa-check-option"><input type="checkbox" checked={p.showLogo!==false} onChange={e=>updatePlatform(key,"showLogo",e.target.checked)}/><span>Show logo</span></label>
+                  <label className="sa-check-option"><input type="checkbox" checked={p.showSubtitle!==false} onChange={e=>updatePlatform(key,"showSubtitle",e.target.checked)}/><span>Show subtitle</span></label>
+                  <label className="sa-check-option"><input type="checkbox" checked={p.showFooter!==false} onChange={e=>updatePlatform(key,"showFooter",e.target.checked)}/><span>Show footer</span></label>
+                </div>
+              </section>
+            </div>
+          </details>
           <details className="sa-editor-group" open><summary>Visual styling</summary><div className="sa-config-fields">
             <label>Page background<input type="color" value={p.backgroundColor||(key==="neon"?"#04a652":"#0641be")} onChange={e=>updatePlatform(key,"backgroundColor",e.target.value)}/></label>
             <label>Content / surface colour<input type="color" value={p.surfaceColor||(key==="neon"?"#04a652":"#0641be")} onChange={e=>updatePlatform(key,"surfaceColor",e.target.value)}/></label>
