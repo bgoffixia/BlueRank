@@ -8,7 +8,7 @@ if (!authBaseUrl) {
 }
 
 const jwks = createRemoteJWKSet(
-  new URL(`${authBaseUrl.replace(/\\/$/, "")}/.well-known/jwks.json`),
+  new URL(`${authBaseUrl.replace(/\/$/, "")}/.well-known/jwks.json`),
 );
 
 export type BlueRankUser = {
@@ -49,7 +49,7 @@ function readSignedBootstrapCookie(
   if (parts.length !== 2) return false;
 
   const [expiryText, signature] = parts;
-  if (!/^\\d{13}$/.test(expiryText) || !/^[a-f0-9]{64}$/i.test(signature)) return false;
+  if (!/^\d{13}$/.test(expiryText) || !/^[a-f0-9]{64}$/i.test(signature)) return false;
 
   const expiry = Number(expiryText);
   const now = Date.now();
