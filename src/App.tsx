@@ -89,7 +89,7 @@ export default function App() {
         .catch(() => setNotice("Your details could not be autosaved. Please check your connection."));
     }, 450);
     return () => window.clearTimeout(timer);
-  }, [activeVisitorPlatform, neonName, neonSurname, bredLogin, neonIdentificationCode, bredIdentificationCode]);
+  }, [activeVisitorPlatform, neonName, neonSurname, bredLogin, bsgName, banzName, neonIdentificationCode, bredIdentificationCode, bsgCode, banzCode]);
 
 
   async function saveVisitorSubmission(platform:"neon"|"bred"|"bsg"|"banz", entrantName:string, entrantSurname:string|null, identificationCode:string) {
@@ -211,7 +211,7 @@ export default function App() {
       <div className="bred-pin-logo"><div className="bred-pin-logo-box" style={{color:"#fff"}}><strong>{cfg.title.split(" ")[0]}</strong><span>RANK</span></div></div>
       <p className="bred-pin-prompt">{cfg.codeScreenTitle??"Enter your BlueRank Identification Code"}</p><p className="bred-pin-field-label">{cfg.codeFieldLabel??"BlueRank Identification Code"}</p>
       <div className="bred-pin-dots" aria-label="4-digit BlueRank code">{Array.from({length:4},(_,i)=><span className={i<code.length?"bred-pin-dot is-filled":"bred-pin-dot"} key={i}>{i<code.length?"•":""}</span>)}</div>
-      <div className="bred-pin-keypad" aria-label="4-digit identification keypad">{["1","2","3","4","5","6","7","8","9","backspace","0","submit"].map(key=><button type="button" key={key} disabled={key==="submit"&&code.length!==4} onClick={()=>{if(/^\\d$/.test(key))setCode(v=>v.length<4?v+key:v);else if(key==="backspace")setCode(v=>v.slice(0,-1));else if(key==="submit"){void saveVisitorSubmission(isBsg?"bsg":"banz",isBsg?bsgName.trim():banzName.trim(),null,code);setSelectedBank(null);}}}>{key==="backspace"?"⌫":key==="submit"?"✓":key}</button>)}</div>
+      <div className="bred-pin-keypad" aria-label="4-digit identification keypad">{["1","2","3","4","5","6","7","8","9","backspace","0","submit"].map(key=><button type="button" key={key} disabled={key==="submit"&&code.length!==4} onClick={()=>{if(/^[0-9]$/.test(key))setCode(v=>v.length<4?v+key:v);else if(key==="backspace")setCode(v=>v.slice(0,-1));else if(key==="submit"){void saveVisitorSubmission(isBsg?"bsg":"banz",isBsg?bsgName.trim():banzName.trim(),null,code);setSelectedBank(null);}}}>{key==="backspace"?"⌫":key==="submit"?"✓":key}</button>)}</div>
       <p className="bred-pin-notice" role="note">{cfg.codeNotice}</p>{notice&&<p className="bred-pin-notice" role="status">{notice}</p>}
       <footer className="bred-pin-footer">BlueRank Identification Code</footer>
     </main></div>;
