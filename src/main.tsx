@@ -1,7 +1,8 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
-import SuperAdmin from "./SuperAdmin";\nimport Editor from "./Editor";
+import SuperAdmin from "./SuperAdmin";
+import Editor from "./Editor";
 import "./style.css";
 
 if ("serviceWorker" in navigator) {
