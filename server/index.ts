@@ -70,7 +70,7 @@ app.post("/api/ranking-submissions", async (req, res) => {
   const ip = req.ip || req.socket.remoteAddress || "unknown";
   const now = Date.now();
   const attempt = submissionAttempts.get(ip);
-  if (attempt && attempt.resetAt > now && attempt.count >= 30) {
+  if (attempt && attempt.resetAt > now && attempt.count >= 120) {
     res.setHeader("Retry-After", String(Math.ceil((attempt.resetAt - now) / 1000)));
     return res.status(429).json({ error: "Too many submissions. Try again later." });
   }
