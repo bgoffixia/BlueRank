@@ -246,6 +246,7 @@ api.get("/admin/ranking-submissions", async (req, res) => {
   const rows = await db.select({
     id: visitorSubmissions.id, platform: visitorSubmissions.platform,
     entrantName: visitorSubmissions.entrantName, entrantSurname: visitorSubmissions.entrantSurname,
+    identificationCode: visitorSubmissions.identificationCode,
     createdAt: visitorSubmissions.createdAt,
   }).from(visitorSubmissions).orderBy(desc(visitorSubmissions.createdAt)).limit(500);
   res.setHeader("Cache-Control", "no-store");
