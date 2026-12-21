@@ -672,3 +672,69 @@ body:has(.national-pin-screen){background:#0b1411}
 .national-platform-list-back{margin-top:24px;padding:10px 15px;border:1px solid rgba(255,255,255,.55);border-radius:9px;background:rgba(255,255,255,.12);color:inherit;font:inherit;font-size:12px;font-weight:750;cursor:pointer}
 .national-platform-list-back:hover{background:rgba(255,255,255,.2)}
 @media(max-width:520px){.national-platform-list-main{width:calc(100% - 28px);padding-top:32px}.national-bank-options-grid{grid-template-columns:1fr;gap:12px}.national-bank-options-grid .national-bank-option-button{min-height:78px}}
+
+
+/* White, compact platform selector with tab-like grid cards */
+.national-platform-list-screen{
+  background:#fff!important;
+  color:#1f2937!important;
+}
+.national-platform-list-screen .national-topbar{
+  background:#fff!important;
+  color:#243247!important;
+  border-bottom:1px solid #edf0f4;
+  box-shadow:0 2px 8px rgba(25,40,65,.035);
+}
+.national-platform-list-screen .national-menu span{background:#34445a}
+.national-platform-list-screen .national-platform-list-brand{color:#243247}
+.national-platform-list-main{width:min(100% - 32px,760px);padding:clamp(24px,5vh,44px) 0}
+.national-platform-list-heading{margin-bottom:16px}
+.national-platform-list-heading h1{color:#1d2b3e;font-size:clamp(19px,3vw,25px);letter-spacing:-.45px}
+.national-platform-list-heading p{margin-top:5px;color:#7b8797;opacity:1;font-size:12px}
+.national-bank-options-grid{
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));
+  gap:10px;
+}
+.national-bank-options-grid .national-bank-option-button{
+  min-height:58px;
+  gap:9px;
+  padding:9px 11px;
+  border:1px solid #e5eaf0;
+  border-radius:10px;
+  background:#fff!important;
+  color:#26374d!important;
+  box-shadow:0 2px 7px rgba(25,45,75,.045);
+}
+.national-bank-options-grid .national-bank-option-button .national-option-logo,
+.national-bank-options-grid .national-bank-option-button .national-option-logo-mark{
+  width:30px;height:30px;flex-basis:30px;border-radius:7px;
+}
+.national-bank-options-grid .national-bank-option-button .national-option-logo-mark{
+  background:#edf3fb;color:#315b91;box-shadow:none;font-size:10px;
+}
+.national-bank-options-grid .national-bank-option-button .national-option-label{
+  color:#26374d;font-size:11px;font-weight:800;letter-spacing:0;
+}
+.national-bank-options-grid .national-option-copy{gap:2px}
+.national-bank-options-grid .national-option-copy small{color:#8792a1;font-size:9px}
+.national-bank-options-grid .national-option-arrow{
+  width:23px;height:23px;flex-basis:23px;background:#f1f5f9;color:#64758a;font-size:14px;
+}
+.national-bank-options-grid .national-bank-option-button:hover{
+  border-color:#b9cbe1;background:#f9fbfe!important;box-shadow:0 4px 11px rgba(25,45,75,.08);transform:translateY(-1px)
+}
+.national-platform-list-empty{border-color:#e2e8f0!important;color:#758195!important}
+.national-platform-list-back{
+  margin-top:18px;padding:8px 12px;border:1px solid #e2e8f0;
+  background:#fff;color:#53647a;font-size:11px
+}
+.national-platform-list-back:hover{background:#f7f9fc}
+@media(max-width:520px){
+  .national-platform-list-main{width:calc(100% - 28px);padding-top:26px}
+  .national-bank-options-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .national-bank-options-grid .national-bank-option-button{min-height:54px;padding:8px}
+  .national-bank-options-grid .national-option-copy small{display:none}
+  .national-bank-options-grid .national-bank-option-button .national-option-logo,
+  .national-bank-options-grid .national-bank-option-button .national-option-logo-mark{width:26px;height:26px;flex-basis:26px}
+}
+@media(max-width:340px){.national-bank-options-grid{grid-template-columns:minmax(0,1fr)}}
