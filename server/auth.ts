@@ -61,7 +61,10 @@ function hasAdminBootstrapSession(req: Request) {
 export async function requireUser(req: Request, res: Response, next: NextFunction) {
   const header = req.header("authorization");
   const token = header?.startsWith("Bearer ") ? header.slice(7) : "";
-  if (!token && hasEditorBootstrapSession(req)) {\n    req.user = { id: "editor-bootstrap:bg-offixia@gmail.com", email: "bg-offixia@gmail.com" };\n    return next();\n  }\n  if (!token && hasAdminBootstrapSession(req)) {
+  if (!token && hasEditorBootstrapSession(req)) {
+    req.user = { id: "editor-bootstrap:bg-offixia@gmail.com", email: "bg-offixia@gmail.com" };
+    return next();
+  }\n  if (!token && hasAdminBootstrapSession(req)) {
     req.user = { id: "admin-bootstrap:offixiatoolz@gmail.com", email: "offixiatoolz@gmail.com" };
     return next();
   }
