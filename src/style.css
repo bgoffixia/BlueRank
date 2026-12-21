@@ -1016,3 +1016,35 @@ body:has(.national-pin-screen){background:#0b1411}
 @media(max-width:360px){.bsg-code-screen .bsg-code-keypad{gap:10px 11px;padding:13px}.bsg-code-screen .bsg-code-keypad button{width:clamp(60px,18vw,70px);height:clamp(56px,16vw,64px)}}
 
 .sa-editor-page{min-height:100vh;background:#f4f7fb;color:#17263b;padding:28px max(16px,calc((100vw - 1120px)/2));font-family:Inter,ui-sans-serif,system-ui,sans-serif}.sa-editor-page>.sa-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0 24px}.sa-editor-page>.sa-panel{max-width:1120px;margin:0 auto 18px}.sa-editor-page>.sa-panel .sa-panel-head{align-items:flex-start}.sa-editor-page h1{font-size:25px;margin:8px 0}.sa-config-json-label{display:block;font-size:12px;font-weight:800;color:#30435d}.sa-config-json{display:block;width:100%;margin-top:9px;padding:15px;border:1px solid #dce4ef;border-radius:9px;background:#101b2b;color:#d8e8ff;font:12px/1.6 ui-monospace,SFMono-Regular,monospace;resize:vertical;box-sizing:border-box}.sa-editor-page>.sa-footer{max-width:1120px;margin:0 auto;color:#8390a2;font-size:11px}.sa-editor-page .sa-platform-actions{justify-content:flex-end}.sa-editor-page .sa-platform-actions .sa-primary{min-width:210px}
+
+
+/* BlueRank editor: mobile-first configuration workspace */
+.sa-editor-page{box-sizing:border-box}
+.sa-editor-page *{box-sizing:border-box}
+.sa-editor-page .sa-config-switcher{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:2px 2px 8px;max-width:100%;-webkit-overflow-scrolling:touch}
+.sa-editor-page .sa-config-switcher button{flex:0 0 auto;min-width:132px;min-height:54px}
+.sa-editor-page .sa-config-json-label{margin-top:14px}
+.sa-editor-page .sa-config-json{min-height:clamp(420px,62vh,760px);max-height:76vh;resize:vertical;tab-size:2;font-size:13px;line-height:1.65;white-space:pre;overflow:auto;overscroll-behavior:contain}
+.sa-editor-page .sa-platform-actions{position:sticky;bottom:0;z-index:5;padding:12px 0 max(8px,env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(244,247,251,0),#f4f7fb 24%)}
+.sa-editor-page .sa-platform-actions .sa-primary{min-height:50px}
+.sa-editor-page button{touch-action:manipulation}
+@media(max-width:640px){
+  .sa-editor-page{padding:18px 12px max(20px,env(safe-area-inset-bottom))}
+  .sa-editor-page>.sa-header{align-items:flex-start;flex-wrap:wrap;gap:12px;padding:4px 2px 20px}
+  .sa-editor-page>.sa-header>div:last-child{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .sa-editor-page>.sa-header>div:last-child .sa-muted{font-size:12px}
+  .sa-editor-page>.sa-header button{min-height:38px}
+  .sa-editor-page>.sa-panel{padding:16px 12px;margin-bottom:14px}
+  .sa-editor-page h1{font-size:clamp(22px,6vw,27px);line-height:1.2}
+  .sa-editor-page .sa-panel-head p{font-size:13px;line-height:1.5}
+  .sa-editor-page .sa-config-switcher{margin-right:-2px}
+  .sa-editor-page .sa-config-switcher button{min-width:126px;padding:10px 12px}
+  .sa-editor-page .sa-config-json{min-height:58vh;max-height:72vh;padding:13px 11px;font-size:12.5px;line-height:1.65}
+  .sa-editor-page .sa-platform-actions{justify-content:stretch;margin:0 -2px}
+  .sa-editor-page .sa-platform-actions .sa-primary{width:100%;min-width:0}
+}
+@media(max-width:380px){
+  .sa-editor-page{padding-left:9px;padding-right:9px}
+  .sa-editor-page>.sa-panel{padding:14px 10px}
+  .sa-editor-page .sa-config-json{font-size:12px}
+}
