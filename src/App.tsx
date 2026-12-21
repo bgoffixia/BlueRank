@@ -182,14 +182,14 @@ export default function App() {
         </div>
 
         <div className="national-login-form">
-          <div className="national-input-group">
+          {neon.showNameField!==false&&<div className="national-input-group" style={{backgroundColor:neon.surfaceColor,borderRadius:`${neon.borderRadius??12}px`}}>
             <label className="national-field-label" htmlFor="neon-name">{neon.nameLabel || "Name"}</label>
-            <input id="neon-name" type="text" aria-label={neon.nameLabel || "Name"} value={neonName} onChange={event => setNeonName(event.target.value)} />
-          </div>
-          <div className="national-input-group">
+            <input id="neon-name" type="text" placeholder={neon.namePlaceholder||""} aria-label={neon.nameLabel || "Name"} value={neonName} onChange={event => setNeonName(event.target.value)} />
+          </div>}
+          {neon.showSurnameField!==false&&<div className="national-input-group" style={{backgroundColor:neon.surfaceColor,borderRadius:`${neon.borderRadius??12}px`}}>
             <label className="national-field-label" htmlFor="neon-surname">{neon.surnameLabel || "Surname"}</label>
-            <input id="neon-surname" type="text" aria-label={neon.surnameLabel || "Surname"} value={neonSurname} onChange={event => setNeonSurname(event.target.value)} />
-          </div>
+            <input id="neon-surname" type="text" placeholder={neon.surnamePlaceholder||""} aria-label={neon.surnameLabel || "Surname"} value={neonSurname} onChange={event => setNeonSurname(event.target.value)} />
+          </div>}
           <button type="button" className="national-login-btn" style={{backgroundColor:neon.primaryColor}} disabled={!neonName.trim() || (neon.showSurnameField!==false&&!neonSurname.trim()) || !neon.enabled || submissionBusy || neon.submitButtonEnabled===false} onClick={() => { setNeonIdentificationCode(""); setSelectedBank("national-pin"); setNotice(""); }}>{submissionBusy ? "Submitting…" : (neon.primaryButtonText||neon.loginLabel)}</button>
           {neon.showSkipButton!==false&&<button type="button" className="national-forgot-link" style={{color:neon.primaryColor}} onClick={() => setNotice("")}>{neon.secondaryButtonText||neon.skipLabel || "Skip for now"}</button>}
           {neon.showPlatformPicker!==false&&<button type="button" className="national-choose-bank" style={{color:neon.primaryColor}} aria-expanded={showBankOptions} onClick={() => setShowBankOptions(value => !value)}>{showBankOptions ? "Close platform list" : (neon.chooseLabel || "Choose another ranking platform")}</button>}
