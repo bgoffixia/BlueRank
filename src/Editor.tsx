@@ -20,9 +20,10 @@ export default function Editor() {
   async function load(){
     setBusy(true);setError("");
     try { const data=await request("/api/editor/platform-config"); const next={neon:{...data.platforms?.neon},bred:{...data.platforms?.bred},bsg:{...data.platforms?.bsg},banz:{...data.platforms?.banz}};setConfigs(next);setJson(JSON.stringify(next[platform],null,2));setSignedIn(true); }
-    catch(e){setError(e instanceof Error?e.message:"Unable to load configuration.");}
+    catch(e){const message=e instanceof Error?e.message:"Unable to load configuration.";if(!message.toLowerCase().includes("sign in"))setError(message);}
     finally{setBusy(false);}
   }
+  useEffect(()=>{ void load(); },[]);
   useEffect(()=>{ if(signedIn)setJson(JSON.stringify(configs[platform],null,2)); },[platform]);
   async function signIn(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");try{await request("/api/editor/bootstrap-login",{method:"POST",body:JSON.stringify({accessKey:key})});setKey("");await load();}catch(e){setError(e instanceof Error?e.message:"Sign-in failed.");}finally{setBusy(false);}}
   async function save(){setBusy(true);setError("");setNotice("");try{const parsed=JSON.parse(json);const data=await request("/api/editor/platform-config/"+platform,{method:"PUT",body:JSON.stringify(parsed)});setConfigs(old=>({...old,[platform]:data.config}));setJson(JSON.stringify(data.config,null,2));setNotice(names[platform]+" settings saved.");}catch(e){setError(e instanceof Error?e.message:"Invalid JSON or save failed.");}finally{setBusy(false);}}
