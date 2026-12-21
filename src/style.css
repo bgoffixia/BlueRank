@@ -528,3 +528,74 @@ body:has(.national-pin-screen){background:#0b1411}
   border:0!important;
   box-shadow:none!important;
 }
+
+
+/* Cleaner platform selector list */
+.national-bank-options{
+  display:grid;
+  gap:10px;
+  margin-top:2px;
+  padding:14px;
+  border:1px solid rgba(255,255,255,.42);
+  border-radius:14px;
+  background:rgba(4,35,22,.2);
+  box-shadow:0 12px 28px rgba(0,0,0,.12);
+  backdrop-filter:blur(8px);
+}
+.national-bank-options>p{
+  margin:0 0 2px;
+  color:rgba(255,255,255,.88);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.1px;
+  text-align:left;
+  text-transform:uppercase;
+}
+.national-bank-option-button{
+  min-height:58px;
+  gap:12px;
+  padding:12px 14px;
+  border:1px solid rgba(255,255,255,.75);
+  border-radius:10px;
+  background:#fff!important;
+  color:#145a38!important;
+  box-shadow:0 4px 12px rgba(0,0,0,.09);
+  font-size:13px;
+  letter-spacing:.25px;
+  transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease;
+}
+.national-bank-option-button::before{
+  content:"BR";
+  display:grid;
+  place-items:center;
+  flex:0 0 32px;
+  width:32px;
+  height:32px;
+  border-radius:8px;
+  background:#e8f5ed;
+  color:#17643c;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:0;
+}
+.national-bank-option-button span{
+  margin-left:auto;
+  color:#17643c;
+  font-size:23px;
+  font-weight:500;
+  line-height:1;
+}
+.national-bank-option-button:hover{
+  background:#f5fbf7!important;
+  border-color:#fff;
+  box-shadow:0 7px 16px rgba(0,0,0,.14);
+  transform:translateY(-1px);
+}
+.national-bank-option-button:focus-visible{
+  outline:3px solid rgba(255,255,255,.85);
+  outline-offset:3px;
+}
+@media(max-width:420px){
+  .national-bank-options{padding:12px;border-radius:12px}
+  .national-bank-option-button{min-height:54px;padding:10px 12px}
+}
