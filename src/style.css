@@ -897,3 +897,21 @@ body:has(.national-pin-screen){background:#0b1411}
   padding-left:6px!important;
   padding-right:6px!important;
 }
+
+
+/* Center the stacked BRED RANK fallback logo text in its option-list card. */
+.national-bank-options-grid .national-option-bred-fallback{
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  text-indent:0!important;
+  padding:0!important;
+}
+.national-bank-options-grid .national-option-bred-fallback>span,
+.national-bank-options-grid .national-option-bred-fallback>small{
+  display:block!important;
+  width:100%;
+  margin:0;
+  text-align:center!important;
+  line-height:1.05;
+}
