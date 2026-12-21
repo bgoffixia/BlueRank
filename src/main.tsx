@@ -4,6 +4,12 @@ import App from "./App";
 import SuperAdmin from "./SuperAdmin";
 import "./style.css";
 
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    void navigator.serviceWorker.register("/service-worker.js").catch(() => undefined);
+  });
+}
+
 const Root = window.location.pathname.startsWith("/super-admin") ? SuperAdmin : App;
 
 createRoot(document.getElementById("root")!).render(
