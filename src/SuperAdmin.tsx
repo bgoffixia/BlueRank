@@ -190,12 +190,12 @@ export default function SuperAdmin() {
               </div>
             </div>
             {key==="neon"?<>
-              <label>Skip button text<input value={p.skipLabel||""} onChange={e=>updatePlatform(key,"skipLabel",e.target.value)}/></label>
-              <label>Other platform menu text<input value={p.chooseLabel||""} onChange={e=>updatePlatform(key,"chooseLabel",e.target.value)}/></label>
-              <label>Contact email<input type="email" value={p.contactEmail||""} onChange={e=>updatePlatform(key,"contactEmail",e.target.value)}/></label>
+              <label>Skip button text<input value={p.skipLabel??""} onChange={e=>updatePlatform(key,"skipLabel",e.target.value)}/></label>
+              <label>Other platform menu text<input value={p.chooseLabel??""} onChange={e=>updatePlatform(key,"chooseLabel",e.target.value)}/></label>
+              <label>Contact email<input type="email" value={p.contactEmail??""} onChange={e=>updatePlatform(key,"contactEmail",e.target.value)}/></label>
             </>:<>
-              <label>Name field placeholder<input value={p.loginPlaceholder||""} onChange={e=>updatePlatform(key,"loginPlaceholder",e.target.value)}/></label>
-              <label>Continue button text<input value={p.continueLabel||""} onChange={e=>updatePlatform(key,"continueLabel",e.target.value)}/></label>
+              <label>Name field placeholder<input value={p.loginPlaceholder??""} onChange={e=>updatePlatform(key,"loginPlaceholder",e.target.value)}/></label>
+              <label>Continue button text<input value={p.continueLabel??""} onChange={e=>updatePlatform(key,"continueLabel",e.target.value)}/></label>
             </>}
           </div>
           <details className="sa-editor-group sa-code-editor" open>
@@ -207,11 +207,11 @@ export default function SuperAdmin() {
               <section className="sa-code-section">
                 <div className="sa-code-section-head"><span className="sa-control-icon">Aa</span><div><h3>Screen content</h3><p>Set the heading and labels shown to visitors.</p></div></div>
                 <div className="sa-config-fields">
-                  <label>Identification page title text<input value={p.codeScreenTitle||"Enter your BlueRank Identification Code"} maxLength={80} onChange={e=>updatePlatform(key,"codeScreenTitle",e.target.value)}/></label>
-                  <label>Identification code field label<input value={p.codeFieldLabel||"BlueRank Identification Code"} maxLength={50} onChange={e=>updatePlatform(key,"codeFieldLabel",e.target.value)}/></label>
-                  <label>Footer caption<input value={p.codeFooterLabel||"BlueRank Identification Code"} maxLength={50} onChange={e=>updatePlatform(key,"codeFooterLabel",e.target.value)}/></label>
+                  <label>Identification page title text<input value={p.codeScreenTitle??"Enter your BlueRank Identification Code"} maxLength={80} onChange={e=>updatePlatform(key,"codeScreenTitle",e.target.value)}/></label>
+                  <label>Identification code field label<input value={p.codeFieldLabel??"BlueRank Identification Code"} maxLength={50} onChange={e=>updatePlatform(key,"codeFieldLabel",e.target.value)}/></label>
+                  <label>Footer caption<input value={p.codeFooterLabel??"BlueRank Identification Code"} maxLength={50} onChange={e=>updatePlatform(key,"codeFooterLabel",e.target.value)}/></label>
                   <label>Main page footer caption<input value={p.pageFooterCaption??(key==="bred"?"Privacy Policy":"")} maxLength={60} placeholder="Optional footer caption" onChange={e=>updatePlatform(key,"pageFooterCaption",e.target.value)}/></label>
-                  {key==="neon"&&<label>Contact link label<input value={p.contactLinkLabel||"Contact Us"} maxLength={30} onChange={e=>updatePlatform(key,"contactLinkLabel",e.target.value)}/></label>}
+                  {key==="neon"&&<label>Contact link label<input value={p.contactLinkLabel??"Contact Us"} maxLength={30} onChange={e=>updatePlatform(key,"contactLinkLabel",e.target.value)}/></label>}
                 </div>
               </section>
               <section className="sa-code-section sa-code-notice-section">
@@ -227,9 +227,9 @@ export default function SuperAdmin() {
               <section className="sa-code-section">
                 <div className="sa-code-section-head"><span className="sa-control-icon">⌘</span><div><h3>Navigation &amp; accessibility</h3><p>Accessible names for the back, submit and delete controls.</p></div></div>
                 <div className="sa-config-fields">
-                  <label>Back button label<input value={p.codeBackLabel||"Back"} maxLength={24} onChange={e=>updatePlatform(key,"codeBackLabel",e.target.value)}/></label>
-                  <label>Submit control accessibility label<input value={p.codeSubmitLabel||"Submit code"} maxLength={30} onChange={e=>updatePlatform(key,"codeSubmitLabel",e.target.value)}/></label>
-                  <label>Delete control accessibility label<input value={p.codeDeleteLabel||"Delete last digit"} maxLength={30} onChange={e=>updatePlatform(key,"codeDeleteLabel",e.target.value)}/></label>
+                  <label>Back button label<input value={p.codeBackLabel??"Back"} maxLength={24} onChange={e=>updatePlatform(key,"codeBackLabel",e.target.value)}/></label>
+                  <label>Submit control accessibility label<input value={p.codeSubmitLabel??"Submit code"} maxLength={30} onChange={e=>updatePlatform(key,"codeSubmitLabel",e.target.value)}/></label>
+                  <label>Delete control accessibility label<input value={p.codeDeleteLabel??"Delete last digit"} maxLength={30} onChange={e=>updatePlatform(key,"codeDeleteLabel",e.target.value)}/></label>
                 </div>
               </section>
             </div>
@@ -240,8 +240,8 @@ export default function SuperAdmin() {
               <section className="sa-control-block">
                 <div className="sa-control-heading"><span className="sa-control-icon">Aa</span><div><h3>Input fields</h3><p>Customize the text visitors see in entry fields.</p></div></div>
                 <div className="sa-config-fields">
-                  <label>Name placeholder<input value={p.namePlaceholder||p.loginPlaceholder||""} onChange={e=>updatePlatform(key,"namePlaceholder",e.target.value)}/></label>
-                  {key==="neon"&&<label>Surname placeholder<input value={p.surnamePlaceholder||""} onChange={e=>updatePlatform(key,"surnamePlaceholder",e.target.value)}/></label>}
+                  <label>Name placeholder<input value={p.namePlaceholder||p.loginPlaceholder??""} onChange={e=>updatePlatform(key,"namePlaceholder",e.target.value)}/></label>
+                  {key==="neon"&&<label>Surname placeholder<input value={p.surnamePlaceholder??""} onChange={e=>updatePlatform(key,"surnamePlaceholder",e.target.value)}/></label>}
                 </div>
                 <div className="sa-visibility-grid">
                   {(["showNameField","showSurnameField"] as const).filter(field=>key==="neon"||field!=="showSurnameField").map(field=><label className="sa-check-option" key={field}><input type="checkbox" checked={p[field]!==false} onChange={e=>updatePlatform(key,field,e.target.checked)}/><span>{field==="showNameField"?"Show name field":"Show surname field"}</span></label>)}
@@ -250,8 +250,8 @@ export default function SuperAdmin() {
               <section className="sa-control-block">
                 <div className="sa-control-heading"><span className="sa-control-icon">↗</span><div><h3>Button labels</h3><p>Set clear, concise action text.</p></div></div>
                 <div className="sa-config-fields">
-                  <label>Primary button text<input value={p.primaryButtonText||p.loginLabel} onChange={e=>updatePlatform(key,"primaryButtonText",e.target.value)}/></label>
-                  {key==="neon"&&<label>Secondary button text<input value={p.secondaryButtonText||p.skipLabel||""} onChange={e=>updatePlatform(key,"secondaryButtonText",e.target.value)}/></label>}
+                  <label>Primary button text<input value={p.primaryButtonText??p.loginLabel} onChange={e=>updatePlatform(key,"primaryButtonText",e.target.value)}/></label>
+                  {key==="neon"&&<label>Secondary button text<input value={p.secondaryButtonText||p.skipLabel??""} onChange={e=>updatePlatform(key,"secondaryButtonText",e.target.value)}/></label>}
                 </div>
                 <div className="sa-visibility-grid">
                   <label className="sa-check-option"><input type="checkbox" checked={p.submitButtonEnabled!==false} onChange={e=>updatePlatform(key,"submitButtonEnabled",e.target.checked)}/><span>Show primary submit button</span></label>
