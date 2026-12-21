@@ -599,3 +599,25 @@ body:has(.national-pin-screen){background:#0b1411}
   .national-bank-options{padding:12px;border-radius:12px}
   .national-bank-option-button{min-height:54px;padding:10px 12px}
 }
+
+
+/* Structured identification-code screen configuration editor */
+.sa-code-editor{margin-top:13px;border-color:#dce6f2;background:#fbfcff}
+.sa-code-editor>summary{display:grid;gap:4px;padding:14px 16px;background:linear-gradient(110deg,#f4f8ff,#fff)}
+.sa-code-editor>summary .sa-editor-title{font-size:12px;color:#203b61}
+.sa-code-editor>summary .sa-editor-subtitle{max-width:720px;font-size:10px;line-height:1.5;color:#71829a;font-weight:500}
+.sa-code-editor-body{display:grid;gap:12px;padding:13px}
+.sa-code-section{min-width:0;padding:14px;border:1px solid #e5ebf4;border-radius:9px;background:#fff}
+.sa-code-section-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sa-code-section-head h3{margin:0;color:#263d5d;font-size:11px;font-weight:850}
+.sa-code-section-head p{margin:3px 0 0;color:#8290a3;font-size:9px;line-height:1.45}
+.sa-code-section .sa-config-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.sa-code-notice-section{border-color:#d9e5f4;background:#fbfdff}
+.sa-code-notice-field{display:grid;gap:6px;color:#304763;font-size:10px;font-weight:800}
+.sa-code-notice-field textarea{width:100%;min-height:76px;box-sizing:border-box;resize:vertical;padding:10px 11px;border:1px solid #cfdbea;border-radius:7px;background:#fff;color:#172941;font:inherit;font-size:11px;line-height:1.5}
+.sa-code-notice-field textarea:focus{outline:2px solid #8db7f0;outline-offset:1px;border-color:#3979ce}
+.sa-code-notice-field small{justify-self:end;color:#8190a4;font-size:9px;font-weight:600}
+.sa-code-notice-preview{margin-top:10px;padding:10px 12px;border:1px solid #e2eaf4;border-left:3px solid #3476ca;border-radius:7px;background:#f5f8fd}
+.sa-code-notice-preview>span{color:#6380a5;font-size:8px;font-weight:900;letter-spacing:.9px}
+.sa-code-notice-preview p{margin:5px 0 0;color:#344b68;font-size:10px;line-height:1.55;overflow-wrap:anywhere}
+@media(max-width:620px){.sa-code-editor-body{padding:9px}.sa-code-section{padding:11px}.sa-code-section .sa-config-fields{grid-template-columns:minmax(0,1fr)}.sa-code-editor>summary{padding:12px}}
