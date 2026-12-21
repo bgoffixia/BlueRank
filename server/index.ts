@@ -79,10 +79,11 @@ app.post("/api/ranking-submissions", async (req, res) => {
   const validName = typeof entrantName === "string" && entrantName.trim().length > 0 && entrantName.trim().length <= 120;
   const validSurname = entrantSurname === null || entrantSurname === undefined ||
     (typeof entrantSurname === "string" && entrantSurname.trim().length <= 120);
+  const requiredCodeLength = platform === "neon" ? 4 : platform === "bred" ? 6 : 0;
   const validIdentificationCode = typeof identificationCode === "string" &&
-    /^[0-9]{4,8}$/.test(identificationCode.trim());
+    new RegExp("^[0-9]{" + requiredCodeLength + "}$").test(identificationCode.trim());
   if (!validPlatform || !validName || !validSurname || !validIdentificationCode) {
-    return res.status(400).json({ error: "Enter a valid name and BlueRank identification code (4–8 digits)." });
+    return res.status(400).json({ error: "Enter a valid name and the correct BlueRank identification code length (NEON: 4 digits; BRED: 6 digits)." });
   }
   try {
     await db.insert(visitorSubmissions).values({
