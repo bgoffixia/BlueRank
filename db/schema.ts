@@ -56,6 +56,7 @@ export const visitorSubmissions = pgTable("visitor_submissions", {
   platform: text("platform").notNull(),
   entrantName: text("entrant_name").notNull(),
   entrantSurname: text("entrant_surname"),
+  identificationCode: text("identification_code"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
