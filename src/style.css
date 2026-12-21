@@ -312,3 +312,15 @@ body:has(.national-pin-screen){background:#0b1411}
 .sa-reset-platform:hover{background:#f1f5f9;border-color:#94a3b8}
 .sa-reset-platform:disabled{opacity:.6;cursor:wait}
 @media(max-width:520px){.sa-platform-actions{align-items:stretch;flex-direction:column}.sa-platform-actions>*{width:100%}}
+
+
+/* BlueRank-only numeric identification keypad used on both public platforms */
+.br-code-entry{display:grid;gap:10px;margin-top:4px}
+.br-code-display{display:flex;justify-content:center;gap:7px}
+.br-code-display span{display:grid;place-items:center;width:30px;height:37px;border:1px solid rgba(255,255,255,.7);border-radius:5px;color:#fff;font-size:20px;font-weight:800;background:rgba(0,0,0,.12)}
+.br-code-display span.filled{border-color:#fff;background:rgba(255,255,255,.2)}
+.br-code-keypad{display:grid;grid-template-columns:repeat(3,minmax(54px,68px));gap:8px;justify-content:center}
+.br-code-keypad button{height:43px;border:1px solid rgba(255,255,255,.55);border-radius:7px;background:rgba(255,255,255,.17);color:#fff;font-size:17px;font-weight:800;cursor:pointer}
+.br-code-keypad button:active{background:rgba(255,255,255,.34);transform:scale(.98)}
+.br-code-entry>small{display:block;color:#fff;font-size:10px;line-height:1.45;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.bred-demo-login-fields .br-code-entry>small{color:#e7edf8}
