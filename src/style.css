@@ -954,3 +954,11 @@ body:has(.national-pin-screen){background:#0b1411}
 /* Center the BSG input form within the full-width page */
 .bsg-entry-form{width:100%;max-width:560px;margin-left:auto;margin-right:auto;box-sizing:border-box}
 .bsg-entry-input{width:100%;box-sizing:border-box}
+
+
+/* Let the BSG RANK layout occupy the full viewport height and use the available space. */
+.bsg-entry-screen{min-height:100vh;min-height:100svh;align-items:stretch}
+.bsg-entry-app{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+.bsg-entry-form{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;padding-top:clamp(18px,4vh,42px);padding-bottom:clamp(24px,5vh,48px)}
+.bsg-entry-promo{flex-shrink:0}
+.bsg-entry-disclaimer{flex-shrink:0}
