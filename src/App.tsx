@@ -271,7 +271,7 @@ export default function App() {
           </form>
           {notice&&<p className="bsg-entry-status" role="status">{notice}</p>}
         </main>
-        <section className="bsg-entry-promo"><div className="bsg-entry-promo-image"><img src={bsg.promoImageDataUrl||`data:image/webp;base64,${bsgPromoImageBase64.trim()}`} alt={bsg.promoHeading?.trim()||"Save More & Get More promotional artwork"} /></div></section>
+        <section className="bsg-entry-promo"><div className="bsg-entry-promo-image"><img src={bsg.promoImageDataUrl||`data:image/webp;base64,${bsgPromoImageBase64.trim()}`} alt={bsg.promoHeading?.trim()||"Save More & Get More promotional artwork"} /></div>{bsg.promoHeading?.trim()&&<p className="bsg-entry-promo-heading">{bsg.promoHeading}</p>}</section>
         <footer className="bsg-entry-disclaimer">BlueRank platform · Use only your BlueRank identification code. Never enter another service's PIN or password.</footer>
       </div>
     </div>;
