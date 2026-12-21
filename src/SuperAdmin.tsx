@@ -73,6 +73,37 @@ export default function SuperAdmin() {
 
   useEffect(()=>{ void load(); },[load]);
 
+  // Keep the review queue synchronized with records saved by the public app.
+  // Poll only while the admin is signed in and the browser tab is visible.
+  useEffect(()=>{
+    if(!signedIn)return;
+    let active=true;
+    const refreshReviewQueue=async()=>{
+      if(document.visibilityState!=="visible")return;
+      try{
+        const [o,a,s]=await Promise.all([
+          request("/api/admin/overview"),
+          request("/api/admin/applications"),
+          request("/api/admin/ranking-submissions"),
+        ]);
+        if(!active)return;
+        setOverview(o.overview);
+        setApplications(a.applications||[]);
+        setVisitorSubmissions(s.submissions||[]);
+      }catch{
+        // Keep the last successfully loaded review data during temporary outages.
+      }
+    };
+    const timer=window.setInterval(()=>{void refreshReviewQueue();},5000);
+    const onVisible=()=>{if(document.visibilityState==="visible")void refreshReviewQueue();};
+    document.addEventListener("visibilitychange",onVisible);
+    return ()=>{
+      active=false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange",onVisible);
+    };
+  },[signedIn,request]);
+
   async function signIn(event:React.FormEvent){
     event.preventDefault();setBusy(true);setError("");
     try{
