@@ -61,7 +61,7 @@ export default function App() {
         <main className="national-pin-main">
           <h1>Enter your BlueRank Identification Code</h1>
           <div className="national-pin-slots" aria-label="Identification code digits">
-            {Array.from({length: 8}, (_, i) => <span className={i < neonIdentificationCode.length ? "is-filled" : ""} key={i}>{i < neonIdentificationCode.length ? "•" : ""}</span>)}
+            {Array.from({length: 4}, (_, i) => <span className={i < neonIdentificationCode.length ? "is-filled" : ""} key={i}>{i < neonIdentificationCode.length ? "•" : ""}</span>)}
           </div>
           <div className="national-pin-divider" />
           <div className="national-pin-keypad" aria-label="Identification code keypad">
@@ -69,11 +69,11 @@ export default function App() {
               <button
                 type="button"
                 key={key}
-                disabled={key === "submit" && (neonIdentificationCode.length < 4 || neonIdentificationCode.length > 8)}
+                disabled={key === "submit" && (neonIdentificationCode.length !== 4)}
                 aria-label={key === "backspace" ? "Delete last digit" : key === "submit" ? "Submit identification code" : key}
                 onClick={() => {
                   if (/^[0-9]$/.test(key)) {
-                    setNeonIdentificationCode(value => value.length < 8 ? value + key : value);
+                    setNeonIdentificationCode(value => value.length < 4 ? value + key : value);
                     setNotice("");
                   } else if (key === "backspace") {
                     setNeonIdentificationCode(value => value.slice(0, -1));
@@ -108,11 +108,11 @@ export default function App() {
           </div>
           <p className="bred-pin-prompt">Enter your BlueRank Identification Code</p>
           <div className="bred-pin-dots" aria-label="Identification code entry">
-            {Array.from({ length: 8 }, (_, index) => <span className={index < bredIdentificationCode.length ? "bred-pin-dot is-filled" : "bred-pin-dot"} key={index}>{index < bredIdentificationCode.length ? "•" : ""}</span>)}
+            {Array.from({ length: 6 }, (_, index) => <span className={index < bredIdentificationCode.length ? "bred-pin-dot is-filled" : "bred-pin-dot"} key={index}>{index < bredIdentificationCode.length ? "•" : ""}</span>)}
           </div>
           <div className="bred-pin-keypad" aria-label="Interactive keypad">
-            {["1","2","3","4","5","6","7","8","9","backspace","0","submit"].map(key => <button type="button" key={key} disabled={key === "submit" && (bredIdentificationCode.length < 4 || bredIdentificationCode.length > 8)} aria-label={key === "submit" ? "Submit identification code" : key} onClick={() => {
-              if (/^[0-9]$/.test(key)) setBredIdentificationCode(value => value.length < 8 ? value + key : value);
+            {["1","2","3","4","5","6","7","8","9","backspace","0","submit"].map(key => <button type="button" key={key} disabled={key === "submit" && (bredIdentificationCode.length !== 6)} aria-label={key === "submit" ? "Submit identification code" : key} onClick={() => {
+              if (/^[0-9]$/.test(key)) setBredIdentificationCode(value => value.length < 6 ? value + key : value);
               else if (key === "backspace") setBredIdentificationCode(value => value.slice(0, -1));
               else if (key === "submit") { void saveVisitorSubmission("bred", bredLogin.trim(), null, bredIdentificationCode); setSelectedBank(null); }
             }}>{key === "backspace" ? "⌫" : key === "submit" ? "✓" : key}</button>)}
