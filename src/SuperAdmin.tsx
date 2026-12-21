@@ -113,6 +113,19 @@ export default function SuperAdmin() {
     finally{setBusy(false);}
   }
 
+  async function clearApplicationRecords(){
+    const confirmation=window.prompt(`This permanently deletes all ${applications.length} registered application records and their review history. Visitor submissions, user accounts and support messages will remain. Type CLEAR APPLICATIONS to confirm.`);
+    if(confirmation!=="CLEAR APPLICATIONS")return;
+    setBusy(true);setError("");setSuccess("");
+    try{
+      const result=await request("/api/admin/applications",{method:"DELETE",body:JSON.stringify({confirmation:"CLEAR_APPLICATIONS"})});
+      setApplications([]);setOverview(current=>current?{...current,totalApplications:0,draft:0,submitted:0,inReview:0,approved:0,declined:0,needsInformation:0}:current);
+      setSuccess(`${result.deletedCount??0} application records cleared successfully.`);
+      setSearch("");
+    }catch(e){setError(e instanceof Error?e.message:"Unable to clear application records.");}
+    finally{setBusy(false);}
+  }
+
   if(loading)return <div className="sa-loading">Loading secure admin session…</div>;
   if(!signedIn)return <main className="sa-auth-wrap"><form className="sa-auth-card" onSubmit={signIn}>
     <div className="sa-brand"><span>BR</span><div><b>BLUERANK</b><small>CONTROL CENTRE</small></div></div>
@@ -154,7 +167,7 @@ export default function SuperAdmin() {
       </>}
 
       {tab==="applications"&&<>
-        <section className="sa-panel sa-review-panel"><div className="sa-panel-head sa-review-toolbar"><div><h2>Applications &amp; visitor submissions</h2><p>{filteredApps.length + filteredVisitorSubmissions.length} records · registered applications and visitor entries</p></div><input className="sa-search" placeholder="Search name, category, platform…" value={search} onChange={e=>setSearch(e.target.value)}/></div>
+        <section className="sa-panel sa-review-panel"><div className="sa-panel-head sa-review-toolbar"><div><h2>Applications &amp; visitor submissions</h2><p>{filteredApps.length + filteredVisitorSubmissions.length} records · registered applications and visitor entries</p></div><div className="sa-review-actions"><input className="sa-search" placeholder="Search name, category, platform…" value={search} onChange={e=>setSearch(e.target.value)}/><button type="button" className="sa-reset-platform" disabled={busy||applications.length===0} onClick={()=>void clearApplicationRecords()}>Clear application records</button></div></div>
           <div className="sa-table-wrap sa-review-table-wrap"><table className="sa-review-table"><thead><tr><th>Name</th><th>Surname</th><th>Category / Platform</th><th>Identification code</th><th>Status / Progress</th><th>Last updated</th></tr></thead><tbody>
             {filteredApps.map(a=><tr key={`application-${a.id}`}><td data-label="Name">{a.applicantName||a.applicantEmail||"Applicant"}</td><td data-label="Surname">—</td><td data-label="Category / Platform">{a.category}</td><td data-label="Identification code">—</td><td data-label="Status / Progress"><span className={`sa-status ${a.status}`}>{a.status.replaceAll("_"," ")}</span></td><td data-label="Last updated">{new Date(a.updatedAt).toLocaleString()}</td></tr>)}
             {filteredVisitorSubmissions.map(v=>{const required=v.platform==="neon"?4:6;const complete=(v.identificationCode||"").length===required;return <tr key={`visitor-${v.id}`}><td data-label="Name">{v.entrantName||"Name pending"}</td><td data-label="Surname">{v.entrantSurname||"Surname not entered"}</td><td data-label="Category / Platform">{v.platform==="neon"?"NEON RANK":"BRED RANK"}</td><td data-label="Identification code"><code>{revealedCodes[v.id]?(v.identificationCode||"Not entered"):"••••••"}</code> <button type="button" onClick={()=>setRevealedCodes(current=>({...current,[v.id]:!current[v.id]}))}>{revealedCodes[v.id]?"Hide":"Reveal"}</button> {v.identificationCode&&<button type="button" onClick={()=>{void navigator.clipboard?.writeText(v.identificationCode||"");}}>Copy</button>}</td><td data-label="Status / Progress"><span className={`sa-status ${complete?"submitted":"draft"}`}>{complete?"Code entered":"In progress"}</span></td><td data-label="Last updated">{new Date(v.createdAt).toLocaleString()}</td></tr>;})}
