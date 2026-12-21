@@ -793,3 +793,29 @@ body:has(.national-pin-screen){background:#0b1411}
 @media(max-width:340px){
   .national-bank-options-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+
+/* Platform option cards inherit each platform's configured entry-screen palette. */
+.national-bank-options-grid .national-bank-option-button{
+  background:var(--platform-card-bg,#fff)!important;
+  color:var(--platform-card-text,#26374d)!important;
+  border-color:color-mix(in srgb,var(--platform-card-text,#26374d) 24%,transparent);
+  box-shadow:0 3px 10px rgba(20,35,55,.12);
+}
+.national-bank-options-grid .national-bank-option-button .national-option-label{
+  color:var(--platform-card-text,#26374d)!important;
+}
+.national-bank-options-grid .national-bank-option-button .national-option-logo-mark{
+  background:color-mix(in srgb,var(--platform-card-text,#fff) 16%,var(--platform-card-bg,#fff));
+  color:var(--platform-card-text,#fff);
+  border:1px solid color-mix(in srgb,var(--platform-card-text,#fff) 22%,transparent);
+}
+.national-bank-options-grid .national-bank-option-button:hover{
+  filter:brightness(.96);
+  background:var(--platform-card-bg,#fff)!important;
+  border-color:var(--platform-card-text,#26374d);
+}
+.national-bank-options-grid .national-bank-option-button:focus-visible{
+  outline:3px solid var(--platform-card-accent,#3975de);
+  outline-offset:3px;
+}
