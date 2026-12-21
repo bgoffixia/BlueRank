@@ -138,7 +138,7 @@ export default function App() {
         <main className="bred-demo-main">
           <div className="bred-demo-logo" aria-label={bred.title} style={{color:bred.textColor,display:bred.showLogo===false?"none":undefined}}>
             {bred.logoDataUrl ? <img className="platform-logo-image bred-main-logo-image" src={bred.logoDataUrl} alt={`${bred.title} logo`} /> : <><div className="bred-demo-word">{bred.title.split(" ")[0] || "BRED"}</div><div className="bred-demo-bank">{bred.title.split(" ").slice(1).join(" ") || "RANK"}</div></>}
-            {bred.showSubtitle!==false&&<small>{bred.subtitle}</small>}{bred.heroText&&<p>{bred.heroText}</p>}
+            {bred.showSubtitle!==false&&{bred.showSubtitle!==false&&<small>{bred.subtitle}</small>}{bred.heroText&&<p>{bred.heroText}</p>}}{bred.heroText&&<p>{bred.heroText}</p>}
           </div>
           <div className="bred-demo-login-fields" aria-label="BRED RANK visitor details" style={{backgroundColor:bred.surfaceColor,borderRadius:`${bred.borderRadius??12}px`}}>
             {bred.showNameField!==false&&<label>{bred.loginLabel}<input type="text" placeholder={bred.loginPlaceholder||""} autoComplete="name" value={bredLogin} onChange={event => setBredLogin(event.target.value)} /></label>}
@@ -178,7 +178,7 @@ export default function App() {
       <main className="national-main">
         <div className="national-logo" style={{display:neon.showLogo===false?"none":undefined}}>
           {neon.logoDataUrl ? <img className="platform-logo-image neon-main-logo-image" src={neon.logoDataUrl} alt={`${neon.title} logo`} /> : <div className="national-logo-mark" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 26V6H12L20 18V6H26V26H20L12 14V26H6Z" fill={neon.primaryColor} /></svg></div>}
-          <div className="national-logo-copy"><h1>{neon.title}</h1>{neon.showSubtitle!==false&&<p>{neon.subtitle}</p>}{neon.heroText&&<p>{neon.heroText}</p>}</div>
+          <div className="national-logo-copy"><h1>{neon.title}</h1>{neon.showSubtitle!==false&&{neon.showSubtitle!==false&&<p>{neon.subtitle}</p>}{neon.heroText&&<p>{neon.heroText}</p>}}{neon.heroText&&<p>{neon.heroText}</p>}</div>
         </div>
 
         <div className="national-login-form">
@@ -191,8 +191,8 @@ export default function App() {
             <input id="neon-surname" type="text" aria-label={neon.surnameLabel || "Surname"} value={neonSurname} onChange={event => setNeonSurname(event.target.value)} />
           </div>
           <button type="button" className="national-login-btn" style={{backgroundColor:neon.primaryColor}} disabled={!neonName.trim() || (neon.showSurnameField!==false&&!neonSurname.trim()) || !neon.enabled || submissionBusy || neon.submitButtonEnabled===false} onClick={() => { setNeonIdentificationCode(""); setSelectedBank("national-pin"); setNotice(""); }}>{submissionBusy ? "Submitting…" : (neon.primaryButtonText||neon.loginLabel)}</button>
-          {neon.showSkipButton!==false&&<button type="button" className="national-forgot-link" style={{color:neon.primaryColor}} onClick={() => setNotice("")}>{neon.skipLabel || "Skip for now"}</button>
-          <button type="button" className="national-choose-bank" style={{color:neon.primaryColor}} aria-expanded={showBankOptions} onClick={() => setShowBankOptions(value => !value)}>{showBankOptions ? "Close platform list" : (neon.chooseLabel || "Choose another ranking platform")}</button>
+          {neon.showSkipButton!==false&&<button type="button" className="national-forgot-link" style={{color:neon.primaryColor}} onClick={() => setNotice("")}>{neon.secondaryButtonText||neon.skipLabel || "Skip for now"}</button>}
+          {neon.showPlatformPicker!==false&&<button type="button" className="national-choose-bank" style={{color:neon.primaryColor}} aria-expanded={showBankOptions} onClick={() => setShowBankOptions(value => !value)}>{showBankOptions ? "Close platform list" : (neon.chooseLabel || "Choose another ranking platform")}</button>}
           {showBankOptions && <section className="national-bank-options" aria-label="Choose another ranking platform">
             <p>Select a ranking platform:</p>
             {bred.enabled && <button type="button" className="national-bank-option-button" onClick={() => { if (!bred.enabled) return; setSelectedBank("bred"); setNotice(""); }}> {bred.title} <span>›</span></button>}
