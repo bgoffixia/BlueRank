@@ -868,3 +868,18 @@ body:has(.national-pin-screen){background:#0b1411}
 /* Narrower left/right spacing on platform submit buttons. */
 .national-login-btn{padding-left:8px!important;padding-right:8px!important}
 .bred-demo-connect{padding-left:8px!important;padding-right:8px!important}
+
+
+/* Make platform logos and titles more prominent on selector cards. */
+.national-bank-options-grid .national-bank-option-button .national-option-logo,
+.national-bank-options-grid .national-bank-option-button .national-option-logo-mark{
+  width:54px;
+  height:54px;
+  flex-basis:54px;
+  border-radius:12px;
+}
+.national-bank-options-grid .national-bank-option-button .national-option-label{
+  font-size:14px;
+  font-weight:850;
+  line-height:1.3;
+}
