@@ -883,3 +883,17 @@ body:has(.national-pin-screen){background:#0b1411}
   font-weight:850;
   line-height:1.3;
 }
+
+
+/* Reduce the overall width and horizontal padding of platform submit buttons. */
+.national-login-btn{
+  width:min(100%,300px)!important;
+  align-self:center;
+  padding-left:6px!important;
+  padding-right:6px!important;
+}
+.bred-demo-connect{
+  width:58%!important;
+  padding-left:6px!important;
+  padding-right:6px!important;
+}
