@@ -206,11 +206,11 @@ export default function SuperAdmin() {
     <aside className="sa-sidebar">
       <div className="sa-brand"><span>BR</span><div><b>BLUERANK</b><small>SUPER ADMIN</small></div></div>
       <p className="sa-nav-label">MANAGEMENT</p>
-      {(["overview","applications","users","support"] as Tab[]).map(item=><button key={item} className={tab===item?"active":""} onClick={()=>{setTab(item);setSearch("");}}><span>{({overview:"▦",applications:"▤",users:"♙",support:"✉"} as Record<string,string>)[item]}</span>{item[0].toUpperCase()+item.slice(1)}</button>)}
+      {(["overview","applications","users","support","platforms"] as Tab[]).map(item=><button key={item} className={tab===item?"active":""} onClick={()=>{setTab(item);setSearch("");}}><span>{({overview:"▦",applications:"▤",users:"♙",support:"✉",platforms:"⚙"} as Record<string,string>)[item]}</span>{item==="platforms"?"App configuration":item[0].toUpperCase()+item.slice(1)}</button>)}
       <div className="sa-sidebar-bottom"><span className="sa-online-dot"/> Secure administrator session<button onClick={signOut}>↪ Sign out</button></div>
     </aside>
     <main className="sa-content">
-      <header className="sa-topbar"><div><span>BlueRank /</span> {tab[0].toUpperCase()+tab.slice(1)}</div><div className="sa-topbar-actions">{installPrompt&&<button type="button" onClick={()=>void installAdminApp()}>↓ Install Admin App</button>}<button onClick={()=>void load()} disabled={busy}>↻ Refresh</button></div></header>
+      <header className="sa-topbar"><div><span>BlueRank /</span> {tab==="platforms"?"App configuration":tab[0].toUpperCase()+tab.slice(1)}</div><div className="sa-topbar-actions">{installPrompt&&<button type="button" onClick={()=>void installAdminApp()}>↓ Install Admin App</button>}<button onClick={()=>void load()} disabled={busy}>↻ Refresh</button></div></header>
       <section className="sa-page-head"><div><p className="sa-kicker">CONTROL CENTRE</p><h1>{tab==="overview"?"Platform overview":tab==="applications"?"Application management":tab==="users"?"User management":tab==="support"?"Support inbox":"App configuration"}</h1><p className="sa-muted">Manage the BlueRank platform and its ranking apps.</p></div><span className="sa-secure-pill">● Admin verified</span></section>
       {error&&<div className="sa-error-banner" role="alert">{error}</div>}
 
