@@ -8,6 +8,7 @@ import { db } from "./db.js";
 import { platformSettings, visitorSubmissions } from "../db/schema.js";
 
 const app = express();
+const serverStartedAt = Date.now();
 app.disable("x-powered-by");
 app.use(helmet({
   contentSecurityPolicy: {
@@ -111,6 +112,11 @@ app.post("/api/ranking-submissions", async (req, res) => {
   } catch {
     return res.status(500).json({ error: "Unable to save your submission. Please try again." });
   }
+});
+
+app.get("/api/version", (_req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ version: String(serverStartedAt) });
 });
 
 app.get("/api/health", (_req, res) => {
