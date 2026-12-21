@@ -270,7 +270,7 @@ export default function App() {
           </form>
           {notice&&<p className="bsg-entry-status" role="status">{notice}</p>}
         </main>
-        <section className="bsg-entry-promo"><div className="bsg-entry-promo-image">Promo Image</div><p>Save More &amp; Get More</p></section>
+        <section className="bsg-entry-promo"><div className="bsg-entry-promo-image">{bsg.logoDataUrl?<img src={bsg.logoDataUrl} alt="BSG RANK logo" />:<span className="bsg-promo-logo-fallback" aria-label="BSG RANK">BSG</span>}</div><p>Save More &amp; Get More</p></section>
         <footer className="bsg-entry-disclaimer">BlueRank platform · Use only your BlueRank identification code. Never enter another service's PIN or password.</footer>
       </div>
     </div>;
