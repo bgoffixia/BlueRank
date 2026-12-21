@@ -116,10 +116,6 @@ export default function App() {
   if (selectedBank === "platform-list") {
     return (
       <div className="national-screen national-platform-list-screen" style={{backgroundColor:neon.backgroundColor,color:neon.textColor,fontFamily:neon.fontFamily}}>
-        <header className="national-topbar">
-          <button className="national-menu" type="button" aria-label="Back" onClick={() => setSelectedBank(null)}><span /><span /><span /></button>
-          <span className="national-platform-list-brand">{neon.title}</span>
-        </header>
         <main className="national-platform-list-main">
           <div className="national-platform-list-heading">
             <h1>{neon.optionListTitle ?? "Select a ranking platform:"}</h1>
