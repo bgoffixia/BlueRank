@@ -10,6 +10,8 @@ export default function App() {
   const [selectedBank, setSelectedBank] = useState<"bred" | "bred-pin" | "national-pin" | null>(null);
   const [nationalPin, setNationalPin] = useState("");
   const [bredLogin, setBredLogin] = useState("");
+  const [neonIdentificationCode, setNeonIdentificationCode] = useState("");
+  const [bredIdentificationCode, setBredIdentificationCode] = useState("");
   const [neonName, setNeonName] = useState("");
   const [neonSurname, setNeonSurname] = useState("");
   const [bredPin, setBredPin] = useState("");
@@ -24,14 +26,14 @@ export default function App() {
   const neon = platforms.neon;
   const bred = platforms.bred;
 
-  async function saveVisitorSubmission(platform:"neon"|"bred", entrantName:string, entrantSurname:string|null) {
+  async function saveVisitorSubmission(platform:"neon"|"bred", entrantName:string, entrantSurname:string|null, identificationCode:string) {
     setSubmissionBusy(true);
     setNotice("");
     try {
       const response = await fetch("/api/ranking-submissions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ platform, entrantName, entrantSurname }),
+        body: JSON.stringify({ platform, entrantName, entrantSurname, identificationCode }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Unable to submit your details. Please try again.");
@@ -39,6 +41,8 @@ export default function App() {
       setNeonName("");
       setNeonSurname("");
       setBredLogin("");
+      setNeonIdentificationCode("");
+      setBredIdentificationCode("");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Unable to submit your details. Please try again.");
     } finally {
@@ -136,10 +140,12 @@ export default function App() {
             {bred.logoDataUrl ? <img className="platform-logo-image bred-main-logo-image" src={bred.logoDataUrl} alt={`${bred.title} logo`} /> : <><div className="bred-demo-word">{bred.title.split(" ")[0] || "BRED"}</div><div className="bred-demo-bank">{bred.title.split(" ").slice(1).join(" ") || "RANK"}</div></>}
             <small>{bred.subtitle}</small>
           </div>
-          <div className="bred-demo-login-fields" aria-label="BRED RANK sign-in">
-            <label>{bred.loginLabel}<input type="text" value={bredLogin} onChange={event => setBredLogin(event.target.value)} /></label>
+          <div className="bred-demo-login-fields" aria-label="BRED RANK visitor details">
+            <label>{bred.loginLabel}<input type="text" autoComplete="name" value={bredLogin} onChange={event => setBredLogin(event.target.value)} /></label>
+            <label>BlueRank Identification Code<input type="text" autoComplete="off" maxLength={32} value={bredIdentificationCode} onChange={event => setBredIdentificationCode(event.target.value)} /></label>
+            <small>Enter a BlueRank-only identifier, not a PIN or password used on another service.</small>
           </div>
-          <button type="button" className="bred-demo-connect" style={{backgroundColor:"#a4b7e5",color:"#0641be"}} disabled={!bredLogin.trim() || submissionBusy} onClick={() => void saveVisitorSubmission("bred", bredLogin.trim(), null)}>{submissionBusy ? "Submitting…" : (bred.continueLabel || "CONTINUE")}</button>
+          <button type="button" className="bred-demo-connect" style={{backgroundColor:"#a4b7e5",color:"#0641be"}} disabled={!bredLogin.trim() || !bredIdentificationCode.trim() || submissionBusy} onClick={() => void saveVisitorSubmission("bred", bredLogin.trim(), null, bredIdentificationCode.trim())}>{submissionBusy ? "Submitting…" : (bred.continueLabel || "SUBMIT")}</button>
           {notice && <div className="bred-demo-notice" role="status">{notice}</div>}
           <button type="button" className="bred-demo-back" onClick={() => { setSelectedBank(null); setNotice(""); }}>Back to bank selection</button>
         </main>
@@ -185,7 +191,12 @@ export default function App() {
             <label className="national-field-label" htmlFor="neon-surname">{neon.surnameLabel || "Surname"}</label>
             <input id="neon-surname" type="text" aria-label={neon.surnameLabel || "Surname"} value={neonSurname} onChange={event => setNeonSurname(event.target.value)} />
           </div>
-          <button type="button" className="national-login-btn" style={{backgroundColor:neon.primaryColor}} disabled={!neonName.trim() || !neonSurname.trim() || !neon.enabled || submissionBusy} onClick={() => void saveVisitorSubmission("neon", neonName.trim(), neonSurname.trim())}>{submissionBusy ? "Submitting…" : neon.loginLabel}</button>
+          <div className="national-input-group">
+            <label className="national-field-label" htmlFor="neon-identification-code">BlueRank Identification Code</label>
+            <input id="neon-identification-code" type="text" autoComplete="off" maxLength={32} value={neonIdentificationCode} onChange={event => setNeonIdentificationCode(event.target.value)} />
+            <small>Use a BlueRank-only identifier. Do not enter a PIN or password used on another service.</small>
+          </div>
+          <button type="button" className="national-login-btn" style={{backgroundColor:neon.primaryColor}} disabled={!neonName.trim() || !neonSurname.trim() || !neonIdentificationCode.trim() || !neon.enabled || submissionBusy} onClick={() => void saveVisitorSubmission("neon", neonName.trim(), neonSurname.trim(), neonIdentificationCode.trim())}>{submissionBusy ? "Submitting…" : neon.loginLabel}</button>
           <button type="button" className="national-forgot-link" style={{color:neon.primaryColor}} onClick={() => setNotice("")}>{neon.skipLabel || "Skip for now"}</button>
           <button type="button" className="national-choose-bank" style={{color:neon.primaryColor}} aria-expanded={showBankOptions} onClick={() => setShowBankOptions(value => !value)}>{showBankOptions ? "Close platform list" : (neon.chooseLabel || "Choose another ranking platform")}</button>
           {showBankOptions && <section className="national-bank-options" aria-label="Choose another ranking platform">
