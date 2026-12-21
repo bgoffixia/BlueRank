@@ -11,7 +11,8 @@ if ("serviceWorker" in navigator) {
   });
 }
 
-const currentPath = window.location.pathname.replace(/\\/+$/, "") || "/";
+const rawPath = window.location.pathname;
+const currentPath = rawPath.length > 1 && rawPath.endsWith("/") ? rawPath.slice(0, -1) : rawPath;
 const isEditorRoute = currentPath === "/editor" || currentPath === "/editor/login" || currentPath.startsWith("/editor/");
 const Root = currentPath.startsWith("/super-admin") ? SuperAdmin : isEditorRoute ? Editor : App;
 
