@@ -331,3 +331,24 @@ body:has(.national-pin-screen){background:#0b1411}
 .national-pin-slots span{width:clamp(17px,5vw,25px);flex:0 1 25px}
 .bred-pin-dots{gap:clamp(5px,1.8vw,12px);justify-content:center}
 .bred-pin-dot{width:clamp(13px,4vw,19px);height:clamp(13px,4vw,19px);flex:0 0 auto}
+
+
+/* Compact, refined unified applications review table */
+.sa-review-panel{padding:17px 18px 12px;border:1px solid #e5ebf3;box-shadow:0 5px 18px rgba(28,48,78,.035)}
+.sa-review-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px}
+.sa-review-toolbar h2{font-size:14px;letter-spacing:-.2px}
+.sa-review-toolbar p{font-size:10px;margin-top:4px}
+.sa-review-toolbar .sa-search{width:min(260px,42%);padding:9px 11px;background:#fbfcfe;font-size:10px}
+.sa-review-table-wrap{border:1px solid #edf1f6;border-radius:8px;background:#fff}
+.sa-table-wrap table.sa-review-table{min-width:690px;border-collapse:separate;border-spacing:0;text-align:left}
+.sa-review-table th{position:sticky;top:0;z-index:1;padding:10px 11px;background:#f7f9fc;color:#74839a;font-size:8px;letter-spacing:.75px;white-space:nowrap;border-bottom:1px solid #e8edf4}
+.sa-review-table td{padding:9px 11px;font-size:10px;line-height:1.35;color:#53647b;vertical-align:middle;border-bottom:1px solid #f0f3f7;white-space:nowrap}
+.sa-review-table tbody tr:last-child td{border-bottom:0}
+.sa-review-table tbody tr:hover{background:#f9fbfe}
+.sa-review-table td:first-child{font-weight:750;color:#263b57}
+.sa-review-table td:nth-child(3){font-weight:700;color:#435a78}
+.sa-review-table td code{display:inline-block;min-width:42px;padding:4px 6px;border:1px solid #e8edf5;border-radius:5px;background:#f7f9fc;color:#52647c;font-size:9px;letter-spacing:.7px;text-align:center}
+.sa-review-table td button{margin-left:3px;padding:4px 7px;border:1px solid #dfe7f1;border-radius:5px;background:#fff;color:#426ba9;font-size:8px;font-weight:750;cursor:pointer}
+.sa-review-table .sa-status{padding:4px 7px;font-size:8px;white-space:nowrap}
+.sa-review-table .sa-empty{white-space:normal}
+@media(max-width:620px){.sa-review-panel{padding:13px 11px 10px}.sa-review-toolbar{gap:9px}.sa-review-toolbar .sa-search{width:100%;font-size:10px}.sa-review-table-wrap{border-radius:7px}.sa-table-wrap table.sa-review-table{min-width:650px}.sa-review-table th,.sa-review-table td{padding:8px 9px}}
