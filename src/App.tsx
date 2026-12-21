@@ -4,23 +4,6 @@ type PlatformConfig = { enabled:boolean; title:string; subtitle:string; primaryC
 const defaultNeon:PlatformConfig={enabled:true,title:"NEON RANK",subtitle:"Digital Ranking Platform",primaryColor:"#04a652",loginLabel:"SUBMIT",nameLabel:"Name",surnameLabel:"Surname",skipLabel:"Skip for now",chooseLabel:"Choose another ranking platform",contactEmail:"support@infomail.click"};
 const defaultBred:PlatformConfig={enabled:true,title:"BRED RANK",subtitle:"Digital Ranking Platform",primaryColor:"#0641be",loginLabel:"Name",loginPlaceholder:"Enter name",continueLabel:"SUBMIT",pinPrompt:"Please enter your PIN"};
 
-function IdentificationCodeKeypad({value,onChange,id}:{value:string;onChange:(next:string)=>void;id:string}) {
-  const keys=["1","2","3","4","5","6","7","8","9","delete","0","clear"];
-  return <div className="br-code-entry">
-    <div className="br-code-display" aria-label={`Identification code, ${value.length} digits entered`}>
-      {Array.from({length:8},(_,i)=><span key={i} className={i<value.length?"filled":""}>{value[i]||""}</span>)}
-    </div>
-    <div className="br-code-keypad" aria-label="Numeric identification code keypad">
-      {keys.map(key=><button type="button" key={key} aria-label={key==="delete"?"Delete last digit":key==="clear"?"Clear code":`Digit ${key}`} onClick={()=>{
-        if(key==="delete")onChange(value.slice(0,-1));
-        else if(key==="clear")onChange("");
-        else if(value.length<8)onChange(value+key);
-      }}>{key==="delete"?"⌫":key==="clear"?"C":key}</button>)}
-    </div>
-    <small id={id}>Enter your BlueRank-only 4–8 digit identification code. Never use another service's PIN or password.</small>
-  </div>;
-}
-
 export default function App() {
   const [notice, setNotice] = useState("");
   const [showBankOptions, setShowBankOptions] = useState(false);
