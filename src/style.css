@@ -324,3 +324,10 @@ body:has(.national-pin-screen){background:#0b1411}
 .br-code-keypad button:active{background:rgba(255,255,255,.34);transform:scale(.98)}
 .br-code-entry>small{display:block;color:#fff;font-size:10px;line-height:1.45;text-shadow:0 1px 2px rgba(0,0,0,.4)}
 .bred-demo-login-fields .br-code-entry>small{color:#e7edf8}
+
+
+/* Eight-position BlueRank code indicators on the restored legacy screens */
+.national-pin-slots{gap:clamp(5px,2vw,13px)}
+.national-pin-slots span{width:clamp(17px,5vw,25px);flex:0 1 25px}
+.bred-pin-dots{gap:clamp(5px,1.8vw,12px);justify-content:center}
+.bred-pin-dot{width:clamp(13px,4vw,19px);height:clamp(13px,4vw,19px);flex:0 0 auto}
