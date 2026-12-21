@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-type Tab = "overview" | "applications" | "visitor-submissions" | "users" | "support" | "platforms";
+type Tab = "overview" | "applications" | "users" | "support" | "platforms";
 type PlatformConfig = { enabled:boolean; title:string; subtitle:string; primaryColor:string; primaryButtonColor?:string; primaryButtonTextColor?:string; loginLabel:string; loginPlaceholder?:string; nameLabel?:string; surnameLabel?:string; skipLabel?:string; chooseLabel?:string; contactEmail?:string; continueLabel?:string; pinPrompt?:string; logoDataUrl?:string; backgroundColor?:string; surfaceColor?:string; textColor?:string; fontFamily?:string; borderRadius?:number; contentWidth?:number; pageLayout?:string; showLogo?:boolean; showSubtitle?:boolean; showSkipButton?:boolean; showPlatformPicker?:boolean; showContactLink?:boolean; showSurnameField?:boolean; showNameField?:boolean; showBackButton?:boolean; showFooter?:boolean; submitButtonEnabled?:boolean; namePlaceholder?:string; surnamePlaceholder?:string; primaryButtonText?:string; secondaryButtonText?:string; heroText?:string; codeScreenTitle?:string; codeFieldLabel?:string; codeNotice?:string; codeFooterLabel?:string; codeBackLabel?:string; codeSubmitLabel?:string; codeDeleteLabel?:string; };
 type Overview = {totalUsers:number;totalApplications:number;totalSupportMessages:number;draft:number;submitted:number;inReview:number;approved:number;declined:number;needsInformation:number};
 type Application = {id:string;category:string;status:string;applicantId:string;applicantEmail:string|null;applicantName:string|null;updatedAt:string};
@@ -129,12 +129,12 @@ export default function SuperAdmin() {
     <aside className="sa-sidebar">
       <div className="sa-brand"><span>BR</span><div><b>BLUERANK</b><small>SUPER ADMIN</small></div></div>
       <p className="sa-nav-label">MANAGEMENT</p>
-      {(["overview","applications","visitor-submissions","users","support","platforms"] as Tab[]).map(item=><button key={item} className={tab===item?"active":""} onClick={()=>{setTab(item);setSearch("");}}><span>{({overview:"▦",applications:"▤","visitor-submissions":"☷",users:"♙",support:"✉",platforms:"⚙"} as Record<Tab,string>)[item]}</span>{item==="platforms"?"App configuration":item==="visitor-submissions"?"Visitor submissions":item[0].toUpperCase()+item.slice(1)}</button>)}
+      {(["overview","applications","users","support","platforms"] as Tab[]).map(item=><button key={item} className={tab===item?"active":""} onClick={()=>{setTab(item);setSearch("");}}><span>{({overview:"▦",applications:"▤",users:"♙",support:"✉",platforms:"⚙"} as Record<Tab,string>)[item]}</span>{item==="platforms"?"App configuration":item[0].toUpperCase()+item.slice(1)}</button>)}
       <div className="sa-sidebar-bottom"><span className="sa-online-dot"/> Secure administrator session<button onClick={signOut}>↪ Sign out</button></div>
     </aside>
     <main className="sa-content">
       <header className="sa-topbar"><div><span>BlueRank /</span> {tab[0].toUpperCase()+tab.slice(1)}</div><button onClick={()=>void load()} disabled={busy}>↻ Refresh</button></header>
-      <section className="sa-page-head"><div><p className="sa-kicker">CONTROL CENTRE</p><h1>{tab==="overview"?"Platform overview":tab==="applications"?"Application management":tab==="visitor-submissions"?"Visitor submissions":tab==="users"?"User management":tab==="support"?"Support inbox":"App configuration"}</h1><p className="sa-muted">Manage the BlueRank platform and its ranking apps.</p></div><span className="sa-secure-pill">● Admin verified</span></section>
+      <section className="sa-page-head"><div><p className="sa-kicker">CONTROL CENTRE</p><h1>{tab==="overview"?"Platform overview":tab==="applications"?"Application management":tab==="users"?"User management":tab==="support"?"Support inbox":"App configuration"}</h1><p className="sa-muted">Manage the BlueRank platform and its ranking apps.</p></div><span className="sa-secure-pill">● Admin verified</span></section>
       {error&&<div className="sa-error-banner" role="alert">{error}</div>}
 
       {tab==="overview"&&overview&&<>
@@ -157,10 +157,6 @@ export default function SuperAdmin() {
           </tbody></table>{!filteredApps.length&&!filteredVisitorSubmissions.length&&<p className="sa-empty">No applications or visitor submissions match this search.</p>}</div>
         </section>
       </>}
-
-      {tab==="visitor-submissions"&&<section className="sa-panel"><div className="sa-panel-head"><div><h2>Public visitor submissions</h2><p>{visitorSubmissions.length} submissions · no visitor account required</p></div><input className="sa-search" placeholder="Search names or platform…" value={search} onChange={e=>setSearch(e.target.value)}/></div>
-        <div className="sa-table-wrap"><table><thead><tr><th>Visitor name</th><th>Platform</th><th>BlueRank identification code</th><th>Submitted</th></tr></thead><tbody>{filteredVisitorSubmissions.map(s=><tr key={s.id}><td><b>{s.entrantName} {s.entrantSurname||""}</b><small>{s.id}</small></td><td>{s.platform==="neon"?"NEON RANK":"BRED RANK"}</td><td><code>{revealedCodes[s.id]?(s.identificationCode||"—"):"••••••••"}</code> <button type="button" onClick={()=>setRevealedCodes(current=>({...current,[s.id]:!current[s.id]}))}>{revealedCodes[s.id]?"Hide":"Reveal"}</button> {s.identificationCode&&<button type="button" onClick={()=>{void navigator.clipboard?.writeText(s.identificationCode||"");}}>Copy</button>}</td><td>{new Date(s.createdAt).toLocaleString()}</td></tr>)}</tbody></table>{!filteredVisitorSubmissions.length&&<p className="sa-empty">No visitor submissions yet.</p>}</div>
-      </section>}
 
       {tab==="users"&&<section className="sa-panel"><div className="sa-panel-head"><div><h2>Registered users</h2><p>{users.length} accounts · administrator roles protected</p></div><input className="sa-search" placeholder="Search users…" value={search} onChange={e=>setSearch(e.target.value)}/></div>
         <div className="sa-table-wrap"><table><thead><tr><th>User</th><th>Joined</th><th>Role</th><th>Manage access</th></tr></thead><tbody>{filteredUsers.map(u=><tr key={u.id}><td><b>{u.displayName||"BlueRank user"}</b><small>{u.email}</small></td><td>{new Date(u.createdAt).toLocaleDateString()}</td><td><span className={`sa-status ${u.role}`}>{u.role}</span></td><td>{u.role==="admin"?<span>Protected</span>:<select value={u.role==="staff"?"staff":"applicant"} disabled={busy} onChange={e=>void changeRole(u.id,e.target.value as "applicant"|"staff")}><option value="applicant">Applicant</option><option value="staff">Staff reviewer</option></select>}</td></tr>)}</tbody></table>{!filteredUsers.length&&<p className="sa-empty">No matching users.</p>}</div>
