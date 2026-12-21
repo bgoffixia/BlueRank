@@ -29,6 +29,7 @@ export default function SuperAdmin() {
   const [search,setSearch]=useState("");
   const [platforms,setPlatforms]=useState<{neon:PlatformConfig;bred:PlatformConfig}>(defaults);
   const [savingPlatform,setSavingPlatform]=useState("");
+  const [activeConfigPlatform,setActiveConfigPlatform]=useState<"neon"|"bred">("neon");
 
   const request=useCallback(async(path:string,options:RequestInit={})=>{
     const response=await fetch(path,{...options,credentials:"include",headers:{"Content-Type":"application/json",...(options.headers??{})}});
@@ -162,8 +163,15 @@ export default function SuperAdmin() {
         <div className="sa-table-wrap"><table><thead><tr><th>User</th><th>Joined</th><th>Role</th><th>Manage access</th></tr></thead><tbody>{filteredUsers.map(u=><tr key={u.id}><td><b>{u.displayName||"BlueRank user"}</b><small>{u.email}</small></td><td>{new Date(u.createdAt).toLocaleDateString()}</td><td><span className={`sa-status ${u.role}`}>{u.role}</span></td><td>{u.role==="admin"?<span>Protected</span>:<select value={u.role==="staff"?"staff":"applicant"} disabled={busy} onChange={e=>void changeRole(u.id,e.target.value as "applicant"|"staff")}><option value="applicant">Applicant</option><option value="staff">Staff reviewer</option></select>}</td></tr>)}</tbody></table>{!filteredUsers.length&&<p className="sa-empty">No matching users.</p>}</div>
       </section>}
 
+      {tab==="platforms"&&<section className="sa-config-workspace">
+        <div className="sa-config-workspace-head"><div><span className="sa-config-eyebrow">WORKSPACE SETTINGS</span><h2>Ranking app configuration</h2><p>Manage content, entry screens and visual identity from one focused workspace.</p></div><span className="sa-config-live"><i/> Changes saved per platform</span></div>
+        <div className="sa-config-switcher" role="tablist" aria-label="Choose ranking app">
+          <button type="button" role="tab" aria-selected={activeConfigPlatform==="neon"} className={activeConfigPlatform==="neon"?"active":""} onClick={()=>setActiveConfigPlatform("neon")}><b>NEON RANK</b><small>Initial platform</small></button>
+          <button type="button" role="tab" aria-selected={activeConfigPlatform==="bred"} className={activeConfigPlatform==="bred"?"active":""} onClick={()=>setActiveConfigPlatform("bred")}><b>BRED RANK</b><small>Alternative platform</small></button>
+        </div>
+      </section>}
       {tab==="platforms"&&<div className="sa-platform-grid">
-        {(["neon","bred"] as const).map(key=>{const p=platforms[key];return <section className="sa-panel sa-platform-card" key={key}>
+        {([activeConfigPlatform] as const).map(key=>{const p=platforms[key];return <section className="sa-panel sa-platform-card" key={key}>
           <div className="sa-panel-head"><div><h2>{key==="neon"?"Initial app · NEON RANK":"Optioned app · BRED RANK"}</h2><p>Configure public-facing content and appearance.</p></div><label className="sa-toggle"><input type="checkbox" checked={p.enabled} onChange={e=>updatePlatform(key,"enabled",e.target.checked)}/><span>{p.enabled?"Enabled":"Disabled"}</span></label></div>
           <div className="sa-config-fields">
             <label>Platform title<input value={p.title} maxLength={40} onChange={e=>updatePlatform(key,"title",e.target.value)}/></label>
@@ -185,7 +193,7 @@ export default function SuperAdmin() {
               <label>PIN screen instruction<input value={p.pinPrompt||""} onChange={e=>updatePlatform(key,"pinPrompt",e.target.value)}/></label>
             </>}
           </div>
-          <details className="sa-editor-group" open><summary>Identification code screen</summary><div className="sa-config-fields">
+          <details className="sa-editor-group"><summary>Identification code screen</summary><div className="sa-config-fields">
             <label>Code screen title<input value={p.codeScreenTitle||"Enter your BlueRank Identification Code"} maxLength={80} onChange={e=>updatePlatform(key,"codeScreenTitle",e.target.value)}/></label>
             <label>Code field label<input value={p.codeFieldLabel||"BlueRank Identification Code"} maxLength={50} onChange={e=>updatePlatform(key,"codeFieldLabel",e.target.value)}/></label>
             <label>Code safety notice<input value={p.codeNotice||""} maxLength={160} onChange={e=>updatePlatform(key,"codeNotice",e.target.value)}/></label>
