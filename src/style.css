@@ -632,3 +632,21 @@ body:has(.national-pin-screen){background:#0b1411}
 .national-bank-option-button .national-option-logo-mark{width:34px;height:34px;flex:0 0 34px;object-fit:contain;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;}
 .national-bank-option-button .national-option-logo-mark{background:rgba(255,255,255,.16);font-size:12px;font-weight:800;letter-spacing:.04em;}
 .national-bank-option-button .national-option-label{flex:1;text-align:left;}
+
+
+/* Refined public ranking-platform option card */
+.national-bank-options{width:100%;gap:11px;margin-top:4px;padding:16px;border:1px solid rgba(255,255,255,.34);border-radius:18px;background:linear-gradient(145deg,rgba(5,35,23,.34),rgba(255,255,255,.10));box-shadow:0 16px 34px rgba(0,0,0,.16);backdrop-filter:blur(12px)}
+.national-bank-options>p{margin:0 0 3px;color:rgba(255,255,255,.9);font-size:11px;font-weight:750;letter-spacing:.08em;text-align:left;text-transform:uppercase}
+.national-bank-option-button{min-height:72px;display:flex;align-items:center;gap:13px;padding:13px 15px;border:1px solid rgba(255,255,255,.72);border-radius:14px;background:linear-gradient(135deg,#fff 0%,#f2faf5 100%)!important;color:#145a38!important;box-shadow:0 7px 18px rgba(0,0,0,.12);text-align:left;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.national-bank-option-button::before{content:none!important;display:none!important}
+.national-bank-option-button .national-option-logo,.national-bank-option-button .national-option-logo-mark{width:42px;height:42px;flex:0 0 42px;object-fit:contain;border-radius:12px}
+.national-bank-option-button .national-option-logo-mark{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#087b43,#064c30);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 4px 10px rgba(6,76,48,.2);font-size:13px;font-weight:900;letter-spacing:.04em}
+.national-bank-option-button .national-option-logo-mark[hidden]{display:none}
+.national-option-copy{min-width:0;flex:1;display:grid;gap:4px}
+.national-bank-option-button .national-option-label{color:#145a38;font-size:14px;font-weight:850;letter-spacing:.025em;line-height:1.2;text-align:left}
+.national-option-copy small{color:#718579;font-size:11px;font-weight:550;line-height:1.3}
+.national-bank-option-button .national-option-arrow{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:50%;background:#e4f3e9;color:#17643c;font-size:17px;font-weight:800;transition:transform .18s ease,background .18s ease}
+.national-bank-option-button:hover{border-color:#fff;background:#fff!important;box-shadow:0 11px 24px rgba(0,0,0,.18);transform:translateY(-2px)}
+.national-bank-option-button:hover .national-option-arrow{transform:translateX(2px);background:#d5eddf}
+.national-bank-option-button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:420px){.national-bank-options{padding:13px;border-radius:15px}.national-bank-option-button{min-height:66px;padding:11px 12px}}
