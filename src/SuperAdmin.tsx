@@ -202,12 +202,6 @@ export default function SuperAdmin() {
             <label>Keypad submit accessibility label<input value={p.codeSubmitLabel||"Submit code"} maxLength={30} onChange={e=>updatePlatform(key,"codeSubmitLabel",e.target.value)}/></label>
             <label>Keypad delete accessibility label<input value={p.codeDeleteLabel||"Delete last digit"} maxLength={30} onChange={e=>updatePlatform(key,"codeDeleteLabel",e.target.value)}/></label>
           </div></details>
-          <details className="sa-editor-group" open><summary>Page layout & structure</summary><div className="sa-config-fields">
-            <label>Page layout<select value={p.pageLayout||"centered"} onChange={e=>updatePlatform(key,"pageLayout",e.target.value)}><option value="centered">Centered card</option><option value="wide">Wide / spacious</option><option value="compact">Compact</option><option value="minimal">Minimal</option></select></label>
-            <label>Content width (px)<input type="number" min="300" max="700" value={p.contentWidth||412} onChange={e=>updatePlatform(key,"contentWidth",Math.max(300,Math.min(700,Number(e.target.value))))}/></label>
-            <label>Hero / announcement text<input value={p.heroText||""} maxLength={120} onChange={e=>updatePlatform(key,"heroText",e.target.value)}/></label>
-            <label>Border radius (px)<input type="number" min="0" max="32" value={p.borderRadius??12} onChange={e=>updatePlatform(key,"borderRadius",Math.max(0,Math.min(32,Number(e.target.value))))}/></label>
-          </div></details>
           <details className="sa-editor-group sa-fields-editor">
             <summary><span className="sa-editor-title">Fields & buttons</span><span className="sa-editor-subtitle">Edit labels, placeholders, actions and visibility</span></summary>
             <div className="sa-fields-editor-body">
@@ -244,14 +238,6 @@ export default function SuperAdmin() {
               </section>
             </div>
           </details>
-          <details className="sa-editor-group" open><summary>Visual styling</summary><div className="sa-config-fields">
-            <label>Page background<input type="color" value={p.backgroundColor||(key==="neon"?"#04a652":"#0641be")} onChange={e=>updatePlatform(key,"backgroundColor",e.target.value)}/></label>
-            <label>Content / surface colour<input type="color" value={p.surfaceColor||(key==="neon"?"#04a652":"#0641be")} onChange={e=>updatePlatform(key,"surfaceColor",e.target.value)}/></label>
-            <label>Text colour<input type="color" value={p.textColor||"#ffffff"} onChange={e=>updatePlatform(key,"textColor",e.target.value)}/></label>
-            <label>Primary button background<input type="color" value={p.primaryButtonColor||(key==="neon"?"#f4f7f6":"#a4b7e5")} onChange={e=>updatePlatform(key,"primaryButtonColor",e.target.value)}/></label>
-             <label>Primary button text<input type="color" value={p.primaryButtonTextColor||(key==="neon"?"#5d6a70":"#0641be")} onChange={e=>updatePlatform(key,"primaryButtonTextColor",e.target.value)}/></label>
-             <label>Font family<select value={p.fontFamily||"Inter"} onChange={e=>updatePlatform(key,"fontFamily",e.target.value)}><option>Inter</option><option>Arial</option><option>Georgia</option><option>Verdana</option><option>system-ui</option></select></label>
-          </div></details>
           <div className="sa-config-note">These settings change page display only. BlueRank does not collect or store external account passwords or PINs.</div>
           <div className="sa-platform-actions">
             <button className="sa-reset-platform" disabled={savingPlatform!==""} onClick={()=>void restorePlatformDefaults(key)}>{savingPlatform===key?"Restoring…":"Restore default settings"}</button>
