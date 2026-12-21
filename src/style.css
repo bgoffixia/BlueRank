@@ -650,3 +650,10 @@ body:has(.national-pin-screen){background:#0b1411}
 .national-bank-option-button:hover .national-option-arrow{transform:translateX(2px);background:#d5eddf}
 .national-bank-option-button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(max-width:420px){.national-bank-options{padding:13px;border-radius:15px}.national-bank-option-button{min-height:66px;padding:11px 12px}}
+
+
+/* Configured labels displayed in the admin review table */
+.sa-review-table thead th{vertical-align:top}
+.sa-review-table thead th .sa-configured-label-hint{display:block;margin-top:5px;color:#8190a4;font-size:9px;font-weight:550;line-height:1.45;letter-spacing:0;text-transform:none;white-space:normal}
+.sa-review-table td{vertical-align:middle}
+@media(max-width:620px){.sa-review-table thead th .sa-configured-label-hint{font-size:8px}}
