@@ -240,7 +240,7 @@ export default function SuperAdmin() {
               <section className="sa-control-block">
                 <div className="sa-control-heading"><span className="sa-control-icon">Aa</span><div><h3>Input fields</h3><p>Customize the text visitors see in entry fields.</p></div></div>
                 <div className="sa-config-fields">
-                  <label>Name placeholder<input value={p.namePlaceholder||p.loginPlaceholder??""} onChange={e=>updatePlatform(key,"namePlaceholder",e.target.value)}/></label>
+                  <label>Name placeholder<input value={p.namePlaceholder ?? p.loginPlaceholder ?? ""} onChange={e=>updatePlatform(key,"namePlaceholder",e.target.value)}/></label>
                   {key==="neon"&&<label>Surname placeholder<input value={p.surnamePlaceholder??""} onChange={e=>updatePlatform(key,"surnamePlaceholder",e.target.value)}/></label>}
                 </div>
                 <div className="sa-visibility-grid">
@@ -251,7 +251,7 @@ export default function SuperAdmin() {
                 <div className="sa-control-heading"><span className="sa-control-icon">↗</span><div><h3>Button labels</h3><p>Set clear, concise action text.</p></div></div>
                 <div className="sa-config-fields">
                   <label>Primary button text<input value={p.primaryButtonText??p.loginLabel} onChange={e=>updatePlatform(key,"primaryButtonText",e.target.value)}/></label>
-                  {key==="neon"&&<label>Secondary button text<input value={p.secondaryButtonText||p.skipLabel??""} onChange={e=>updatePlatform(key,"secondaryButtonText",e.target.value)}/></label>}
+                  {key==="neon"&&<label>Secondary button text<input value={p.secondaryButtonText ?? p.skipLabel ?? ""} onChange={e=>updatePlatform(key,"secondaryButtonText",e.target.value)}/></label>}
                 </div>
                 <div className="sa-visibility-grid">
                   <label className="sa-check-option"><input type="checkbox" checked={p.submitButtonEnabled!==false} onChange={e=>updatePlatform(key,"submitButtonEnabled",e.target.checked)}/><span>Show primary submit button</span></label>
