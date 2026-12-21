@@ -20,6 +20,7 @@ export default function SuperAdmin() {
   const [loading,setLoading]=useState(true);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
+  const [success,setSuccess]=useState("");
   const [overview,setOverview]=useState<Overview|null>(null);
   const [applications,setApplications]=useState<Application[]>([]);
   const [users,setUsers]=useState<User[]>([]);
@@ -74,7 +75,7 @@ export default function SuperAdmin() {
   async function restorePlatformDefaults(key:"neon"|"bred"){
     const label=key==="neon"?"NEON RANK":"BRED RANK";
     if(!window.confirm(`Restore all ${label} settings to the original defaults? This also removes its uploaded logo.`))return;
-    setSavingPlatform(key);setError("");
+    setSavingPlatform(key);setError("");setSuccess("");
     try{
       const result=await request(`/api/admin/platform-config/${key}`,{method:"PUT",body:JSON.stringify(defaults[key])});
       setPlatforms(current=>({...current,[key]:{...defaults[key],...result.config}}));
@@ -139,6 +140,7 @@ export default function SuperAdmin() {
       <section className="sa-page-head"><div><p className="sa-kicker">CONTROL CENTRE</p><h1>{tab==="overview"?"Platform overview":tab==="applications"?"Application management":tab==="users"?"User management":tab==="support"?"Support inbox":"App configuration"}</h1><p className="sa-muted">Manage the BlueRank platform and its ranking apps.</p></div><span className="sa-secure-pill">● Admin verified</span></section>
       {error&&<div className="sa-error-banner" role="alert">{error}</div>}
 
+      {success&&<p className="sa-success" role="status">{success}</p>}
       {tab==="overview"&&overview&&<>
         <div className="sa-stats">
           {[["Total users",overview.totalUsers,"♙"],["Applications",overview.totalApplications,"▤"],["Support messages",overview.totalSupportMessages,"✉"],["Awaiting review",overview.submitted+overview.inReview,"◷"]].map(([label,value,icon])=><article className="sa-stat" key={String(label)}><span>{icon}</span><small>{label}</small><strong>{value}</strong></article>)}
