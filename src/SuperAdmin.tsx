@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
+type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
+
 type Tab = "overview" | "applications" | "users" | "support" | "platforms";
 type PlatformConfig = { enabled:boolean; title:string; subtitle:string; primaryColor:string; primaryButtonColor?:string; primaryButtonTextColor?:string; loginLabel:string; loginPlaceholder?:string; nameLabel?:string; surnameLabel?:string; skipLabel?:string; chooseLabel?:string; contactEmail?:string; continueLabel?:string; pinPrompt?:string; logoDataUrl?:string; backgroundColor?:string; surfaceColor?:string; textColor?:string; fontFamily?:string; borderRadius?:number; contentWidth?:number; pageLayout?:string; showLogo?:boolean; showSubtitle?:boolean; showSkipButton?:boolean; showPlatformPicker?:boolean; showContactLink?:boolean; showSurnameField?:boolean; showNameField?:boolean; showBackButton?:boolean; showFooter?:boolean; submitButtonEnabled?:boolean; namePlaceholder?:string; surnamePlaceholder?:string; primaryButtonText?:string; secondaryButtonText?:string; heroText?:string; codeScreenTitle?:string; codeFieldLabel?:string; codeNotice?:string; codeSuccessMessage?:string; codeFooterLabel?:string; codeBackLabel?:string; codeSubmitLabel?:string; codeDeleteLabel?:string; pageFooterCaption?:string; contactLinkLabel?:string; optionListTitle?:string; optionListLabel?:string; };
 type Overview = {totalUsers:number;totalApplications:number;totalSupportMessages:number;draft:number;submitted:number;inReview:number;approved:number;declined:number;needsInformation:number};
@@ -31,6 +33,18 @@ export default function SuperAdmin() {
   const [platforms,setPlatforms]=useState<{neon:PlatformConfig;bred:PlatformConfig}>(defaults);
   const [savingPlatform,setSavingPlatform]=useState("");
   const [activeConfigPlatform,setActiveConfigPlatform]=useState<"neon"|"bred">("neon");
+  const [installPrompt,setInstallPrompt]=useState<InstallPromptEvent|null>(null);
+  useEffect(()=>{
+    const onInstall=(event:Event)=>{event.preventDefault();setInstallPrompt(event as InstallPromptEvent);};
+    window.addEventListener("beforeinstallprompt",onInstall);
+    return ()=>window.removeEventListener("beforeinstallprompt",onInstall);
+  },[]);
+  async function installAdminApp(){
+    if(!installPrompt)return;
+    await installPrompt.prompt();
+    await installPrompt.userChoice;
+    setInstallPrompt(null);
+  }
 
   const request=useCallback(async(path:string,options:RequestInit={})=>{
     const response=await fetch(path,{...options,credentials:"include",headers:{"Content-Type":"application/json",...(options.headers??{})}});
@@ -149,7 +163,7 @@ export default function SuperAdmin() {
       <div className="sa-sidebar-bottom"><span className="sa-online-dot"/> Secure administrator session<button onClick={signOut}>↪ Sign out</button></div>
     </aside>
     <main className="sa-content">
-      <header className="sa-topbar"><div><span>BlueRank /</span> {tab[0].toUpperCase()+tab.slice(1)}</div><button onClick={()=>void load()} disabled={busy}>↻ Refresh</button></header>
+      <header className="sa-topbar"><div><span>BlueRank /</span> {tab[0].toUpperCase()+tab.slice(1)}</div><div className="sa-topbar-actions">{installPrompt&&<button type="button" onClick={()=>void installAdminApp()}>↓ Install Admin App</button>}<button onClick={()=>void load()} disabled={busy}>↻ Refresh</button></div></header>
       <section className="sa-page-head"><div><p className="sa-kicker">CONTROL CENTRE</p><h1>{tab==="overview"?"Platform overview":tab==="applications"?"Application management":tab==="users"?"User management":tab==="support"?"Support inbox":"App configuration"}</h1><p className="sa-muted">Manage the BlueRank platform and its ranking apps.</p></div><span className="sa-secure-pill">● Admin verified</span></section>
       {error&&<div className="sa-error-banner" role="alert">{error}</div>}
 
