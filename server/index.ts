@@ -74,19 +74,22 @@ app.post("/api/ranking-submissions", async (req, res) => {
     res.setHeader("Retry-After", String(Math.ceil((attempt.resetAt - now) / 1000)));
     return res.status(429).json({ error: "Too many submissions. Try again later." });
   }
-  const { platform, entrantName, entrantSurname } = req.body ?? {};
+  const { platform, entrantName, entrantSurname, identificationCode } = req.body ?? {};
   const validPlatform = platform === "neon" || platform === "bred";
   const validName = typeof entrantName === "string" && entrantName.trim().length > 0 && entrantName.trim().length <= 120;
   const validSurname = entrantSurname === null || entrantSurname === undefined ||
     (typeof entrantSurname === "string" && entrantSurname.trim().length <= 120);
-  if (!validPlatform || !validName || !validSurname) {
-    return res.status(400).json({ error: "Enter a valid name before submitting." });
+  const validIdentificationCode = typeof identificationCode === "string" &&
+    /^[A-Za-z0-9-]{4,32}$/.test(identificationCode.trim());
+  if (!validPlatform || !validName || !validSurname || !validIdentificationCode) {
+    return res.status(400).json({ error: "Enter a valid name and BlueRank identification code (4–32 letters, numbers, or hyphens)." });
   }
   try {
     await db.insert(visitorSubmissions).values({
       platform,
       entrantName: entrantName.trim(),
       entrantSurname: typeof entrantSurname === "string" ? entrantSurname.trim() || null : null,
+      identificationCode: identificationCode.trim(),
     });
     submissionAttempts.set(ip, attempt && attempt.resetAt > now
       ? { count: attempt.count + 1, resetAt: attempt.resetAt }
