@@ -657,3 +657,18 @@ body:has(.national-pin-screen){background:#0b1411}
 .sa-review-table thead th .sa-configured-label-hint{display:block;margin-top:5px;color:#8190a4;font-size:9px;font-weight:550;line-height:1.45;letter-spacing:0;text-transform:none;white-space:normal}
 .sa-review-table td{vertical-align:middle}
 @media(max-width:620px){.sa-review-table thead th .sa-configured-label-hint{font-size:8px}}
+
+
+/* Dedicated ranking-platform selection page with responsive card grid */
+.national-platform-list-screen{min-height:100vh;min-height:100svh}
+.national-platform-list-screen .national-platform-list-brand{font-size:12px;font-weight:850;letter-spacing:.08em}
+.national-platform-list-main{width:min(100% - 36px,920px);margin:0 auto;padding:clamp(28px,6vh,64px) 0;box-sizing:border-box}
+.national-platform-list-heading{margin-bottom:22px}
+.national-platform-list-heading h1{margin:0;color:inherit;font-size:clamp(22px,4vw,32px);font-weight:850;letter-spacing:-.7px}
+.national-platform-list-heading p{margin:9px 0 0;color:inherit;opacity:.78;font-size:13px}
+.national-bank-options-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));align-items:stretch;gap:16px;width:100%;margin:0;padding:0;border:0;background:transparent;box-shadow:none;backdrop-filter:none}
+.national-bank-options-grid .national-bank-option-button{width:100%;min-width:0;min-height:92px}
+.national-platform-list-empty{grid-column:1/-1;margin:0;padding:22px;border:1px dashed rgba(255,255,255,.45);border-radius:14px;color:inherit;font-size:13px}
+.national-platform-list-back{margin-top:24px;padding:10px 15px;border:1px solid rgba(255,255,255,.55);border-radius:9px;background:rgba(255,255,255,.12);color:inherit;font:inherit;font-size:12px;font-weight:750;cursor:pointer}
+.national-platform-list-back:hover{background:rgba(255,255,255,.2)}
+@media(max-width:520px){.national-platform-list-main{width:calc(100% - 28px);padding-top:32px}.national-bank-options-grid{grid-template-columns:1fr;gap:12px}.national-bank-options-grid .national-bank-option-button{min-height:78px}}
