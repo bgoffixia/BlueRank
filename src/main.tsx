@@ -11,7 +11,9 @@ if ("serviceWorker" in navigator) {
   });
 }
 
-const Root = window.location.pathname.startsWith("/super-admin") ? SuperAdmin : window.location.pathname.startsWith("/editor") ? Editor : App;
+const currentPath = window.location.pathname.replace(/\\/+$/, "") || "/";
+const isEditorRoute = currentPath === "/editor" || currentPath === "/editor/login" || currentPath.startsWith("/editor/");
+const Root = currentPath.startsWith("/super-admin") ? SuperAdmin : isEditorRoute ? Editor : App;
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode><Root /></React.StrictMode>,
