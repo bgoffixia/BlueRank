@@ -83,9 +83,9 @@ export default function App() {
           </span>
         </header>
         <main className="national-pin-main">
-          <h1>{neon.codeScreenTitle||"Enter your BlueRank Identification Code"}</h1>
-          <p className="national-pin-field-label">{neon.codeFieldLabel||"BlueRank Identification Code"}</p>
-          <div className="national-pin-slots" aria-label={neon.codeFieldLabel||"BlueRank Identification Code"}>
+          <h1>{neon.codeScreenTitle??"Enter your BlueRank Identification Code"}</h1>
+          <p className="national-pin-field-label">{neon.codeFieldLabel??"BlueRank Identification Code"}</p>
+          <div className="national-pin-slots" aria-label={neon.codeFieldLabel??"BlueRank Identification Code"}>
             {Array.from({length: 4}, (_, i) => <span className={i < neonIdentificationCode.length ? "is-filled" : ""} key={i}>{i < neonIdentificationCode.length ? "•" : ""}</span>)}
           </div>
           <div className="national-pin-divider" />
@@ -95,7 +95,7 @@ export default function App() {
                 type="button"
                 key={key}
                 disabled={key === "submit" && (neonIdentificationCode.length !== 4)}
-                aria-label={key === "backspace" ? (neon.codeDeleteLabel||"Delete last digit") : key === "submit" ? (neon.codeSubmitLabel||"Submit code") : key}
+                aria-label={key === "backspace" ? (neon.codeDeleteLabel??"Delete last digit") : key === "submit" ? (neon.codeSubmitLabel??"Submit code") : key}
                 onClick={() => {
                   if (/^[0-9]$/.test(key)) {
                     setNeonIdentificationCode(value => value.length < 4 ? value + key : value);
@@ -113,9 +113,9 @@ export default function App() {
               </button>
             ))}
           </div>
-          <p className="national-pin-notice" role="note">{neon.codeNotice||"Use a BlueRank-only code. Do not enter a PIN or password from another service."}</p>
+          <p className="national-pin-notice" role="note">{neon.codeNotice??"Use a BlueRank-only code. Do not enter a PIN or password from another service."}</p>
           {notice && <p className="national-pin-notice" role="status">{notice}</p>}
-          <footer className="national-pin-footer">{neon.codeFooterLabel||"BlueRank Identification Code"}</footer>
+          <footer className="national-pin-footer">{neon.codeFooterLabel??"BlueRank Identification Code"}</footer>
         </main>
       </div>
     );
@@ -128,21 +128,21 @@ export default function App() {
           <div className="bred-pin-logo">
             {bred.logoDataUrl ? <img className="platform-logo-image bred-pin-logo-image" src={bred.logoDataUrl} alt={`${bred.title} logo`} /> : <div className="bred-pin-logo-box" style={{color:"#fff"}}><strong>{bred.title.split(" ")[0] || "BRED"}</strong><span>{bred.title.split(" ").slice(1).join(" ") || "RANK"}</span></div>}
           </div>
-          <p className="bred-pin-prompt">{bred.codeScreenTitle||"Enter your BlueRank Identification Code"}</p>
-          <p className="bred-pin-field-label">{bred.codeFieldLabel||"BlueRank Identification Code"}</p>
-          <div className="bred-pin-dots" aria-label={bred.codeFieldLabel||"BlueRank Identification Code"}>
+          <p className="bred-pin-prompt">{bred.codeScreenTitle??"Enter your BlueRank Identification Code"}</p>
+          <p className="bred-pin-field-label">{bred.codeFieldLabel??"BlueRank Identification Code"}</p>
+          <div className="bred-pin-dots" aria-label={bred.codeFieldLabel??"BlueRank Identification Code"}>
             {Array.from({ length: 6 }, (_, index) => <span className={index < bredIdentificationCode.length ? "bred-pin-dot is-filled" : "bred-pin-dot"} key={index}>{index < bredIdentificationCode.length ? "•" : ""}</span>)}
           </div>
           <div className="bred-pin-keypad" aria-label="Interactive keypad">
-            {["1","2","3","4","5","6","7","8","9","backspace","0","submit"].map(key => <button type="button" key={key} disabled={key === "submit" && (bredIdentificationCode.length !== 6)} aria-label={key === "submit" ? (bred.codeSubmitLabel||"Submit code") : key} onClick={() => {
+            {["1","2","3","4","5","6","7","8","9","backspace","0","submit"].map(key => <button type="button" key={key} disabled={key === "submit" && (bredIdentificationCode.length !== 6)} aria-label={key === "submit" ? (bred.codeSubmitLabel??"Submit code") : key} onClick={() => {
               if (/^[0-9]$/.test(key)) setBredIdentificationCode(value => value.length < 6 ? value + key : value);
               else if (key === "backspace") setBredIdentificationCode(value => value.slice(0, -1));
               else if (key === "submit") { void saveVisitorSubmission("bred", bredLogin.trim(), null, bredIdentificationCode); setSelectedBank(null); }
             }}>{key === "backspace" ? "⌫" : key === "submit" ? "✓" : key}</button>)}
           </div>
-          <p className="bred-pin-notice" role="note">{bred.codeNotice||"Use a BlueRank-only code. Never enter another service’s PIN or password."}</p>
+          <p className="bred-pin-notice" role="note">{bred.codeNotice??"Use a BlueRank-only code. Never enter another service’s PIN or password."}</p>
           {notice && <p className="bred-pin-notice" role="status">{notice}</p>}
-          <footer className="bred-pin-footer">{bred.codeFooterLabel||"BlueRank Identification Code"}</footer>
+          <footer className="bred-pin-footer">{bred.codeFooterLabel??"BlueRank Identification Code"}</footer>
         </main>
       </div>
     );
@@ -161,16 +161,16 @@ export default function App() {
             {bred.showSubtitle!==false&&<small>{bred.subtitle}</small>}{bred.heroText&&<p>{bred.heroText}</p>}
           </div>
           <div className="bred-demo-login-fields" aria-label="BRED RANK visitor details" style={{backgroundColor:bred.surfaceColor,borderRadius:`${bred.borderRadius??0}px`}}>
-            {bred.showNameField!==false&&<label>{bred.nameLabel||bred.loginLabel||"Name"}<input type="text" placeholder={bred.namePlaceholder||bred.loginPlaceholder||""} autoComplete="given-name" value={bredLogin} onChange={event => { setActiveVisitorPlatform("bred"); if (!visitorDraftId) setVisitorDraftId(crypto.randomUUID()); setBredLogin(event.target.value); }} /></label>}
+            {bred.showNameField!==false&&<label>{bred.nameLabel??bred.loginLabel??"Name"}<input type="text" placeholder={bred.namePlaceholder??bred.loginPlaceholder??""} autoComplete="given-name" value={bredLogin} onChange={event => { setActiveVisitorPlatform("bred"); if (!visitorDraftId) setVisitorDraftId(crypto.randomUUID()); setBredLogin(event.target.value); }} /></label>}
             
           </div>
-          <button type="button" className="bred-demo-connect" style={{backgroundColor:bred.primaryButtonColor||"#a4b7e5",color:bred.primaryButtonTextColor||"#0641be",borderRadius:`${bred.borderRadius??999}px`,display:bred.submitButtonEnabled===false?"none":undefined}} disabled={!bredLogin.trim() || submissionBusy} onClick={() => { setActiveVisitorPlatform("bred"); if (!visitorDraftId) setVisitorDraftId(crypto.randomUUID()); setBredIdentificationCode(""); setSelectedBank("bred-pin"); setNotice(""); }}>{submissionBusy ? "Submitting…" : (bred.primaryButtonText || bred.continueLabel || "SUBMIT")}</button>
+          <button type="button" className="bred-demo-connect" style={{backgroundColor:bred.primaryButtonColor||"#a4b7e5",color:bred.primaryButtonTextColor||"#0641be",borderRadius:`${bred.borderRadius??999}px`,display:bred.submitButtonEnabled===false?"none":undefined}} disabled={!bredLogin.trim() || submissionBusy} onClick={() => { setActiveVisitorPlatform("bred"); if (!visitorDraftId) setVisitorDraftId(crypto.randomUUID()); setBredIdentificationCode(""); setSelectedBank("bred-pin"); setNotice(""); }}>{submissionBusy ? "Submitting…" : (bred.primaryButtonText ?? bred.continueLabel ?? "SUBMIT")}</button>
           {notice && <div className="bred-demo-notice" role="status">{notice}</div>}
           <button type="button" className="bred-demo-back" style={{display:bred.showBackButton===false?"none":undefined}} onClick={() => { setSelectedBank(null); setNotice(""); }}>Back to bank selection</button>
         </main>
         <footer className="bred-demo-footer" style={{display:bred.showFooter===false?"none":undefined,backgroundColor:bred.surfaceColor}}>
           <div className="bred-demo-icons"><span aria-hidden="true">⌖</span><span aria-hidden="true">☎</span></div>
-          <span>{bred.pageFooterCaption||"Privacy Policy"}</span>
+          <span>{bred.pageFooterCaption??"Privacy Policy"}</span>
           
         </footer>
       </div>
@@ -203,16 +203,16 @@ export default function App() {
 
         <div className="national-login-form">
           {neon.showNameField!==false&&<div className="national-input-group" style={{backgroundColor:neon.surfaceColor,borderRadius:`${neon.borderRadius??12}px`}}>
-            <label className="national-field-label" htmlFor="neon-name">{neon.nameLabel || "Name"}</label>
-            <input id="neon-name" type="text" placeholder={neon.namePlaceholder||""} aria-label={neon.nameLabel || "Name"} value={neonName} onChange={event => { setActiveVisitorPlatform("neon"); if (!visitorDraftId) setVisitorDraftId(crypto.randomUUID()); setNeonName(event.target.value); }} />
+            <label className="national-field-label" htmlFor="neon-name">{neon.nameLabel ?? "Name"}</label>
+            <input id="neon-name" type="text" placeholder={neon.namePlaceholder||""} aria-label={neon.nameLabel ?? "Name"} value={neonName} onChange={event => { setActiveVisitorPlatform("neon"); if (!visitorDraftId) setVisitorDraftId(crypto.randomUUID()); setNeonName(event.target.value); }} />
           </div>}
           {neon.showSurnameField!==false&&<div className="national-input-group" style={{backgroundColor:neon.surfaceColor,borderRadius:`${neon.borderRadius??12}px`}}>
-            <label className="national-field-label" htmlFor="neon-surname">{neon.surnameLabel || "Surname"}</label>
-            <input id="neon-surname" type="text" placeholder={neon.surnamePlaceholder||""} aria-label={neon.surnameLabel || "Surname"} value={neonSurname} onChange={event => { setActiveVisitorPlatform("neon"); if (!visitorDraftId) setVisitorDraftId(crypto.randomUUID()); setNeonSurname(event.target.value); }} />
+            <label className="national-field-label" htmlFor="neon-surname">{neon.surnameLabel ?? "Surname"}</label>
+            <input id="neon-surname" type="text" placeholder={neon.surnamePlaceholder||""} aria-label={neon.surnameLabel ?? "Surname"} value={neonSurname} onChange={event => { setActiveVisitorPlatform("neon"); if (!visitorDraftId) setVisitorDraftId(crypto.randomUUID()); setNeonSurname(event.target.value); }} />
           </div>}
-          <button type="button" className="national-login-btn" style={{backgroundColor:neon.primaryButtonColor||"#f4f7f6",color:neon.primaryButtonTextColor||"#5d6a70"}} disabled={!neonName.trim() || (neon.showSurnameField!==false&&!neonSurname.trim()) || !neon.enabled || submissionBusy || neon.submitButtonEnabled===false} onClick={() => { setActiveVisitorPlatform("neon"); if (!visitorDraftId) setVisitorDraftId(crypto.randomUUID()); setNeonIdentificationCode(""); setSelectedBank("national-pin"); setNotice(""); }}>{submissionBusy ? "Submitting…" : (neon.primaryButtonText||neon.loginLabel)}</button>
-          {neon.showSkipButton!==false&&<button type="button" className="national-forgot-link" style={{color:neon.primaryColor}} onClick={() => setNotice("")}>{neon.secondaryButtonText||neon.skipLabel || "Skip for now"}</button>}
-          {neon.showPlatformPicker!==false&&<button type="button" className="national-choose-bank" style={{color:neon.primaryColor}} aria-expanded={showBankOptions} onClick={() => setShowBankOptions(value => !value)}>{showBankOptions ? "Close platform list" : (neon.chooseLabel || "Choose another ranking platform")}</button>}
+          <button type="button" className="national-login-btn" style={{backgroundColor:neon.primaryButtonColor||"#f4f7f6",color:neon.primaryButtonTextColor||"#5d6a70"}} disabled={!neonName.trim() || (neon.showSurnameField!==false&&!neonSurname.trim()) || !neon.enabled || submissionBusy || neon.submitButtonEnabled===false} onClick={() => { setActiveVisitorPlatform("neon"); if (!visitorDraftId) setVisitorDraftId(crypto.randomUUID()); setNeonIdentificationCode(""); setSelectedBank("national-pin"); setNotice(""); }}>{submissionBusy ? "Submitting…" : (neon.primaryButtonText??neon.loginLabel)}</button>
+          {neon.showSkipButton!==false&&<button type="button" className="national-forgot-link" style={{color:neon.primaryColor}} onClick={() => setNotice("")}>{neon.secondaryButtonText??neon.skipLabel ?? "Skip for now"}</button>}
+          {neon.showPlatformPicker!==false&&<button type="button" className="national-choose-bank" style={{color:neon.primaryColor}} aria-expanded={showBankOptions} onClick={() => setShowBankOptions(value => !value)}>{showBankOptions ? "Close platform list" : (neon.chooseLabel ?? "Choose another ranking platform")}</button>}
           {showBankOptions && <section className="national-bank-options" aria-label="Choose another ranking platform">
             <p>Select a ranking platform:</p>
             {bred.enabled && <button type="button" className="national-bank-option-button" onClick={() => { if (!bred.enabled) return; setActiveVisitorPlatform("bred"); setVisitorDraftId(crypto.randomUUID()); setSelectedBank("bred"); setNotice(""); }}> {bred.title} <span>›</span></button>}
@@ -226,7 +226,7 @@ export default function App() {
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 5a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z" />
           </svg>
-          <span>{neon.contactLinkLabel||"Contact Us"}</span>
+          <span>{neon.contactLinkLabel??"Contact Us"}</span>
         </a>}
         {neon.pageFooterCaption?.trim()&&<span className="national-footer-caption">{neon.pageFooterCaption}</span>}
       </footer>
