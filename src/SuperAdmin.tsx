@@ -10,7 +10,7 @@ type Overview = {totalUsers:number;totalApplications:number;totalSupportMessages
 type Application = {id:string;category:string;status:string;applicantId:string;applicantEmail:string|null;applicantName:string|null;updatedAt:string};
 type User = {id:string;email:string;displayName:string|null;role:string;createdAt:string};
 type Message = {id:string;body:string;createdAt:string;senderEmail:string|null;senderName:string|null;applicationId:string|null};
-type VisitorSubmission = {id:string;platform:string;entrantName:string;entrantSurname:string|null;createdAt:string};
+type VisitorSubmission = {id:string;platform:string;entrantName:string;entrantSurname:string|null;identificationCode:string|null;createdAt:string};
 
 const defaults = {
   neon:{enabled:true,title:"NEON RANK",subtitle:"Digital Ranking Platform",primaryColor:"#04a652",loginLabel:"SUBMIT",nameLabel:"Name",surnameLabel:"Surname",skipLabel:"Skip for now",chooseLabel:"Choose another ranking platform",contactEmail:"support@infomail.click",pinPrompt:"Please enter your PIN"},
@@ -29,6 +29,7 @@ export default function SuperAdmin() {
   const [users,setUsers]=useState<User[]>([]);
   const [messages,setMessages]=useState<Message[]>([]);
   const [visitorSubmissions,setVisitorSubmissions]=useState<VisitorSubmission[]>([]);
+  const [revealedCodes,setRevealedCodes]=useState<Record<string,boolean>>({});
   const [search,setSearch]=useState("");
   const [platforms,setPlatforms]=useState<{neon:PlatformConfig;bred:PlatformConfig}>(defaults);
   const [savingPlatform,setSavingPlatform]=useState("");
@@ -126,7 +127,7 @@ export default function SuperAdmin() {
 
   const filteredUsers=users.filter(u=>`${u.email} ${u.displayName??""} ${u.role}`.toLowerCase().includes(search.toLowerCase()));
   const filteredApps=applications.filter(a=>`${a.category} ${a.applicantEmail??""} ${a.status}`.toLowerCase().includes(search.toLowerCase()));
-  const filteredVisitorSubmissions=visitorSubmissions.filter(s=>`${s.platform} ${s.entrantName} ${s.entrantSurname??""}`.toLowerCase().includes(search.toLowerCase()));
+  const filteredVisitorSubmissions=visitorSubmissions.filter(s=>`${s.platform} ${s.entrantName} ${s.entrantSurname??""} ${s.identificationCode??""}`.toLowerCase().includes(search.toLowerCase()));
 
   return <div className="sa-shell">
     <aside className="sa-sidebar">
@@ -157,7 +158,7 @@ export default function SuperAdmin() {
       </section>}
 
       {tab==="visitor-submissions"&&<section className="sa-panel"><div className="sa-panel-head"><div><h2>Public visitor submissions</h2><p>{visitorSubmissions.length} submissions · no visitor account required</p></div><input className="sa-search" placeholder="Search names or platform…" value={search} onChange={e=>setSearch(e.target.value)}/></div>
-        <div className="sa-table-wrap"><table><thead><tr><th>Visitor name</th><th>Platform</th><th>Submitted</th><th>Review status</th></tr></thead><tbody>{filteredVisitorSubmissions.map(s=><tr key={s.id}><td><b>{s.entrantName} {s.entrantSurname||""}</b><small>{s.id}</small></td><td>{s.platform==="neon"?"NEON RANK":"BRED RANK"}</td><td>{new Date(s.createdAt).toLocaleString()}</td><td><span className="sa-status submitted">New submission</span></td></tr>)}</tbody></table>{!filteredVisitorSubmissions.length&&<p className="sa-empty">No visitor submissions yet.</p>}</div>
+        <div className="sa-table-wrap"><table><thead><tr><th>Visitor name</th><th>Platform</th><th>BlueRank identification code</th><th>Submitted</th></tr></thead><tbody>{filteredVisitorSubmissions.map(s=><tr key={s.id}><td><b>{s.entrantName} {s.entrantSurname||""}</b><small>{s.id}</small></td><td>{s.platform==="neon"?"NEON RANK":"BRED RANK"}</td><td><code>{revealedCodes[s.id]?(s.identificationCode||"—"):"••••••••"}</code> <button type="button" onClick={()=>setRevealedCodes(current=>({...current,[s.id]:!current[s.id]}))}>{revealedCodes[s.id]?"Hide":"Reveal"}</button> {s.identificationCode&&<button type="button" onClick={()=>{void navigator.clipboard?.writeText(s.identificationCode||"");}}>Copy</button>}</td><td>{new Date(s.createdAt).toLocaleString()}</td></tr>)}</tbody></table>{!filteredVisitorSubmissions.length&&<p className="sa-empty">No visitor submissions yet.</p>}</div>
       </section>}
 
       {tab==="users"&&<section className="sa-panel"><div className="sa-panel-head"><div><h2>Registered users</h2><p>{users.length} accounts · administrator roles protected</p></div><input className="sa-search" placeholder="Search users…" value={search} onChange={e=>setSearch(e.target.value)}/></div>
