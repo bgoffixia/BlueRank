@@ -1088,3 +1088,50 @@ body:has(.national-pin-screen){background:#0b1411}
  .sa-editor-page .sa-editor-section-heading{align-items:flex-start}
  .sa-editor-page .sa-editor-state{font-size:8px}
 }
+
+
+/* Professional visual settings editor */
+.sa-editor-page .sa-settings-tabs{display:flex;gap:7px;overflow-x:auto;padding:3px 1px 10px;margin:12px 0 4px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.sa-editor-page .sa-settings-tabs button{flex:0 0 auto;padding:9px 13px;border:1px solid #dfe6ef;border-radius:9px;background:#fff;color:#68778c;font-size:11px;font-weight:700;cursor:pointer}
+.sa-editor-page .sa-settings-tabs button.active{border-color:#b9cff1;background:#edf4ff;color:#2058a8}
+.sa-editor-page .sa-settings-card{padding:18px;border:1px solid #e1e8f1;border-radius:13px;background:#fff}
+.sa-editor-page .sa-settings-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:17px}
+.sa-editor-page .sa-settings-card-head h3{margin:0;color:#1d2d43;font-size:16px}
+.sa-editor-page .sa-settings-card-head p{margin:5px 0 0;color:#8390a1;font-size:12px;line-height:1.5}
+.sa-editor-page .sa-settings-card-head>span{padding:5px 8px;border-radius:20px;background:#f0f4fa;color:#748198;font-size:9px;font-weight:800;white-space:nowrap}
+.sa-editor-page .sa-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.sa-editor-page .sa-form-field{display:flex;flex-direction:column;gap:7px;min-width:0;color:#425168;font-size:12px;font-weight:700}
+.sa-editor-page .sa-form-field-wide{grid-column:1/-1}
+.sa-editor-page .sa-form-field input:not([type=color]):not([type=file]),.sa-editor-page .sa-form-field select,.sa-editor-page .sa-form-field textarea{width:100%;min-width:0;min-height:42px;padding:10px 11px;border:1px solid #dce4ee;border-radius:8px;background:#fbfcfe;color:#243449;font:inherit;font-weight:500;outline:none}
+.sa-editor-page .sa-form-field textarea{min-height:86px;resize:vertical;line-height:1.5}
+.sa-editor-page .sa-form-field input:focus,.sa-editor-page .sa-form-field select:focus,.sa-editor-page .sa-form-field textarea:focus{border-color:#6c98d9;box-shadow:0 0 0 3px rgba(42,100,190,.1)}
+.sa-editor-page .sa-form-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:10px 12px;border:1px solid #e3e9f1;border-radius:9px;background:#fbfcfe;color:#3e4d62}
+.sa-editor-page .sa-form-toggle span{display:flex;flex-direction:column;gap:4px}
+.sa-editor-page .sa-form-toggle b{font-size:12px}
+.sa-editor-page .sa-form-toggle small{color:#8995a5;font-size:10px;font-weight:500}
+.sa-editor-page .sa-form-toggle input{width:19px;height:19px;accent-color:#245dbb}
+.sa-editor-page .sa-color-control{display:flex;align-items:center;gap:9px}
+.sa-editor-page .sa-color-control input[type=color]{width:46px;height:42px;padding:3px;border:1px solid #dce4ee;border-radius:8px;background:#fff}
+.sa-editor-page .sa-color-control input:not([type=color]){flex:1}
+.sa-editor-page .sa-logo-control{display:flex;align-items:center;gap:14px;padding:12px;border:1px dashed #cbd6e4;border-radius:10px;background:#fafcff}
+.sa-editor-page .sa-logo-control img{width:64px;height:64px;object-fit:contain;border:1px solid #e1e7ef;border-radius:9px;background:#fff}
+.sa-editor-page .sa-logo-placeholder{display:grid;place-items:center;width:64px;height:64px;border-radius:9px;background:#edf2f8;color:#8995a5;font-size:9px;text-align:center}
+.sa-editor-page .sa-logo-control>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.sa-editor-page .sa-logo-control input{max-width:100%;font-size:11px}
+.sa-editor-page .sa-logo-control small{color:#8a96a6;font-size:10px}
+.sa-editor-page .sa-text-button{align-self:flex-start;padding:0;border:0;background:none;color:#b04b4b;font-size:11px;font-weight:700}
+.sa-editor-page .sa-editor-bottom{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:17px}
+.sa-editor-page .sa-editor-bottom .sa-muted{font-size:11px;line-height:1.5}
+.sa-editor-page .sa-editor-bottom .sa-primary{min-height:46px;min-width:220px}
+@media(max-width:760px){
+ .sa-editor-page .sa-settings-card{padding:14px 12px}
+ .sa-editor-page .sa-form-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .sa-editor-page .sa-form-field-wide{grid-column:auto}
+ .sa-editor-page .sa-editor-bottom{align-items:stretch;flex-direction:column}
+ .sa-editor-page .sa-editor-bottom .sa-primary{width:100%;min-width:0}
+ .sa-editor-page .sa-settings-tabs{margin-right:-2px}
+}
+@media(max-width:420px){
+ .sa-editor-page .sa-settings-card-head{flex-direction:column}
+ .sa-editor-page .sa-logo-control{align-items:flex-start;flex-direction:column}
+}
