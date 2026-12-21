@@ -944,3 +944,8 @@ body:has(.national-pin-screen){background:#0b1411}
 .bsg-entry-status{padding:8px 14px;color:#8b2c2c;font-size:13px;text-align:center}
 .bsg-entry-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(min-width:413px){.bsg-entry-app{min-height:100vh}}
+
+
+/* BSG RANK: use the full available viewport width on every screen */
+.bsg-entry-screen{width:100%;min-height:100vh;min-height:100svh;align-items:stretch}
+.bsg-entry-app{width:100%;max-width:none;min-height:100vh;min-height:100svh}
