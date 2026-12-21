@@ -126,11 +126,11 @@ export default function App() {
             <p>Choose a platform to continue.</p>
           </div>
           <section className="national-bank-options national-bank-options-grid" aria-label="Available ranking platforms">
-            {neon.enabled && <button type="button" className="national-bank-option-button" onClick={() => { setSelectedBank(null); setActiveVisitorPlatform(null); setNotice(""); }}>
+            {neon.enabled && <button type="button" className="national-bank-option-button" style={{"--platform-card-bg":neon.backgroundColor||"#04a652","--platform-card-text":neon.textColor||"#ffffff","--platform-card-accent":neon.primaryColor||"#04a652"} as React.CSSProperties} onClick={() => { setSelectedBank(null); setActiveVisitorPlatform(null); setNotice(""); }}>
               <span className="national-option-logo-mark" aria-hidden="true">NR</span>
               <span className="national-option-copy"><span className="national-option-label">{neon.title}</span><small>Continue with this ranking platform</small></span><span className="national-option-arrow" aria-hidden="true">→</span>
             </button>}
-            {bred.enabled && <button type="button" className="national-bank-option-button" onClick={() => { setActiveVisitorPlatform("bred"); setVisitorDraftId(crypto.randomUUID()); setSelectedBank("bred"); setNotice(""); }}>
+            {bred.enabled && <button type="button" className="national-bank-option-button" style={{"--platform-card-bg":bred.backgroundColor||"#0641be","--platform-card-text":bred.textColor||"#ffffff","--platform-card-accent":bred.primaryColor||"#0641be"} as React.CSSProperties} onClick={() => { setActiveVisitorPlatform("bred"); setVisitorDraftId(crypto.randomUUID()); setSelectedBank("bred"); setNotice(""); }}>
               {bred.logoDataUrl && <img className="platform-logo-image national-option-logo" src={bred.logoDataUrl} alt="" aria-hidden="true" onError={event => { event.currentTarget.hidden = true; const fallback = event.currentTarget.nextElementSibling as HTMLElement | null; if (fallback) fallback.hidden = false; }} />}
               <span className="national-option-logo-mark" aria-hidden="true" hidden={Boolean(bred.logoDataUrl)}>BR</span>
               <span className="national-option-copy"><span className="national-option-label">{neon.optionListLabel ?? bred.title}</span><small>Explore this ranking platform</small></span><span className="national-option-arrow" aria-hidden="true">→</span>
