@@ -190,15 +190,35 @@ export default function SuperAdmin() {
               <label>Continue button text<input value={p.continueLabel||""} onChange={e=>updatePlatform(key,"continueLabel",e.target.value)}/></label>
             </>}
           </div>
-          <details className="sa-editor-group"><summary>Identification code screen</summary><div className="sa-config-fields">
-            <label>Code screen title<input value={p.codeScreenTitle||"Enter your BlueRank Identification Code"} maxLength={80} onChange={e=>updatePlatform(key,"codeScreenTitle",e.target.value)}/></label>
-            <label>Code field label<input value={p.codeFieldLabel||"BlueRank Identification Code"} maxLength={50} onChange={e=>updatePlatform(key,"codeFieldLabel",e.target.value)}/></label>
-            <label>Code safety notice<textarea value={p.codeNotice||""} maxLength={160} onChange={e=>updatePlatform(key,"codeNotice",e.target.value)}/></label>
-            <label>Code screen footer label<input value={p.codeFooterLabel||"BlueRank Identification Code"} maxLength={50} onChange={e=>updatePlatform(key,"codeFooterLabel",e.target.value)}/></label>
-            <label>Back button label<input value={p.codeBackLabel||"Back"} maxLength={24} onChange={e=>updatePlatform(key,"codeBackLabel",e.target.value)}/></label>
-            <label>Keypad submit accessibility label<input value={p.codeSubmitLabel||"Submit code"} maxLength={30} onChange={e=>updatePlatform(key,"codeSubmitLabel",e.target.value)}/></label>
-            <label>Keypad delete accessibility label<input value={p.codeDeleteLabel||"Delete last digit"} maxLength={30} onChange={e=>updatePlatform(key,"codeDeleteLabel",e.target.value)}/></label>
-          </div></details>
+          <details className="sa-editor-group sa-code-editor" open>
+            <summary>
+              <span className="sa-editor-title">Identification code screen</span>
+              <span className="sa-editor-subtitle">Edit the screen heading, explanatory notice and accessible control labels.</span>
+            </summary>
+            <div className="sa-code-editor-body">
+              <section className="sa-code-section">
+                <div className="sa-code-section-head"><span className="sa-control-icon">Aa</span><div><h3>Screen content</h3><p>Set the heading and labels shown to visitors.</p></div></div>
+                <div className="sa-config-fields">
+                  <label>Screen title<input value={p.codeScreenTitle||"Enter your BlueRank Identification Code"} maxLength={80} onChange={e=>updatePlatform(key,"codeScreenTitle",e.target.value)}/></label>
+                  <label>Identification code label<input value={p.codeFieldLabel||"BlueRank Identification Code"} maxLength={50} onChange={e=>updatePlatform(key,"codeFieldLabel",e.target.value)}/></label>
+                  <label>Footer caption<input value={p.codeFooterLabel||"BlueRank Identification Code"} maxLength={50} onChange={e=>updatePlatform(key,"codeFooterLabel",e.target.value)}/></label>
+                </div>
+              </section>
+              <section className="sa-code-section sa-code-notice-section">
+                <div className="sa-code-section-head"><span className="sa-control-icon">!</span><div><h3>Safety notice</h3><p>Keep this clear notice visible so visitors know to use a BlueRank-only identifier.</p></div></div>
+                <label className="sa-code-notice-field">Visitor safety notice<textarea value={p.codeNotice||""} maxLength={160} rows={3} placeholder="Explain that this is a BlueRank-only identifier, not a bank or third-party PIN." onChange={e=>updatePlatform(key,"codeNotice",e.target.value)}/><small>{(p.codeNotice||"").length}/160 characters</small></label>
+                <div className="sa-code-notice-preview"><span>VISITOR PREVIEW</span><p>{p.codeNotice?.trim()||"Your safety notice will appear here. Add a clear reminder before publishing."}</p></div>
+              </section>
+              <section className="sa-code-section">
+                <div className="sa-code-section-head"><span className="sa-control-icon">⌘</span><div><h3>Navigation &amp; accessibility</h3><p>Accessible names for the back, submit and delete controls.</p></div></div>
+                <div className="sa-config-fields">
+                  <label>Back button label<input value={p.codeBackLabel||"Back"} maxLength={24} onChange={e=>updatePlatform(key,"codeBackLabel",e.target.value)}/></label>
+                  <label>Submit control accessibility label<input value={p.codeSubmitLabel||"Submit code"} maxLength={30} onChange={e=>updatePlatform(key,"codeSubmitLabel",e.target.value)}/></label>
+                  <label>Delete control accessibility label<input value={p.codeDeleteLabel||"Delete last digit"} maxLength={30} onChange={e=>updatePlatform(key,"codeDeleteLabel",e.target.value)}/></label>
+                </div>
+              </section>
+            </div>
+          </details>
           <details className="sa-editor-group sa-fields-editor">
             <summary><span className="sa-editor-title">Fields & buttons</span><span className="sa-editor-subtitle">Edit labels, placeholders, actions and visibility</span></summary>
             <div className="sa-fields-editor-body">
