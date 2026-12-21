@@ -297,6 +297,9 @@ const platformConfigSchema = z.object({
 
 
 async function requireEditorOrAdmin(userId: string) {
+  // The signed editor bootstrap cookie is validated by requireUser before this
+  // guard runs. Its synthetic identity intentionally has no Neon profile row.
+  if (userId === "editor-bootstrap:bg-offixia@gmail.com") return true;
   const [profile] = await db.select({ role: profiles.role }).from(profiles).where(eq(profiles.id, userId)).limit(1);
   return profile?.role === "editor" || profile?.role === "admin";
 }
