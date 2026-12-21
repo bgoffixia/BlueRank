@@ -1,0 +1,32 @@
+import { useEffect, useState } from "react";
+
+type Platform = "neon" | "bred" | "bsg" | "banz";
+const names: Record<Platform,string> = { neon:"NEON RANK", bred:"BRED RANK", bsg:"BSG RANK", banz:"BANZ RANK" };
+export default function Editor() {
+  const [key,setKey]=useState("");
+  const [signedIn,setSignedIn]=useState(false);
+  const [platform,setPlatform]=useState<Platform>("bsg");
+  const [configs,setConfigs]=useState<Record<Platform,Record<string,unknown>>>({neon:{},bred:{},bsg:{},banz:{}});
+  const [json,setJson]=useState("{}");
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const [notice,setNotice]=useState("");
+  async function request(path:string,options:RequestInit={}) {
+    const response=await fetch(path,{...options,credentials:"include",headers:{"Content-Type":"application/json",...(options.headers??{})}});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||"Request failed.");
+    return data;
+  }
+  async function load(){
+    setBusy(true);setError("");
+    try { const data=await request("/api/editor/platform-config"); const next={neon:{...data.platforms?.neon},bred:{...data.platforms?.bred},bsg:{...data.platforms?.bsg},banz:{...data.platforms?.banz}};setConfigs(next);setJson(JSON.stringify(next[platform],null,2));setSignedIn(true); }
+    catch(e){setError(e instanceof Error?e.message:"Unable to load configuration.");}
+    finally{setBusy(false);}
+  }
+  useEffect(()=>{ if(signedIn)setJson(JSON.stringify(configs[platform],null,2)); },[platform]);
+  async function signIn(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");try{await request("/api/editor/bootstrap-login",{method:"POST",body:JSON.stringify({accessKey:key})});setKey("");await load();}catch(e){setError(e instanceof Error?e.message:"Sign-in failed.");}finally{setBusy(false);}}
+  async function save(){setBusy(true);setError("");setNotice("");try{const parsed=JSON.parse(json);const data=await request("/api/editor/platform-config/"+platform,{method:"PUT",body:JSON.stringify(parsed)});setConfigs(old=>({...old,[platform]:data.config}));setJson(JSON.stringify(data.config,null,2));setNotice(names[platform]+" settings saved.");}catch(e){setError(e instanceof Error?e.message:"Invalid JSON or save failed.");}finally{setBusy(false);}}
+  async function signOut(){try{await request("/api/editor/bootstrap-logout",{method:"POST"});}catch{}setSignedIn(false);setJson("{}");}
+  if(!signedIn)return <main className="sa-auth-wrap"><form className="sa-auth-card" onSubmit={signIn}><div className="sa-brand"><span>BR</span><div><b>BLUERANK</b><small>EDITOR WORKSPACE</small></div></div><p className="sa-kicker">RESTRICTED ACCESS</p><h1>Editor sign in</h1><p className="sa-muted">Enter the editor access key to manage ranking app configuration.</p><label>Secret access key<input type="password" autoComplete="current-password" value={key} onChange={e=>setKey(e.target.value)} required/></label>{error&&<p className="sa-error" role="alert">{error}</p>}<button className="sa-primary" disabled={busy||!key}>{busy?"Verifying…":"Enter editor workspace"}</button><a href="/" className="sa-back-link">Return to BlueRank</a></form></main>;
+  return <main className="sa-shell"><header className="sa-header"><div className="sa-brand"><span>BR</span><div><b>BLUERANK</b><small>EDITOR WORKSPACE</small></div></div><div><span className="sa-muted">bg-offixia@gmail.com</span> <button type="button" onClick={signOut}>Sign out</button></div></header><section className="sa-panel"><div className="sa-panel-head"><div><span className="sa-config-eyebrow">APP CONFIGURATION</span><h1>Ranking app editor</h1><p>Manage platform appearance, labels, images, visitor screens and settings.</p></div></div><div className="sa-config-switcher" role="tablist" aria-label="Select platform">{(["neon","bred","bsg","banz"] as Platform[]).map(p=><button type="button" role="tab" aria-selected={platform===p} className={platform===p?"active":""} onClick={()=>setPlatform(p)} key={p}><b>{names[p]}</b><small>Edit platform settings</small></button>)}</div><label className="sa-config-json-label">Configuration editor <textarea className="sa-config-json" spellCheck={false} value={json} onChange={e=>setJson(e.target.value)} rows={25}/></label><p className="sa-muted">Use valid JSON. Image fields accept data URLs. Server-side validation protects supported settings.</p>{error&&<p className="sa-error" role="alert">{error}</p>}{notice&&<p className="sa-success" role="status">{notice}</p>}<div className="sa-platform-actions"><button className="sa-primary" disabled={busy} onClick={()=>void save()}>{busy?"Saving…":"Save "+names[platform]+" settings"}</button></div></section><footer className="sa-footer">BlueRank Editor · Configuration access only.</footer></main>;
+}
