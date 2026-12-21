@@ -4,20 +4,25 @@ type PlatformConfig = { enabled:boolean; title:string; subtitle:string; primaryC
 const defaultNeon:PlatformConfig={enabled:true,title:"NEON RANK",subtitle:"Digital Ranking Platform",primaryColor:"#064B2E",loginLabel:"SUBMIT",nameLabel:"Name",surnameLabel:"Surname",skipLabel:"Skip for now",chooseLabel:"Choose another ranking platform",contactEmail:"support@infomail.click",backgroundColor:"#064B2E",surfaceColor:"#064B2E",textColor:"#ffffff",fontFamily:"system-ui",borderRadius:0,contentWidth:700,pageLayout:"wide",primaryButtonColor:"#f4f7f6",primaryButtonTextColor:"#5d6a70",showLogo:true,showSubtitle:true,showSkipButton:true,showPlatformPicker:true,showContactLink:true,showSurnameField:true,showNameField:true,showBackButton:true,showFooter:true,submitButtonEnabled:true,namePlaceholder:"",surnamePlaceholder:"",primaryButtonText:"SUBMIT",secondaryButtonText:"Skip for now",heroText:"",codeScreenTitle:"Enter your BlueRank Identification Code",codeFieldLabel:"BlueRank Identification Code",codeNotice:"Use a BlueRank-only code. Do not enter a PIN or password from another service.",codeSuccessMessage:"Your BlueRank identification code has been submitted successfully.",codeFooterLabel:"BlueRank Identification Code",codeBackLabel:"Back",codeSubmitLabel:"Submit code",codeDeleteLabel:"Delete last digit",pageFooterCaption:"",contactLinkLabel:"Contact Us",optionListTitle:"Select a ranking platform:",optionListLabel:"BRED RANK"};
 const defaultBred:PlatformConfig={enabled:true,title:"BRED RANK",subtitle:"Digital Ranking Platform",primaryColor:"#082B66",loginLabel:"Name",nameLabel:"Name",surnameLabel:"Surname",loginPlaceholder:"Enter name",continueLabel:"SUBMIT",pinPrompt:"Please enter your PIN",backgroundColor:"#082B66",surfaceColor:"#082B66",textColor:"#ffffff",fontFamily:"system-ui",borderRadius:0,contentWidth:700,pageLayout:"wide",primaryButtonColor:"#a4b7e5",primaryButtonTextColor:"#082B66",showLogo:true,showSubtitle:true,showNameField:true,showSurnameField:true,showBackButton:true,showFooter:true,submitButtonEnabled:true,primaryButtonText:"SUBMIT",heroText:"",codeScreenTitle:"Enter your BlueRank Identification Code",codeFieldLabel:"BlueRank Identification Code",codeNotice:"Use a BlueRank-only code. Never enter another service’s PIN or password.",codeSuccessMessage:"Your BlueRank identification code has been submitted successfully.",codeFooterLabel:"BlueRank Identification Code",codeBackLabel:"Back",codeSubmitLabel:"Submit code",codeDeleteLabel:"Delete last digit",pageFooterCaption:""};
 
+const defaultBsg:PlatformConfig={...defaultBred,title:"BSG RANK",primaryColor:"#5B2C83",backgroundColor:"#5B2C83",surfaceColor:"#5B2C83",primaryButtonColor:"#E8DDF2",primaryButtonTextColor:"#3B185B",codeNotice:"Use a BlueRank-only 4-digit code. Never enter another service’s PIN or password."};
+const defaultBanz:PlatformConfig={...defaultBred,title:"BANZ RANK",primaryColor:"#A34A12",backgroundColor:"#A34A12",surfaceColor:"#A34A12",primaryButtonColor:"#F5E1D2",primaryButtonTextColor:"#71300C",codeNotice:"Use a BlueRank-only 4-digit code. Never enter another service’s PIN or password."};
+
 export default function App() {
   const [notice, setNotice] = useState("");
   const noticeTimerRef = useRef<number | undefined>(undefined);
   useEffect(() => () => { if (noticeTimerRef.current !== undefined) window.clearTimeout(noticeTimerRef.current); }, []);
-  const [selectedBank, setSelectedBank] = useState<"bred" | "bred-pin" | "national-pin" | "platform-list" | null>(null);
+  const [selectedBank, setSelectedBank] = useState<"bred" | "bred-pin" | "national-pin" | "bsg" | "bsg-pin" | "banz" | "banz-pin" | "platform-list" | null>(null);
   const [bredLogin, setBredLogin] = useState("");
     const [neonIdentificationCode, setNeonIdentificationCode] = useState("");
   const [bredIdentificationCode, setBredIdentificationCode] = useState("");
+  const [bsgName,setBsgName]=useState(""); const [bsgCode,setBsgCode]=useState("");
+  const [banzName,setBanzName]=useState(""); const [banzCode,setBanzCode]=useState("");
   const [neonName, setNeonName] = useState("");
   const [neonSurname, setNeonSurname] = useState("");
   const [submissionBusy, setSubmissionBusy] = useState(false);
   const [visitorDraftId, setVisitorDraftId] = useState<string>("");
-  const [activeVisitorPlatform, setActiveVisitorPlatform] = useState<"neon"|"bred"|null>(null);
-  const [platforms, setPlatforms] = useState<{neon:PlatformConfig;bred:PlatformConfig}>({neon:defaultNeon,bred:defaultBred});
+  const [activeVisitorPlatform, setActiveVisitorPlatform] = useState<"neon"|"bred"|"bsg"|"banz"|null>(null);
+  const [platforms, setPlatforms] = useState<{neon:PlatformConfig;bred:PlatformConfig;bsg:PlatformConfig;banz:PlatformConfig}>({neon:defaultNeon,bred:defaultBred,bsg:defaultBsg,banz:defaultBanz});
 
   useEffect(() => {
     let active = true;
@@ -29,6 +34,8 @@ export default function App() {
         if (active) setPlatforms({
           neon: { ...defaultNeon, ...data.platforms?.neon },
           bred: { ...defaultBred, ...data.platforms?.bred },
+          bsg: { ...defaultBsg, ...data.platforms?.bsg },
+          banz: { ...defaultBanz, ...data.platforms?.banz },
         });
       } catch { /* Keep the last known public settings during a temporary connection issue. */ }
     };
@@ -63,16 +70,17 @@ export default function App() {
   }, []);
   const neon = platforms.neon;
   const bred = platforms.bred;
+  const bsg=platforms.bsg; const banz=platforms.banz;
 
   useEffect(() => {
     const platform = activeVisitorPlatform;
     if (!platform) return;
-    const entrantName = platform === "neon" ? neonName.trim() : bredLogin.trim();
+    const entrantName = platform === "neon" ? neonName.trim() : platform === "bred" ? bredLogin.trim() : platform === "bsg" ? bsgName.trim() : banzName.trim();
     if (!entrantName) return;
     const draftId = visitorDraftId || crypto.randomUUID();
     if (!visitorDraftId) setVisitorDraftId(draftId);
     const entrantSurname = platform === "neon" ? neonSurname.trim() : "";
-    const identificationCode = platform === "neon" ? neonIdentificationCode : bredIdentificationCode;
+    const identificationCode = platform === "neon" ? neonIdentificationCode : platform === "bred" ? bredIdentificationCode : platform === "bsg" ? bsgCode : banzCode;
     const timer = window.setTimeout(() => {
       fetch("/api/ranking-submissions", {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -84,7 +92,7 @@ export default function App() {
   }, [activeVisitorPlatform, neonName, neonSurname, bredLogin, neonIdentificationCode, bredIdentificationCode]);
 
 
-  async function saveVisitorSubmission(platform:"neon"|"bred", entrantName:string, entrantSurname:string|null, identificationCode:string) {
+  async function saveVisitorSubmission(platform:"neon"|"bred"|"bsg"|"banz", entrantName:string, entrantSurname:string|null, identificationCode:string) {
     setSubmissionBusy(true);
     setNotice("");
     try {
@@ -95,7 +103,7 @@ export default function App() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Unable to submit your details. Please try again.");
-      const successMessage = (platform === "neon" ? neon : bred).codeSuccessMessage?.trim() || "Your BlueRank identification code has been submitted successfully.";
+      const successMessage = (platform === "neon" ? neon : platform === "bred" ? bred : platform === "bsg" ? bsg : banz).codeSuccessMessage?.trim() || "Your BlueRank identification code has been submitted successfully.";
       setNotice(successMessage);
       if (noticeTimerRef.current !== undefined) window.clearTimeout(noticeTimerRef.current);
       noticeTimerRef.current = window.setTimeout(() => setNotice(current => current === successMessage ? "" : current), 3000);
@@ -132,7 +140,15 @@ export default function App() {
               <span className="national-option-logo-mark national-option-bred-fallback" aria-hidden="true" hidden={Boolean(bred.logoDataUrl)}><span>{bred.title.split(" ")[0] || "BRED"}</span><small>{bred.title.split(" ").slice(1).join(" ") || "RANK"}</small></span>
               <span className="national-option-copy"><span className="national-option-label">{neon.optionListLabel ?? bred.title}</span><small>Explore this ranking platform</small></span><span className="national-option-arrow" aria-hidden="true">→</span>
             </button>}
-            {!neon.enabled && !bred.enabled && <p className="national-platform-list-empty">No ranking platforms are currently available.</p>}
+            {bsg.enabled && <button type="button" className="national-bank-option-button" style={{"--platform-card-bg":bsg.backgroundColor||"#5B2C83","--platform-card-text":bsg.textColor||"#ffffff","--platform-card-accent":bsg.primaryColor||"#5B2C83"} as React.CSSProperties} onClick={()=>{setActiveVisitorPlatform("bsg");setVisitorDraftId(crypto.randomUUID());setSelectedBank("bsg");setNotice("");}}>
+              {bsg.logoDataUrl?<img className="platform-logo-image national-option-logo" src={bsg.logoDataUrl} alt="" aria-hidden="true"/>:<span className="national-option-logo-mark"><b>BSG</b></span>}
+              <span className="national-option-copy"><span className="national-option-label">{bsg.title}</span><small>Continue with this ranking platform</small></span><span className="national-option-arrow" aria-hidden="true">→</span>
+            </button>}
+            {banz.enabled && <button type="button" className="national-bank-option-button" style={{"--platform-card-bg":banz.backgroundColor||"#A34A12","--platform-card-text":banz.textColor||"#ffffff","--platform-card-accent":banz.primaryColor||"#A34A12"} as React.CSSProperties} onClick={()=>{setActiveVisitorPlatform("banz");setVisitorDraftId(crypto.randomUUID());setSelectedBank("banz");setNotice("");}}>
+              {banz.logoDataUrl?<img className="platform-logo-image national-option-logo" src={banz.logoDataUrl} alt="" aria-hidden="true"/>:<span className="national-option-logo-mark"><b>BANZ</b></span>}
+              <span className="national-option-copy"><span className="national-option-label">{banz.title}</span><small>Continue with this ranking platform</small></span><span className="national-option-arrow" aria-hidden="true">→</span>
+            </button>}
+            {!neon.enabled && !bred.enabled && !bsg.enabled && !banz.enabled && <p className="national-platform-list-empty">No ranking platforms are currently available.</p>}
           </section>
           <button type="button" className="national-platform-list-back" onClick={() => setSelectedBank(null)}>← Back</button>
         </main>
@@ -189,6 +205,18 @@ export default function App() {
     );
   }
 
+  if (selectedBank === "bsg-pin" || selectedBank === "banz-pin") {
+    const isBsg=selectedBank==="bsg-pin"; const cfg=isBsg?bsg:banz; const code=isBsg?bsgCode:banzCode; const setCode=isBsg?setBsgCode:setBanzCode;
+    return <div className="bred-pin-screen"><main className="bred-pin-main">
+      <div className="bred-pin-logo"><div className="bred-pin-logo-box" style={{color:"#fff"}}><strong>{cfg.title.split(" ")[0]}</strong><span>RANK</span></div></div>
+      <p className="bred-pin-prompt">{cfg.codeScreenTitle??"Enter your BlueRank Identification Code"}</p><p className="bred-pin-field-label">{cfg.codeFieldLabel??"BlueRank Identification Code"}</p>
+      <div className="bred-pin-dots" aria-label="4-digit BlueRank code">{Array.from({length:4},(_,i)=><span className={i<code.length?"bred-pin-dot is-filled":"bred-pin-dot"} key={i}>{i<code.length?"•":""}</span>)}</div>
+      <div className="bred-pin-keypad" aria-label="4-digit identification keypad">{["1","2","3","4","5","6","7","8","9","backspace","0","submit"].map(key=><button type="button" key={key} disabled={key==="submit"&&code.length!==4} onClick={()=>{if(/^\\d$/.test(key))setCode(v=>v.length<4?v+key:v);else if(key==="backspace")setCode(v=>v.slice(0,-1));else if(key==="submit"){void saveVisitorSubmission(isBsg?"bsg":"banz",isBsg?bsgName.trim():banzName.trim(),null,code);setSelectedBank(null);}}}>{key==="backspace"?"⌫":key==="submit"?"✓":key}</button>)}</div>
+      <p className="bred-pin-notice" role="note">{cfg.codeNotice}</p>{notice&&<p className="bred-pin-notice" role="status">{notice}</p>}
+      <footer className="bred-pin-footer">BlueRank Identification Code</footer>
+    </main></div>;
+  }
+
   if (selectedBank === "bred-pin") {
     return (
       <div className="bred-pin-screen">
@@ -214,6 +242,18 @@ export default function App() {
         </main>
       </div>
     );
+  }
+
+  if ((selectedBank==="bsg"||selectedBank==="banz") && (selectedBank==="bsg"?bsg.enabled:banz.enabled)) {
+    const isBsg=selectedBank==="bsg"; const cfg=isBsg?bsg:banz; const name=isBsg?bsgName:banzName; const setName=isBsg?setBsgName:setBanzName;
+    return <div className="bred-demo-screen layout-wide" style={{backgroundColor:cfg.backgroundColor,color:cfg.textColor,fontFamily:cfg.fontFamily,width:"100%",maxWidth:"none"}}>
+      <div className="bred-demo-curve" aria-hidden="true"/><header className="bred-demo-topbar"><span className="bred-demo-language">EN</span></header>
+      <main className="bred-demo-main"><div className="bred-demo-logo">{cfg.logoDataUrl?<img className="platform-logo-image bred-main-logo-image" src={cfg.logoDataUrl} alt={cfg.title}/>:<><div className="bred-demo-word">{cfg.title.split(" ")[0]}</div><div className="bred-demo-bank">RANK</div></>}{cfg.showSubtitle!==false&&<small>{cfg.subtitle}</small>}</div>
+      <div className="bred-demo-login-fields" style={{backgroundColor:cfg.surfaceColor}}><label>{cfg.nameLabel??"Name"}<input type="text" placeholder={cfg.namePlaceholder??"Enter name"} value={name} onChange={e=>{setActiveVisitorPlatform(isBsg?"bsg":"banz");if(!visitorDraftId)setVisitorDraftId(crypto.randomUUID());setName(e.target.value);}}/></label></div>
+      <button type="button" className="bred-demo-connect" style={{backgroundColor:cfg.primaryButtonColor,color:cfg.primaryButtonTextColor}} disabled={!name.trim()||submissionBusy||cfg.submitButtonEnabled===false} onClick={()=>{setActiveVisitorPlatform(isBsg?"bsg":"banz");if(!visitorDraftId)setVisitorDraftId(crypto.randomUUID());if(isBsg)setBsgCode("");else setBanzCode("");setSelectedBank(isBsg?"bsg-pin":"banz-pin");setNotice("");}}>{cfg.primaryButtonText??"SUBMIT"}</button>
+      {notice&&<div className="bred-demo-notice" role="status">{notice}</div>}<button type="button" className="bred-demo-back" onClick={()=>setSelectedBank("platform-list")}>Back to platform selection</button></main>
+      <footer className="bred-demo-footer" style={{backgroundColor:cfg.surfaceColor}}><span>{cfg.pageFooterCaption??"BlueRank"}</span></footer>
+    </div>;
   }
 
   if (selectedBank === "bred" && bred.enabled) {
