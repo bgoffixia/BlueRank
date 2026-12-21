@@ -962,3 +962,31 @@ body:has(.national-pin-screen){background:#0b1411}
 .bsg-entry-form{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;padding-top:clamp(18px,4vh,42px);padding-bottom:clamp(24px,5vh,48px)}
 .bsg-entry-promo{flex-shrink:0}
 .bsg-entry-disclaimer{flex-shrink:0}
+
+
+/* Distinct BSG RANK selector card: deep emerald-to-lime surface and refined emblem. */
+.national-bank-options-grid .bsg-platform-option{
+  --platform-card-bg:#075b3c;
+  background:linear-gradient(145deg,#064b35 0%,#08794b 58%,#a7d94b 150%)!important;
+  border:1px solid rgba(183,235,139,.72);
+  color:#fff!important;
+  box-shadow:0 7px 18px rgba(5,78,49,.2),inset 0 1px 0 rgba(255,255,255,.18);
+}
+.national-bank-options-grid .bsg-platform-option .bsg-option-logo-mark{
+  position:relative;
+  width:58px;height:58px;flex:0 0 58px;
+  border:1px solid rgba(224,255,193,.8);
+  border-radius:17px;
+  background:linear-gradient(145deg,#d8f78a 0%,#8ccf42 48%,#176b42 100%);
+  color:#073f2c;
+  box-shadow:0 5px 13px rgba(0,0,0,.2),inset 0 2px 3px rgba(255,255,255,.55);
+  font-size:15px;font-weight:950;letter-spacing:.055em;
+  text-shadow:0 1px 0 rgba(255,255,255,.3);
+}
+.national-bank-options-grid .bsg-platform-option .bsg-option-logo-mark::after{
+  content:"";position:absolute;inset:5px;border:1px solid rgba(7,63,44,.38);border-radius:12px;pointer-events:none;
+}
+.national-bank-options-grid .bsg-platform-option .national-option-label{color:#fff!important;font-weight:900;letter-spacing:.045em;text-shadow:0 1px 2px rgba(0,0,0,.18)}
+.national-bank-options-grid .bsg-platform-option:hover{filter:brightness(1.06);border-color:#d7f99a;background:linear-gradient(145deg,#07563a 0%,#09824e 58%,#b1e75a 150%)!important;box-shadow:0 10px 22px rgba(5,78,49,.26),inset 0 1px 0 rgba(255,255,255,.22)}
+.national-bank-options-grid .bsg-platform-option:focus-visible{outline:3px solid #9bd94e;outline-offset:3px}
+@media(max-width:520px){.national-bank-options-grid .bsg-platform-option .bsg-option-logo-mark{width:54px;height:54px;flex-basis:54px}}
