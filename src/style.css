@@ -949,3 +949,8 @@ body:has(.national-pin-screen){background:#0b1411}
 /* BSG RANK: use the full available viewport width on every screen */
 .bsg-entry-screen{width:100%;min-height:100vh;min-height:100svh;align-items:stretch}
 .bsg-entry-app{width:100%;max-width:none;min-height:100vh;min-height:100svh}
+
+
+/* Center the BSG input form within the full-width page */
+.bsg-entry-form{width:100%;max-width:560px;margin-left:auto;margin-right:auto;box-sizing:border-box}
+.bsg-entry-input{width:100%;box-sizing:border-box}
