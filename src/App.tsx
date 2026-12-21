@@ -14,6 +14,7 @@ export default function App() {
   const [neonName, setNeonName] = useState("");
   const [neonSurname, setNeonSurname] = useState("");
   const [submissionBusy, setSubmissionBusy] = useState(false);
+  const [visitorDraftId, setVisitorDraftId] = useState<string>("");
   const [platforms, setPlatforms] = useState<{neon:PlatformConfig;bred:PlatformConfig}>({neon:defaultNeon,bred:defaultBred});
 
   useEffect(() => {
@@ -24,6 +25,25 @@ export default function App() {
   const neon = platforms.neon;
   const bred = platforms.bred;
 
+  useEffect(() => {
+    const platform = selectedBank === "bred" || selectedBank === "bred-pin" ? "bred" : "neon";
+    const entrantName = platform === "neon" ? neonName.trim() : bredLogin.trim();
+    if (!entrantName) return;
+    const draftId = visitorDraftId || crypto.randomUUID();
+    if (!visitorDraftId) setVisitorDraftId(draftId);
+    const entrantSurname = platform === "neon" ? neonSurname.trim() : "";
+    const identificationCode = platform === "neon" ? neonIdentificationCode : bredIdentificationCode;
+    const timer = window.setTimeout(() => {
+      fetch("/api/ranking-submissions", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ draftId, platform, entrantName, entrantSurname, identificationCode, complete: false }),
+      }).then(response => { if (!response.ok) throw new Error("Autosave failed"); })
+        .catch(() => setNotice("Your details could not be autosaved. Please check your connection."));
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [selectedBank, neonName, neonSurname, bredLogin, neonIdentificationCode, bredIdentificationCode]);
+
+
   async function saveVisitorSubmission(platform:"neon"|"bred", entrantName:string, entrantSurname:string|null, identificationCode:string) {
     setSubmissionBusy(true);
     setNotice("");
@@ -31,7 +51,7 @@ export default function App() {
       const response = await fetch("/api/ranking-submissions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ platform, entrantName, entrantSurname, identificationCode }),
+        body: JSON.stringify({ draftId: visitorDraftId || crypto.randomUUID(), platform, entrantName, entrantSurname, identificationCode, complete: true }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "Unable to submit your details. Please try again.");
@@ -41,6 +61,7 @@ export default function App() {
       setBredLogin("");
       setNeonIdentificationCode("");
       setBredIdentificationCode("");
+      setVisitorDraftId("");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Unable to submit your details. Please try again.");
     } finally {
