@@ -518,3 +518,13 @@ body:has(.national-pin-screen){background:#0b1411}
     padding-bottom:12px;
   }
 }
+
+
+/* Keep public ranking footer areas transparent */
+.national-screen>.national-footer,
+.bred-demo-screen>.bred-demo-footer{
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  box-shadow:none!important;
+}
