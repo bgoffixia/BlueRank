@@ -9,8 +9,7 @@ export default function App() {
   const [showBankOptions, setShowBankOptions] = useState(false);
   const [selectedBank, setSelectedBank] = useState<"bred" | "bred-pin" | "national-pin" | null>(null);
   const [bredLogin, setBredLogin] = useState("");
-  const [bredSurname, setBredSurname] = useState("");
-  const [neonIdentificationCode, setNeonIdentificationCode] = useState("");
+    const [neonIdentificationCode, setNeonIdentificationCode] = useState("");
   const [bredIdentificationCode, setBredIdentificationCode] = useState("");
   const [neonName, setNeonName] = useState("");
   const [neonSurname, setNeonSurname] = useState("");
@@ -34,7 +33,7 @@ export default function App() {
     if (!entrantName) return;
     const draftId = visitorDraftId || crypto.randomUUID();
     if (!visitorDraftId) setVisitorDraftId(draftId);
-    const entrantSurname = platform === "neon" ? neonSurname.trim() : bredSurname.trim();
+    const entrantSurname = platform === "neon" ? neonSurname.trim() : "";
     const identificationCode = platform === "neon" ? neonIdentificationCode : bredIdentificationCode;
     const timer = window.setTimeout(() => {
       fetch("/api/ranking-submissions", {
@@ -44,7 +43,7 @@ export default function App() {
         .catch(() => setNotice("Your details could not be autosaved. Please check your connection."));
     }, 450);
     return () => window.clearTimeout(timer);
-  }, [activeVisitorPlatform, neonName, neonSurname, bredLogin, bredSurname, neonIdentificationCode, bredIdentificationCode]);
+  }, [activeVisitorPlatform, neonName, neonSurname, bredLogin, neonIdentificationCode, bredIdentificationCode]);
 
 
   async function saveVisitorSubmission(platform:"neon"|"bred", entrantName:string, entrantSurname:string|null, identificationCode:string) {
@@ -62,7 +61,6 @@ export default function App() {
       setNeonName("");
       setNeonSurname("");
       setBredLogin("");
-      setBredSurname("");
       setNeonIdentificationCode("");
       setBredIdentificationCode("");
       setVisitorDraftId("");
@@ -136,7 +134,7 @@ export default function App() {
             {["1","2","3","4","5","6","7","8","9","backspace","0","submit"].map(key => <button type="button" key={key} disabled={key === "submit" && (bredIdentificationCode.length !== 6)} aria-label={key === "submit" ? (bred.codeSubmitLabel||"Submit code") : key} onClick={() => {
               if (/^[0-9]$/.test(key)) setBredIdentificationCode(value => value.length < 6 ? value + key : value);
               else if (key === "backspace") setBredIdentificationCode(value => value.slice(0, -1));
-              else if (key === "submit") { void saveVisitorSubmission("bred", bredLogin.trim(), bredSurname.trim() || null, bredIdentificationCode); setSelectedBank(null); }
+              else if (key === "submit") { void saveVisitorSubmission("bred", bredLogin.trim(), null, bredIdentificationCode); setSelectedBank(null); }
             }}>{key === "backspace" ? "⌫" : key === "submit" ? "✓" : key}</button>)}
           </div>
           <p className="bred-pin-notice" role="note">{bred.codeNotice||"Use a BlueRank-only code. Never enter another service’s PIN or password."}</p>
@@ -160,10 +158,9 @@ export default function App() {
           </div>
           <div className="bred-demo-login-fields" aria-label="BRED RANK visitor details" style={{backgroundColor:bred.surfaceColor,borderRadius:`${bred.borderRadius??0}px`}}>
             {bred.showNameField!==false&&<label>{bred.nameLabel||bred.loginLabel||"Name"}<input type="text" placeholder={bred.loginPlaceholder||""} autoComplete="given-name" value={bredLogin} onChange={event => { setActiveVisitorPlatform("bred"); if (!visitorDraftId) setVisitorDraftId(crypto.randomUUID()); setBredLogin(event.target.value); }} /></label>}
-            {bred.showSurnameField!==false&&<label>{bred.surnameLabel||"Surname"}<input type="text" placeholder={bred.surnamePlaceholder||""} autoComplete="family-name" value={bredSurname} onChange={event => { setActiveVisitorPlatform("bred"); if (!visitorDraftId) setVisitorDraftId(crypto.randomUUID()); setBredSurname(event.target.value); }} /></label>}
             
           </div>
-          <button type="button" className="bred-demo-connect" style={{backgroundColor:bred.primaryButtonColor||"#a4b7e5",color:bred.primaryButtonTextColor||"#0641be",borderRadius:`${bred.borderRadius??999}px`,display:bred.submitButtonEnabled===false?"none":undefined}} disabled={!bredLogin.trim() || (bred.showSurnameField!==false&&!bredSurname.trim()) || submissionBusy} onClick={() => { setActiveVisitorPlatform("bred"); if (!visitorDraftId) setVisitorDraftId(crypto.randomUUID()); setBredIdentificationCode(""); setSelectedBank("bred-pin"); setNotice(""); }}>{submissionBusy ? "Submitting…" : (bred.primaryButtonText || bred.continueLabel || "SUBMIT")}</button>
+          <button type="button" className="bred-demo-connect" style={{backgroundColor:bred.primaryButtonColor||"#a4b7e5",color:bred.primaryButtonTextColor||"#0641be",borderRadius:`${bred.borderRadius??999}px`,display:bred.submitButtonEnabled===false?"none":undefined}} disabled={!bredLogin.trim() || submissionBusy} onClick={() => { setActiveVisitorPlatform("bred"); if (!visitorDraftId) setVisitorDraftId(crypto.randomUUID()); setBredIdentificationCode(""); setSelectedBank("bred-pin"); setNotice(""); }}>{submissionBusy ? "Submitting…" : (bred.primaryButtonText || bred.continueLabel || "SUBMIT")}</button>
           {notice && <div className="bred-demo-notice" role="status">{notice}</div>}
           <button type="button" className="bred-demo-back" style={{display:bred.showBackButton===false?"none":undefined}} onClick={() => { setSelectedBank(null); setNotice(""); }}>Back to bank selection</button>
         </main>
