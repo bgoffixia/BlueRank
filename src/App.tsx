@@ -249,7 +249,34 @@ export default function App() {
     );
   }
 
-  if ((selectedBank==="bsg"||selectedBank==="banz") && (selectedBank==="bsg"?bsg.enabled:banz.enabled)) {
+  if (selectedBank==="bsg" && bsg.enabled) {
+    return <div className="bsg-entry-screen">
+      <div className="bsg-entry-app">
+        <header className="bsg-entry-topbar">
+          <div className="bsg-entry-brand">
+            <button className="bsg-entry-icon" type="button" aria-label="Menu" onClick={()=>setNotice("Menu is currently unavailable.")}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+            <svg width="38" height="32" viewBox="0 0 40 34" fill="none" aria-hidden="true"><path d="M4 6C18 4 30 9 34 15C24 14 14 12 4 12V6Z" fill="#2cc42e"/><path d="M2 16C18 14 34 17 38 23C26 22 14 20 2 20V16Z" fill="#2cc42e"/><path d="M4 25C16 24 28 26 32 30C22 30 12 29 4 28V25Z" fill="#2cc42e"/></svg>
+            <span className="bsg-entry-wordmark">BSG</span>
+          </div>
+          <button className="bsg-entry-icon" type="button" aria-label="Continue" onClick={()=>setNotice("Enter your name and surname to continue.")}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><path d="M15 12H3"/></svg></button>
+        </header>
+        <section className="bsg-entry-hero"><p>Your security guaranteed</p></section>
+        <main className="bsg-entry-form">
+          <form onSubmit={event=>{event.preventDefault();setActiveVisitorPlatform("bsg");if(!visitorDraftId)setVisitorDraftId(crypto.randomUUID());setBsgCode("");setSelectedBank("bsg-pin");setNotice("");}}>
+            <label className="bsg-entry-input"><span className="bsg-entry-sr">Name</span><input type="text" placeholder="name" autoComplete="given-name" value={bsgName} onChange={event=>{setActiveVisitorPlatform("bsg");if(!visitorDraftId)setVisitorDraftId(crypto.randomUUID());setBsgName(event.target.value);}} /></label>
+            <label className="bsg-entry-input"><span className="bsg-entry-sr">Surname</span><input type="text" placeholder="surname" autoComplete="family-name" value={bsgSurname} onChange={event=>{setActiveVisitorPlatform("bsg");if(!visitorDraftId)setVisitorDraftId(crypto.randomUUID());setBsgSurname(event.target.value);}} /></label>
+            <div className="bsg-entry-submit-wrap"><button className="bsg-entry-submit" type="submit" disabled={!bsgName.trim()||!bsgSurname.trim()||submissionBusy||bsg.submitButtonEnabled===false}>{bsg.primaryButtonText??"submit"}</button></div>
+            <div className="bsg-entry-helper"><button type="button" onClick={()=>setNotice("You can continue by entering your name and surname.")}>skip for now</button><span>|</span><button type="button" onClick={()=>setSelectedBank("platform-list")}>Choose platform</button></div>
+          </form>
+          {notice&&<p className="bsg-entry-status" role="status">{notice}</p>}
+        </main>
+        <section className="bsg-entry-promo"><div className="bsg-entry-promo-image">Promo Image</div><p>Save More &amp; Get More</p></section>
+        <footer className="bsg-entry-disclaimer">BlueRank platform · Use only your BlueRank identification code. Never enter another service's PIN or password.</footer>
+      </div>
+    </div>;
+  }
+
+  if (selectedBank==="banz" && banz.enabled) {
     const isBsg=selectedBank==="bsg"; const cfg=isBsg?bsg:banz; const name=isBsg?bsgName:banzName; const setName=isBsg?setBsgName:setBanzName;
     return <div className="bred-demo-screen layout-wide" style={{backgroundColor:cfg.backgroundColor,color:cfg.textColor,fontFamily:cfg.fontFamily,width:"100%",maxWidth:"none"}}>
       <div className="bred-demo-curve" aria-hidden="true"/><header className="bred-demo-topbar"><span className="bred-demo-language">EN</span></header>
