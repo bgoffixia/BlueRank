@@ -1048,3 +1048,43 @@ body:has(.national-pin-screen){background:#0b1411}
   .sa-editor-page>.sa-panel{padding:14px 10px}
   .sa-editor-page .sa-config-json{font-size:12px}
 }
+
+
+/* Responsive editor navigation and workspace layout */
+.sa-editor-page .sa-editor-panel{max-width:1180px}
+.sa-editor-page .sa-editor-workspace{display:grid;grid-template-columns:218px minmax(0,1fr);gap:22px;align-items:start;margin-top:22px}
+.sa-editor-page .sa-config-switcher{display:flex;flex-direction:column;gap:7px;min-width:0;padding:12px;border:1px solid #e0e7f0;border-radius:14px;background:#f8faff;overflow:visible}
+.sa-editor-page .sa-nav-heading{padding:3px 8px 8px;color:#8491a4;font-size:10px;font-weight:850;letter-spacing:.13em}
+.sa-editor-page .sa-config-switcher button{display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:58px;padding:10px 9px;border:1px solid transparent;border-radius:10px;background:transparent;color:#526176;text-align:left;cursor:pointer}
+.sa-editor-page .sa-config-switcher button:hover{background:#edf3fc}
+.sa-editor-page .sa-config-switcher button.active{border-color:#cbdcf8;background:#eaf1ff;color:#1f579f;box-shadow:inset 3px 0 #2864c5}
+.sa-editor-page .sa-nav-index{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:9px;background:#e8edf5;color:#718096;font-size:10px;font-weight:800}
+.sa-editor-page .sa-config-switcher button.active .sa-nav-index{background:#245dbb;color:#fff}
+.sa-editor-page .sa-nav-copy{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}
+.sa-editor-page .sa-nav-copy b{font-size:11px;letter-spacing:.025em}
+.sa-editor-page .sa-nav-copy small{color:#8a96a7;font-size:10px;font-weight:500}
+.sa-editor-page .sa-nav-arrow{font-size:22px;line-height:1;color:#9aa7b8}
+.sa-editor-page .sa-editor-content{min-width:0}
+.sa-editor-page .sa-editor-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:1px 0 14px}
+.sa-editor-page .sa-editor-section-heading h2{margin:4px 0 0;color:#1d2d43;font-size:19px}
+.sa-editor-page .sa-editor-state{padding:6px 9px;border:1px solid #dce5f1;border-radius:20px;color:#78869a;font-size:9px;font-weight:800;letter-spacing:.07em;white-space:nowrap}
+.sa-editor-page .sa-editor-help{font-size:12px;line-height:1.6}
+.sa-editor-page .sa-editor-account{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sa-editor-page .sa-editor-account button{min-height:38px;padding:7px 12px;border:1px solid #d9e1ec;border-radius:8px;background:#fff;color:#34445b}
+.sa-editor-page .sa-platform-actions{margin-top:22px}
+.sa-editor-page .sa-platform-actions .sa-primary{min-height:48px}
+@media(max-width:760px){
+ .sa-editor-page .sa-editor-workspace{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}
+ .sa-editor-page .sa-config-switcher{display:flex;flex-direction:row;align-items:stretch;gap:8px;overflow-x:auto;overflow-y:hidden;padding:9px;scroll-snap-type:x mandatory;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+ .sa-editor-page .sa-nav-heading{display:none}
+ .sa-editor-page .sa-config-switcher button{flex:0 0 156px;width:156px;min-height:62px;scroll-snap-align:start;padding:9px}
+ .sa-editor-page .sa-config-switcher button.active{box-shadow:inset 0 -3px #2864c5}
+ .sa-editor-page .sa-nav-index{flex-basis:27px;height:27px}
+ .sa-editor-page .sa-nav-arrow{display:none}
+ .sa-editor-page .sa-editor-section-heading h2{font-size:17px}
+}
+@media(max-width:420px){
+ .sa-editor-page .sa-config-switcher button{flex-basis:145px;width:145px}
+ .sa-editor-page .sa-editor-section-heading{align-items:flex-start}
+ .sa-editor-page .sa-editor-state{font-size:8px}
+}
