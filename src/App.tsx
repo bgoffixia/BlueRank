@@ -126,12 +126,16 @@ export default function App() {
             <p>Choose a platform to continue.</p>
           </div>
           <section className="national-bank-options national-bank-options-grid" aria-label="Available ranking platforms">
+            {neon.enabled && <button type="button" className="national-bank-option-button" onClick={() => { setSelectedBank(null); setActiveVisitorPlatform(null); setNotice(""); }}>
+              <span className="national-option-logo-mark" aria-hidden="true">NR</span>
+              <span className="national-option-copy"><span className="national-option-label">{neon.title}</span><small>Continue with this ranking platform</small></span><span className="national-option-arrow" aria-hidden="true">→</span>
+            </button>}
             {bred.enabled && <button type="button" className="national-bank-option-button" onClick={() => { setActiveVisitorPlatform("bred"); setVisitorDraftId(crypto.randomUUID()); setSelectedBank("bred"); setNotice(""); }}>
               {bred.logoDataUrl && <img className="platform-logo-image national-option-logo" src={bred.logoDataUrl} alt="" aria-hidden="true" onError={event => { event.currentTarget.hidden = true; const fallback = event.currentTarget.nextElementSibling as HTMLElement | null; if (fallback) fallback.hidden = false; }} />}
               <span className="national-option-logo-mark" aria-hidden="true" hidden={Boolean(bred.logoDataUrl)}>BR</span>
               <span className="national-option-copy"><span className="national-option-label">{neon.optionListLabel ?? bred.title}</span><small>Explore this ranking platform</small></span><span className="national-option-arrow" aria-hidden="true">→</span>
             </button>}
-            {!bred.enabled && <p className="national-platform-list-empty">No alternative ranking platforms are currently available.</p>}
+            {!neon.enabled && !bred.enabled && <p className="national-platform-list-empty">No ranking platforms are currently available.</p>}
           </section>
           <button type="button" className="national-platform-list-back" onClick={() => setSelectedBank(null)}>← Back</button>
         </main>
