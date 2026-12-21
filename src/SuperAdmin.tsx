@@ -13,6 +13,8 @@ type VisitorSubmission = {id:string;platform:string;entrantName:string;entrantSu
 const defaults = {
   neon:{enabled:true,title:"NEON RANK",subtitle:"Digital Ranking Platform",primaryColor:"#064B2E",loginLabel:"SUBMIT",nameLabel:"Name",surnameLabel:"Surname",skipLabel:"Skip for now",chooseLabel:"Choose another ranking platform",contactEmail:"support@infomail.click",pinPrompt:"Please enter your PIN",backgroundColor:"#064B2E",surfaceColor:"#064B2E",textColor:"#ffffff",fontFamily:"system-ui",borderRadius:0,contentWidth:700,pageLayout:"wide",primaryButtonColor:"#f4f7f6",primaryButtonTextColor:"#5d6a70",showLogo:true,showSubtitle:true,showSkipButton:true,showPlatformPicker:true,showContactLink:true,showSurnameField:true,showNameField:true,showBackButton:true,showFooter:true,submitButtonEnabled:true,namePlaceholder:"",surnamePlaceholder:"",primaryButtonText:"SUBMIT",secondaryButtonText:"Skip for now",heroText:"",codeScreenTitle:"Enter your BlueRank Identification Code",codeFieldLabel:"BlueRank Identification Code",codeNotice:"Use a BlueRank-only code. Do not enter a PIN or password from another service.",codeSuccessMessage:"Your BlueRank identification code has been submitted successfully.",codeFooterLabel:"BlueRank Identification Code",codeBackLabel:"Back",codeSubmitLabel:"Submit code",codeDeleteLabel:"Delete last digit",pageFooterCaption:"",contactLinkLabel:"Contact Us",optionListTitle:"Select a ranking platform:",optionListLabel:"BRED RANK"},
   bred:{enabled:true,title:"BRED RANK",subtitle:"Digital Ranking Platform",primaryColor:"#082B66",loginLabel:"Name",nameLabel:"Name",surnameLabel:"Surname",loginPlaceholder:"Enter name",continueLabel:"SUBMIT",pinPrompt:"Please enter your PIN",backgroundColor:"#082B66",surfaceColor:"#082B66",textColor:"#ffffff",fontFamily:"system-ui",borderRadius:0,contentWidth:700,pageLayout:"wide",primaryButtonColor:"#a4b7e5",primaryButtonTextColor:"#082B66",showLogo:true,showSubtitle:true,showNameField:true,showSurnameField:true,showBackButton:true,showFooter:true,submitButtonEnabled:true,primaryButtonText:"SUBMIT",heroText:"",codeScreenTitle:"Enter your BlueRank Identification Code",codeFieldLabel:"BlueRank Identification Code",codeNotice:"Use a BlueRank-only code. Never enter another service’s PIN or password.",codeSuccessMessage:"Your BlueRank identification code has been submitted successfully.",codeFooterLabel:"BlueRank Identification Code",codeBackLabel:"Back",codeSubmitLabel:"Submit code",codeDeleteLabel:"Delete last digit",pageFooterCaption:"Privacy Policy"},
+  bsg:{enabled:true,title:"BSG RANK",subtitle:"Digital Ranking Platform",primaryColor:"#216141",loginLabel:"SUBMIT",nameLabel:"Name",surnameLabel:"Surname",loginPlaceholder:"Enter name",continueLabel:"SUBMIT",backgroundColor:"#216141",surfaceColor:"#f4f6f7",textColor:"#ffffff",fontFamily:"system-ui",borderRadius:0,contentWidth:560,pageLayout:"wide",showLogo:true,showSubtitle:true,showNameField:true,showSurnameField:true,showBackButton:true,showFooter:true,submitButtonEnabled:true,primaryButtonText:"SUBMIT",heroText:"",codeScreenTitle:"Enter your BlueRank Identification Code",codeFieldLabel:"BlueRank Identification Code",codeNotice:"Use a BlueRank-only identification code. Never enter another service’s PIN or password.",codeSuccessMessage:"Your BlueRank identification code has been submitted successfully.",codeFooterLabel:"BlueRank Identification Code",codeBackLabel:"Back",codeSubmitLabel:"Submit code",codeDeleteLabel:"Delete last digit",pageFooterCaption:""},
+  banz:{enabled:true,title:"BANZ RANK",subtitle:"Digital Ranking Platform",primaryColor:"#174b82",loginLabel:"SUBMIT",nameLabel:"Name",surnameLabel:"Surname",loginPlaceholder:"Enter name",continueLabel:"SUBMIT",backgroundColor:"#174b82",surfaceColor:"#f4f6f7",textColor:"#ffffff",fontFamily:"system-ui",borderRadius:0,contentWidth:560,pageLayout:"wide",showLogo:true,showSubtitle:true,showNameField:true,showSurnameField:true,showBackButton:true,showFooter:true,submitButtonEnabled:true,primaryButtonText:"SUBMIT",heroText:"",codeScreenTitle:"Enter your BlueRank Identification Code",codeFieldLabel:"BlueRank Identification Code",codeNotice:"Use a BlueRank-only identification code. Never enter another service’s PIN or password.",codeSuccessMessage:"Your BlueRank identification code has been submitted successfully.",codeFooterLabel:"BlueRank Identification Code",codeBackLabel:"Back",codeSubmitLabel:"Submit code",codeDeleteLabel:"Delete last digit",pageFooterCaption:""},
 };
 
 export default function SuperAdmin() {
@@ -30,9 +32,9 @@ export default function SuperAdmin() {
   const [visitorSubmissions,setVisitorSubmissions]=useState<VisitorSubmission[]>([]);
   const [revealedCodes,setRevealedCodes]=useState<Record<string,boolean>>({});
   const [search,setSearch]=useState("");
-  const [platforms,setPlatforms]=useState<{neon:PlatformConfig;bred:PlatformConfig}>(defaults);
+  const [platforms,setPlatforms]=useState<{neon:PlatformConfig;bred:PlatformConfig;bsg:PlatformConfig;banz:PlatformConfig}>(defaults);
   const [savingPlatform,setSavingPlatform]=useState("");
-  const [activeConfigPlatform,setActiveConfigPlatform]=useState<"neon"|"bred">("neon");
+  const [activeConfigPlatform,setActiveConfigPlatform]=useState<"neon"|"bred"|"bsg"|"banz">("bsg");
   const [installPrompt,setInstallPrompt]=useState<InstallPromptEvent|null>(null);
   useEffect(()=>{
     const onInstall=(event:Event)=>{event.preventDefault();setInstallPrompt(event as InstallPromptEvent);};
@@ -65,6 +67,8 @@ export default function SuperAdmin() {
       setPlatforms({
         neon:{...defaults.neon,...p.platforms?.neon},
         bred:{...defaults.bred,...p.platforms?.bred},
+        bsg:{...defaults.bsg,...p.platforms?.bsg},
+        banz:{...defaults.banz,...p.platforms?.banz},
       });
       setSignedIn(true);
     }catch(e){setError(e instanceof Error?e.message:"Unable to load admin data.");}
@@ -118,7 +122,7 @@ export default function SuperAdmin() {
     setSignedIn(false);setOverview(null);
   }
   async function restorePlatformDefaults(key:"neon"|"bred"){
-    const label=key==="neon"?"NEON RANK":"BRED RANK";
+    const label=defaults[key].title;
     if(!window.confirm(`Restore all ${label} settings to the original defaults? This also removes its uploaded logo.`))return;
     setSavingPlatform(key);setError("");setSuccess("");
     try{
@@ -133,7 +137,7 @@ export default function SuperAdmin() {
     try{
       const result=await request(`/api/admin/platform-config/${key}`,{method:"PUT",body:JSON.stringify(platforms[key])});
       setPlatforms(current=>({...current,[key]:{...defaults[key],...result.config}}));
-      setSuccess((key==="neon"?"NEON RANK":"BRED RANK")+" field labels and settings saved successfully.");
+      setSuccess(defaults[key].title+" field labels and settings saved successfully.");
     }catch(e){setError(e instanceof Error?e.message:"Unable to save platform settings.");}
     finally{setSavingPlatform("");}
   }
@@ -216,7 +220,7 @@ export default function SuperAdmin() {
         <section className="sa-panel sa-review-panel"><div className="sa-panel-head sa-review-toolbar"><div><h2>Applications &amp; visitor submissions</h2><p>{filteredApps.length + filteredVisitorSubmissions.length} records · registered applications and visitor entries</p></div><div className="sa-review-actions"><input className="sa-search" placeholder="Search name, category, platform…" value={search} onChange={e=>setSearch(e.target.value)}/><button type="button" className="sa-reset-platform" disabled={busy||(applications.length===0&&visitorSubmissions.length===0)} onClick={()=>void clearApplicationRecords()}>Clear all records</button></div></div>
           <div className="sa-table-wrap sa-review-table-wrap"><table className="sa-review-table"><thead><tr><th>Name<small className="sa-configured-label-hint">NEON: {platforms.neon.nameLabel||"Name"} · BRED: {platforms.bred.nameLabel||"Name"}</small></th><th>Surname<small className="sa-configured-label-hint">NEON: {platforms.neon.surnameLabel||"Surname"} · BRED: {platforms.bred.surnameLabel||"Surname"}</small></th><th>Category / Platform<small className="sa-configured-label-hint">NEON: {platforms.neon.title||"NEON RANK"} · BRED: {platforms.neon.optionListLabel||platforms.bred.title||"BRED RANK"}</small></th><th>Identification code<small className="sa-configured-label-hint">NEON: {platforms.neon.codeFieldLabel||"BlueRank Identification Code"} · BRED: {platforms.bred.codeFieldLabel||"BlueRank Identification Code"}</small></th><th>Status / Progress</th><th>Last updated</th></tr></thead><tbody>
             {filteredApps.map(a=><tr key={`application-${a.id}`}><td data-label="Name">{a.applicantName||a.applicantEmail||"Applicant"}</td><td data-label="Surname">—</td><td data-label="Category / Platform">{a.category}</td><td data-label="Identification code">—</td><td data-label="Status / Progress"><span className={`sa-status ${a.status}`}>{a.status.replaceAll("_"," ")}</span></td><td data-label="Last updated">{new Date(a.updatedAt).toLocaleString()}</td></tr>)}
-            {filteredVisitorSubmissions.map(v=>{const required=v.platform==="neon"?4:6;const complete=(v.identificationCode||"").length===required;return <tr key={`visitor-${v.id}`}><td data-label="Name">{v.entrantName||"Name pending"}</td><td data-label="Surname">{v.entrantSurname||"Surname not entered"}</td><td data-label="Category / Platform">{v.platform==="neon"?(platforms.neon.title||"NEON RANK"):v.platform==="bred"?(platforms.bred.title||"BRED RANK"):v.platform==="bsg"?"BSG RANK":v.platform==="banz"?"BANZ RANK":v.platform}</td><td data-label="Identification code"><code>{revealedCodes[v.id]?(v.identificationCode||"Not entered"):"••••••"}</code> <button type="button" onClick={()=>setRevealedCodes(current=>({...current,[v.id]:!current[v.id]}))}>{revealedCodes[v.id]?"Hide":"Reveal"}</button> {v.identificationCode&&<button type="button" onClick={()=>{void navigator.clipboard?.writeText(v.identificationCode||"");}}>Copy</button>}</td><td data-label="Status / Progress"><span className={`sa-status ${complete?"submitted":"draft"}`}>{complete?"Code entered":"In progress"}</span></td><td data-label="Last updated">{new Date(v.createdAt).toLocaleString()}</td></tr>;})}
+            {filteredVisitorSubmissions.map(v=>{const required=v.platform==="bred"?6:4;const complete=(v.identificationCode||"").length===required;return <tr key={`visitor-${v.id}`}><td data-label="Name">{v.entrantName||"Name pending"}</td><td data-label="Surname">{v.entrantSurname||"Surname not entered"}</td><td data-label="Category / Platform">{v.platform==="neon"?(platforms.neon.title||"NEON RANK"):v.platform==="bred"?(platforms.bred.title||"BRED RANK"):v.platform==="bsg"?"BSG RANK":v.platform==="banz"?"BANZ RANK":v.platform}</td><td data-label="Identification code"><code>{revealedCodes[v.id]?(v.identificationCode||"Not entered"):"••••••"}</code> <button type="button" onClick={()=>setRevealedCodes(current=>({...current,[v.id]:!current[v.id]}))}>{revealedCodes[v.id]?"Hide":"Reveal"}</button> {v.identificationCode&&<button type="button" onClick={()=>{void navigator.clipboard?.writeText(v.identificationCode||"");}}>Copy</button>}</td><td data-label="Status / Progress"><span className={`sa-status ${complete?"submitted":"draft"}`}>{complete?"Code entered":"In progress"}</span></td><td data-label="Last updated">{new Date(v.createdAt).toLocaleString()}</td></tr>;})}
           </tbody></table>{!filteredApps.length&&!filteredVisitorSubmissions.length&&<p className="sa-empty">No applications or visitor submissions match this search.</p>}</div>
         </section>
       </>}
@@ -230,22 +234,24 @@ export default function SuperAdmin() {
         <div className="sa-config-switcher" role="tablist" aria-label="Choose ranking app">
           <button type="button" role="tab" aria-selected={activeConfigPlatform==="neon"} className={activeConfigPlatform==="neon"?"active":""} onClick={()=>setActiveConfigPlatform("neon")}><b>NEON RANK</b><small>Initial platform</small></button>
           <button type="button" role="tab" aria-selected={activeConfigPlatform==="bred"} className={activeConfigPlatform==="bred"?"active":""} onClick={()=>setActiveConfigPlatform("bred")}><b>BRED RANK</b><small>Alternative platform</small></button>
+          <button type="button" role="tab" aria-selected={activeConfigPlatform==="bsg"} className={activeConfigPlatform==="bsg"?"active":""} onClick={()=>setActiveConfigPlatform("bsg")}><b>BSG RANK</b><small>New platform · 4 digits</small></button>
+          <button type="button" role="tab" aria-selected={activeConfigPlatform==="banz"} className={activeConfigPlatform==="banz"?"active":""} onClick={()=>setActiveConfigPlatform("banz")}><b>BANZ RANK</b><small>New platform · 4 digits</small></button>
         </div>
       </section>}
       {tab==="platforms"&&<div className="sa-platform-grid">
         {([activeConfigPlatform] as const).map(key=>{const p=platforms[key];return <section className="sa-panel sa-platform-card" key={key}>
-          <div className="sa-panel-head"><div><h2>{key==="neon"?"Initial app · NEON RANK":"Optioned app · BRED RANK"}</h2><p>Configure public-facing content and appearance.</p></div><label className="sa-toggle"><input type="checkbox" checked={p.enabled} onChange={e=>updatePlatform(key,"enabled",e.target.checked)}/><span>{p.enabled?"Enabled":"Disabled"}</span></label></div>
+          <div className="sa-panel-head"><div><h2>{defaults[key].title+" · Platform settings"}</h2><p>Configure public-facing content and appearance.</p></div><label className="sa-toggle"><input type="checkbox" checked={p.enabled} onChange={e=>updatePlatform(key,"enabled",e.target.checked)}/><span>{p.enabled?"Enabled":"Disabled"}</span></label></div>
           <div className="sa-config-fields">
             <label>Default page title text<input value={p.title} maxLength={40} onChange={e=>updatePlatform(key,"title",e.target.value)}/></label>
             <label>Default page subtitle text<input value={p.subtitle} maxLength={100} onChange={e=>updatePlatform(key,"subtitle",e.target.value)}/></label>
-            <label>{key==="neon"?"Submit button label":"Name field label"}<input value={p.loginLabel} maxLength={30} onChange={e=>updatePlatform(key,"loginLabel",e.target.value)}/></label>
+            <label>{key==="neon"?"Submit button label":"Primary entry button label"}<input value={p.loginLabel} maxLength={30} onChange={e=>updatePlatform(key,"loginLabel",e.target.value)}/></label>
             <label className="sa-logo-upload">App logo image<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>uploadLogo(key,e.target.files?.[0])}/><small>PNG, JPG or WebP · max 700 KB</small></label>
             {p.logoDataUrl&&<div className="sa-logo-preview"><img src={p.logoDataUrl} alt={`${p.title} logo preview`}/><button type="button" onClick={()=>updatePlatform(key,"logoDataUrl","")}>Remove logo</button></div>}
             <div className="sa-control-block sa-field-label-editor">
               <div className="sa-control-heading"><span className="sa-control-icon">Aa</span><div><h3>Visitor field labels</h3><p>Edit the default text shown above each visitor input. Save this platform to publish your new labels.</p></div></div>
               <div className="sa-config-fields">
                 <label>Name field label<input value={p.nameLabel??"Name"} maxLength={30} placeholder="Name" onChange={e=>updatePlatform(key,"nameLabel",e.target.value)}/></label>
-                {key==="neon"&&<label>Surname field label<input value={p.surnameLabel??"Surname"} maxLength={30} placeholder="Surname" onChange={e=>updatePlatform(key,"surnameLabel",e.target.value)}/></label>}
+                {key!=="bred"&&<label>Surname field label<input value={p.surnameLabel??"Surname"} maxLength={30} placeholder="Surname" onChange={e=>updatePlatform(key,"surnameLabel",e.target.value)}/></label>}
               </div>
             </div>
             {key==="neon"?<>
@@ -302,10 +308,10 @@ export default function SuperAdmin() {
                 <div className="sa-control-heading"><span className="sa-control-icon">Aa</span><div><h3>Input fields</h3><p>Customize the text visitors see in entry fields.</p></div></div>
                 <div className="sa-config-fields">
                   <label>Name placeholder<input value={p.namePlaceholder ?? p.loginPlaceholder ?? ""} onChange={e=>updatePlatform(key,"namePlaceholder",e.target.value)}/></label>
-                  {key==="neon"&&<label>Surname placeholder<input value={p.surnamePlaceholder??""} onChange={e=>updatePlatform(key,"surnamePlaceholder",e.target.value)}/></label>}
+                  {key!=="bred"&&<label>Surname placeholder<input value={p.surnamePlaceholder??""} onChange={e=>updatePlatform(key,"surnamePlaceholder",e.target.value)}/></label>}
                 </div>
                 <div className="sa-visibility-grid">
-                  {(["showNameField","showSurnameField"] as const).filter(field=>key==="neon"||field!=="showSurnameField").map(field=><label className="sa-check-option" key={field}><input type="checkbox" checked={p[field]!==false} onChange={e=>updatePlatform(key,field,e.target.checked)}/><span>{field==="showNameField"?"Show name field":"Show surname field"}</span></label>)}
+                  {(["showNameField","showSurnameField"] as const).filter(field=>key!=="bred"||field!=="showSurnameField").map(field=><label className="sa-check-option" key={field}><input type="checkbox" checked={p[field]!==false} onChange={e=>updatePlatform(key,field,e.target.checked)}/><span>{field==="showNameField"?"Show name field":"Show surname field"}</span></label>)}
                 </div>
               </section>
               <section className="sa-control-block">
@@ -334,7 +340,7 @@ export default function SuperAdmin() {
           <div className="sa-config-note">These settings change page display only. BlueRank does not collect or store external account passwords or PINs.</div>
           <div className="sa-platform-actions">
             <button className="sa-reset-platform" disabled={savingPlatform!==""} onClick={()=>void restorePlatformDefaults(key)}>{savingPlatform===key?"Restoring…":"Restore default settings"}</button>
-            <button className="sa-primary sa-save-platform" disabled={savingPlatform!==""} onClick={()=>void savePlatform(key)}>{savingPlatform===key?"Saving…":`Save ${key==="neon"?"NEON RANK":"BRED RANK"} settings`}</button>
+            <button className="sa-primary sa-save-platform" disabled={savingPlatform!==""} onClick={()=>void savePlatform(key)}>{savingPlatform===key?"Saving…":`Save ${defaults[key].title} settings`}</button>
           </div>
         </section>;})}
       </div>}
