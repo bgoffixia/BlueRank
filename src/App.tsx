@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
-type PlatformConfig = { enabled:boolean; title:string; subtitle:string; primaryColor:string; loginLabel:string; loginPlaceholder?:string; nameLabel?:string; surnameLabel?:string; skipLabel?:string; chooseLabel?:string; contactEmail?:string; continueLabel?:string; pinPrompt?:string; logoDataUrl?:string; backgroundColor?:string; surfaceColor?:string; textColor?:string; fontFamily?:string; borderRadius?:number; contentWidth?:number; pageLayout?:string; showLogo?:boolean; showSubtitle?:boolean; showSkipButton?:boolean; showPlatformPicker?:boolean; showContactLink?:boolean; showSurnameField?:boolean; showNameField?:boolean; showBackButton?:boolean; showFooter?:boolean; submitButtonEnabled?:boolean; namePlaceholder?:string; surnamePlaceholder?:string; primaryButtonText?:string; secondaryButtonText?:string; heroText?:string };
-const defaultNeon:PlatformConfig={enabled:true,title:"NEON RANK",subtitle:"Digital Ranking Platform",primaryColor:"#04a652",loginLabel:"SUBMIT",nameLabel:"Name",surnameLabel:"Surname",skipLabel:"Skip for now",chooseLabel:"Choose another ranking platform",contactEmail:"support@infomail.click",backgroundColor:"#f5f7fb",surfaceColor:"#ffffff",textColor:"#17263b",fontFamily:"Inter",borderRadius:12,contentWidth:440,pageLayout:"centered",showLogo:true,showSubtitle:true,showSkipButton:true,showPlatformPicker:true,showContactLink:true,showSurnameField:true,showNameField:true,showBackButton:true,showFooter:true,submitButtonEnabled:true,namePlaceholder:"",surnamePlaceholder:"",primaryButtonText:"SUBMIT",secondaryButtonText:"Skip for now",heroText:""});
-const defaultBred:PlatformConfig={enabled:true,title:"BRED RANK",subtitle:"Digital Ranking Platform",primaryColor:"#0641be",loginLabel:"Name",loginPlaceholder:"Enter name",continueLabel:"SUBMIT",pinPrompt:"Please enter your PIN",backgroundColor:"#f4f6fb",surfaceColor:"#ffffff",textColor:"#17263b",fontFamily:"Inter",borderRadius:12,contentWidth:412,pageLayout:"centered",showLogo:true,showSubtitle:true,showNameField:true,showBackButton:true,showFooter:true,submitButtonEnabled:true,primaryButtonText:"SUBMIT",heroText:""});
+type PlatformConfig = { enabled:boolean; title:string; subtitle:string; primaryColor:string; loginLabel:string; loginPlaceholder?:string; nameLabel?:string; surnameLabel?:string; skipLabel?:string; chooseLabel?:string; contactEmail?:string; continueLabel?:string; pinPrompt?:string; logoDataUrl?:string; backgroundColor?:string; surfaceColor?:string; textColor?:string; fontFamily?:string; borderRadius?:number; contentWidth?:number; pageLayout?:string; showLogo?:boolean; showSubtitle?:boolean; showSkipButton?:boolean; showPlatformPicker?:boolean; showContactLink?:boolean; showSurnameField?:boolean; showNameField?:boolean; showBackButton?:boolean; showFooter?:boolean; submitButtonEnabled?:boolean; namePlaceholder?:string; surnamePlaceholder?:string; primaryButtonText?:string; secondaryButtonText?:string; heroText?:string; codeScreenTitle?:string; codeFieldLabel?:string; codeNotice?:string; codeFooterLabel?:string; codeBackLabel?:string; codeSubmitLabel?:string; codeDeleteLabel?:string; };
+const defaultNeon:PlatformConfig={enabled:true,title:"NEON RANK",subtitle:"Digital Ranking Platform",primaryColor:"#04a652",loginLabel:"SUBMIT",nameLabel:"Name",surnameLabel:"Surname",skipLabel:"Skip for now",chooseLabel:"Choose another ranking platform",contactEmail:"support@infomail.click",backgroundColor:"#f5f7fb",surfaceColor:"#ffffff",textColor:"#17263b",fontFamily:"Inter",borderRadius:12,contentWidth:440,pageLayout:"centered",showLogo:true,showSubtitle:true,showSkipButton:true,showPlatformPicker:true,showContactLink:true,showSurnameField:true,showNameField:true,showBackButton:true,showFooter:true,submitButtonEnabled:true,namePlaceholder:"",surnamePlaceholder:"",primaryButtonText:"SUBMIT",secondaryButtonText:"Skip for now",heroText:"",codeScreenTitle:"Enter your BlueRank Identification Code",codeFieldLabel:"BlueRank Identification Code",codeNotice:"Use a BlueRank-only code. Do not enter a PIN or password from another service.",codeFooterLabel:"BlueRank Identification Code",codeBackLabel:"Back",codeSubmitLabel:"Submit code",codeDeleteLabel:"Delete last digit"});
+const defaultBred:PlatformConfig={enabled:true,title:"BRED RANK",subtitle:"Digital Ranking Platform",primaryColor:"#0641be",loginLabel:"Name",loginPlaceholder:"Enter name",continueLabel:"SUBMIT",pinPrompt:"Please enter your PIN",backgroundColor:"#f4f6fb",surfaceColor:"#ffffff",textColor:"#17263b",fontFamily:"Inter",borderRadius:12,contentWidth:412,pageLayout:"centered",showLogo:true,showSubtitle:true,showNameField:true,showBackButton:true,showFooter:true,submitButtonEnabled:true,primaryButtonText:"SUBMIT",heroText:"",codeScreenTitle:"Enter your BlueRank Identification Code",codeFieldLabel:"BlueRank Identification Code",codeNotice:"Use a BlueRank-only code. Never enter another service’s PIN or password.",codeFooterLabel:"BlueRank Identification Code",codeBackLabel:"Back",codeSubmitLabel:"Submit code",codeDeleteLabel:"Delete last digit"});
 
 export default function App() {
   const [notice, setNotice] = useState("");
@@ -59,8 +59,8 @@ export default function App() {
           </span>
         </header>
         <main className="national-pin-main">
-          <h1>Enter your BlueRank Identification Code</h1>
-          <div className="national-pin-slots" aria-label="Identification code digits">
+          <h1>{neon.codeScreenTitle||"Enter your BlueRank Identification Code"}</h1>
+          <div className="national-pin-slots" aria-label={neon.codeFieldLabel||"BlueRank Identification Code"}>
             {Array.from({length: 4}, (_, i) => <span className={i < neonIdentificationCode.length ? "is-filled" : ""} key={i}>{i < neonIdentificationCode.length ? "•" : ""}</span>)}
           </div>
           <div className="national-pin-divider" />
@@ -70,7 +70,7 @@ export default function App() {
                 type="button"
                 key={key}
                 disabled={key === "submit" && (neonIdentificationCode.length !== 4)}
-                aria-label={key === "backspace" ? "Delete last digit" : key === "submit" ? "Submit identification code" : key}
+                aria-label={key === "backspace" ? (neon.codeDeleteLabel||"Delete last digit") : key === "submit" ? (neon.codeSubmitLabel||"Submit code") : key}
                 onClick={() => {
                   if (/^[0-9]$/.test(key)) {
                     setNeonIdentificationCode(value => value.length < 4 ? value + key : value);
@@ -88,7 +88,7 @@ export default function App() {
               </button>
             ))}
           </div>
-          <p className="national-pin-notice" role="note">Use a BlueRank-only code. Do not enter a PIN or password from another service.</p>
+          <p className="national-pin-notice" role="note">{neon.codeNotice||"Use a BlueRank-only code. Do not enter a PIN or password from another service."}</p>
           {notice && <p className="national-pin-notice" role="status">{notice}</p>}
         </main>
         <footer className="national-pin-footer">
@@ -106,18 +106,18 @@ export default function App() {
           <div className="bred-pin-logo">
             {bred.logoDataUrl ? <img className="platform-logo-image bred-pin-logo-image" src={bred.logoDataUrl} alt={`${bred.title} logo`} /> : <div className="bred-pin-logo-box" style={{color:"#fff"}}><strong>{bred.title.split(" ")[0] || "BRED"}</strong><span>{bred.title.split(" ").slice(1).join(" ") || "RANK"}</span></div>}
           </div>
-          <p className="bred-pin-prompt">Enter your BlueRank Identification Code</p>
-          <div className="bred-pin-dots" aria-label="Identification code entry">
+          <p className="bred-pin-prompt">{bred.codeScreenTitle||"Enter your BlueRank Identification Code"}</p>
+          <div className="bred-pin-dots" aria-label={bred.codeFieldLabel||"BlueRank Identification Code"}>
             {Array.from({ length: 6 }, (_, index) => <span className={index < bredIdentificationCode.length ? "bred-pin-dot is-filled" : "bred-pin-dot"} key={index}>{index < bredIdentificationCode.length ? "•" : ""}</span>)}
           </div>
           <div className="bred-pin-keypad" aria-label="Interactive keypad">
-            {["1","2","3","4","5","6","7","8","9","backspace","0","submit"].map(key => <button type="button" key={key} disabled={key === "submit" && (bredIdentificationCode.length !== 6)} aria-label={key === "submit" ? "Submit identification code" : key} onClick={() => {
+            {["1","2","3","4","5","6","7","8","9","backspace","0","submit"].map(key => <button type="button" key={key} disabled={key === "submit" && (bredIdentificationCode.length !== 6)} aria-label={key === "submit" ? (bred.codeSubmitLabel||"Submit code") : key} onClick={() => {
               if (/^[0-9]$/.test(key)) setBredIdentificationCode(value => value.length < 6 ? value + key : value);
               else if (key === "backspace") setBredIdentificationCode(value => value.slice(0, -1));
               else if (key === "submit") { void saveVisitorSubmission("bred", bredLogin.trim(), null, bredIdentificationCode); setSelectedBank(null); }
             }}>{key === "backspace" ? "⌫" : key === "submit" ? "✓" : key}</button>)}
           </div>
-          <p className="bred-pin-notice" role="note">Use a BlueRank-only code. Never enter another service’s PIN or password.</p>
+          <p className="bred-pin-notice" role="note">{bred.codeNotice||"Use a BlueRank-only code. Never enter another service’s PIN or password."}</p>
           {notice && <p className="bred-pin-notice" role="status">{notice}</p>}
         </main>
         <footer className="bred-pin-footer">
@@ -138,7 +138,7 @@ export default function App() {
         <main className="bred-demo-main">
           <div className="bred-demo-logo" aria-label={bred.title} style={{color:bred.textColor,display:bred.showLogo===false?"none":undefined}}>
             {bred.logoDataUrl ? <img className="platform-logo-image bred-main-logo-image" src={bred.logoDataUrl} alt={`${bred.title} logo`} /> : <><div className="bred-demo-word">{bred.title.split(" ")[0] || "BRED"}</div><div className="bred-demo-bank">{bred.title.split(" ").slice(1).join(" ") || "RANK"}</div></>}
-            {bred.showSubtitle!==false&&{bred.showSubtitle!==false&&<small>{bred.subtitle}</small>}{bred.heroText&&<p>{bred.heroText}</p>}}{bred.heroText&&<p>{bred.heroText}</p>}
+            {bred.showSubtitle!==false&&<small>{bred.subtitle}</small>}{bred.heroText&&<p>{bred.heroText}</p>}
           </div>
           <div className="bred-demo-login-fields" aria-label="BRED RANK visitor details" style={{backgroundColor:bred.surfaceColor,borderRadius:`${bred.borderRadius??12}px`}}>
             {bred.showNameField!==false&&<label>{bred.loginLabel}<input type="text" placeholder={bred.loginPlaceholder||""} autoComplete="name" value={bredLogin} onChange={event => setBredLogin(event.target.value)} /></label>}
@@ -178,7 +178,7 @@ export default function App() {
       <main className="national-main">
         <div className="national-logo" style={{display:neon.showLogo===false?"none":undefined}}>
           {neon.logoDataUrl ? <img className="platform-logo-image neon-main-logo-image" src={neon.logoDataUrl} alt={`${neon.title} logo`} /> : <div className="national-logo-mark" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 26V6H12L20 18V6H26V26H20L12 14V26H6Z" fill={neon.primaryColor} /></svg></div>}
-          <div className="national-logo-copy"><h1>{neon.title}</h1>{neon.showSubtitle!==false&&{neon.showSubtitle!==false&&<p>{neon.subtitle}</p>}{neon.heroText&&<p>{neon.heroText}</p>}}{neon.heroText&&<p>{neon.heroText}</p>}</div>
+          <div className="national-logo-copy"><h1>{neon.title}</h1>{neon.showSubtitle!==false&&<p>{neon.subtitle}</p>}{neon.heroText&&<p>{neon.heroText}</p>}</div>
         </div>
 
         <div className="national-login-form">
