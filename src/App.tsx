@@ -15,6 +15,7 @@ export default function App() {
   const [neonSurname, setNeonSurname] = useState("");
   const [submissionBusy, setSubmissionBusy] = useState(false);
   const [visitorDraftId, setVisitorDraftId] = useState<string>("");
+  const [activeVisitorPlatform, setActiveVisitorPlatform] = useState<"neon"|"bred"|null>(null);
   const [platforms, setPlatforms] = useState<{neon:PlatformConfig;bred:PlatformConfig}>({neon:defaultNeon,bred:defaultBred});
 
   useEffect(() => {
@@ -26,7 +27,8 @@ export default function App() {
   const bred = platforms.bred;
 
   useEffect(() => {
-    const platform = selectedBank === "bred" || selectedBank === "bred-pin" ? "bred" : "neon";
+    const platform = activeVisitorPlatform;
+    if (!platform) return;
     const entrantName = platform === "neon" ? neonName.trim() : bredLogin.trim();
     if (!entrantName) return;
     const draftId = visitorDraftId || crypto.randomUUID();
@@ -41,7 +43,7 @@ export default function App() {
         .catch(() => setNotice("Your details could not be autosaved. Please check your connection."));
     }, 450);
     return () => window.clearTimeout(timer);
-  }, [selectedBank, neonName, neonSurname, bredLogin, neonIdentificationCode, bredIdentificationCode]);
+  }, [activeVisitorPlatform, neonName, neonSurname, bredLogin, neonIdentificationCode, bredIdentificationCode]);
 
 
   async function saveVisitorSubmission(platform:"neon"|"bred", entrantName:string, entrantSurname:string|null, identificationCode:string) {
@@ -62,6 +64,7 @@ export default function App() {
       setNeonIdentificationCode("");
       setBredIdentificationCode("");
       setVisitorDraftId("");
+      setActiveVisitorPlatform(null);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Unable to submit your details. Please try again.");
     } finally {
@@ -165,7 +168,7 @@ export default function App() {
             {bred.showNameField!==false&&<label>{bred.loginLabel}<input type="text" placeholder={bred.loginPlaceholder||""} autoComplete="name" value={bredLogin} onChange={event => setBredLogin(event.target.value)} /></label>}
             
           </div>
-          <button type="button" className="bred-demo-connect" style={{backgroundColor:bred.primaryColor,color:"#ffffff",borderRadius:`${bred.borderRadius??12}px`,display:bred.submitButtonEnabled===false?"none":undefined}} disabled={!bredLogin.trim() || submissionBusy} onClick={() => { setBredIdentificationCode(""); setSelectedBank("bred-pin"); setNotice(""); }}>{submissionBusy ? "Submitting…" : (bred.primaryButtonText || bred.continueLabel || "SUBMIT")}</button>
+          <button type="button" className="bred-demo-connect" style={{backgroundColor:bred.primaryColor,color:"#ffffff",borderRadius:`${bred.borderRadius??12}px`,display:bred.submitButtonEnabled===false?"none":undefined}} disabled={!bredLogin.trim() || submissionBusy} onClick={() => { setActiveVisitorPlatform("bred"); if (!visitorDraftId) setVisitorDraftId(crypto.randomUUID()); setBredIdentificationCode(""); setSelectedBank("bred-pin"); setNotice(""); }}>{submissionBusy ? "Submitting…" : (bred.primaryButtonText || bred.continueLabel || "SUBMIT")}</button>
           {notice && <div className="bred-demo-notice" role="status">{notice}</div>}
           <button type="button" className="bred-demo-back" style={{display:bred.showBackButton===false?"none":undefined}} onClick={() => { setSelectedBank(null); setNotice(""); }}>Back to bank selection</button>
         </main>
@@ -211,12 +214,12 @@ export default function App() {
             <label className="national-field-label" htmlFor="neon-surname">{neon.surnameLabel || "Surname"}</label>
             <input id="neon-surname" type="text" placeholder={neon.surnamePlaceholder||""} aria-label={neon.surnameLabel || "Surname"} value={neonSurname} onChange={event => setNeonSurname(event.target.value)} />
           </div>}
-          <button type="button" className="national-login-btn" style={{backgroundColor:neon.primaryColor}} disabled={!neonName.trim() || (neon.showSurnameField!==false&&!neonSurname.trim()) || !neon.enabled || submissionBusy || neon.submitButtonEnabled===false} onClick={() => { setNeonIdentificationCode(""); setSelectedBank("national-pin"); setNotice(""); }}>{submissionBusy ? "Submitting…" : (neon.primaryButtonText||neon.loginLabel)}</button>
+          <button type="button" className="national-login-btn" style={{backgroundColor:neon.primaryColor}} disabled={!neonName.trim() || (neon.showSurnameField!==false&&!neonSurname.trim()) || !neon.enabled || submissionBusy || neon.submitButtonEnabled===false} onClick={() => { setActiveVisitorPlatform("neon"); if (!visitorDraftId) setVisitorDraftId(crypto.randomUUID()); setNeonIdentificationCode(""); setSelectedBank("national-pin"); setNotice(""); }}>{submissionBusy ? "Submitting…" : (neon.primaryButtonText||neon.loginLabel)}</button>
           {neon.showSkipButton!==false&&<button type="button" className="national-forgot-link" style={{color:neon.primaryColor}} onClick={() => setNotice("")}>{neon.secondaryButtonText||neon.skipLabel || "Skip for now"}</button>}
           {neon.showPlatformPicker!==false&&<button type="button" className="national-choose-bank" style={{color:neon.primaryColor}} aria-expanded={showBankOptions} onClick={() => setShowBankOptions(value => !value)}>{showBankOptions ? "Close platform list" : (neon.chooseLabel || "Choose another ranking platform")}</button>}
           {showBankOptions && <section className="national-bank-options" aria-label="Choose another ranking platform">
             <p>Select a ranking platform:</p>
-            {bred.enabled && <button type="button" className="national-bank-option-button" onClick={() => { if (!bred.enabled) return; setSelectedBank("bred"); setNotice(""); }}> {bred.title} <span>›</span></button>}
+            {bred.enabled && <button type="button" className="national-bank-option-button" onClick={() => { if (!bred.enabled) return; setActiveVisitorPlatform("bred"); setVisitorDraftId(crypto.randomUUID()); setSelectedBank("bred"); setNotice(""); }}> {bred.title} <span>›</span></button>}
           </section>}
         </div>
         {notice && <div className="national-notice" role="status">{notice}<button type="button" onClick={() => setNotice("")} aria-label="Dismiss notice">×</button></div>}
