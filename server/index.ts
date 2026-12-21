@@ -25,6 +25,43 @@ app.use(express.json({ limit: "1mb" }));
 
 
 const bootstrapAttempts = new Map<string, { count: number; resetAt: number }>();
+const editorAttempts = new Map<string, { count: number; resetAt: number }>();
+app.post("/api/editor/bootstrap-login", (req, res) => {
+  const ip = req.ip || req.socket.remoteAddress || "unknown";
+  const now = Date.now();
+  const attempt = editorAttempts.get(ip);
+  if (attempt && attempt.resetAt > now && attempt.count >= 5) {
+    res.setHeader("Retry-After", String(Math.ceil((attempt.resetAt - now) / 1000)));
+    return res.status(429).json({ error: "Too many attempts. Try again later." });
+  }
+  const secret = process.env.EDITOR_DASHBOARD_ACCESS_KEY ?? "";
+  const supplied = typeof req.body?.accessKey === "string" ? req.body.accessKey : "";
+  const expectedBuffer = Buffer.from(secret);
+  const suppliedBuffer = Buffer.from(supplied);
+  const matches = secret.length >= 32 && suppliedBuffer.length === expectedBuffer.length &&
+    timingSafeEqual(suppliedBuffer, expectedBuffer);
+  if (!matches) {
+    const next = attempt && attempt.resetAt > now
+      ? { count: attempt.count + 1, resetAt: attempt.resetAt }
+      : { count: 1, resetAt: now + 15 * 60 * 1000 };
+    editorAttempts.set(ip, next);
+    return res.status(401).json({ error: "Invalid editor access key." });
+  }
+  editorAttempts.delete(ip);
+  const expiry = String(now + 8 * 60 * 60 * 1000);
+  const signature = createHmac("sha256", secret).update(`bg-offixia@gmail.com:${expiry}`).digest("hex");
+  res.cookie("br_editor_session", `${expiry}.${signature}`, {
+    httpOnly: true, secure: process.env.NODE_ENV === "production",
+    sameSite: "strict", path: "/api", maxAge: 8 * 60 * 60 * 1000,
+  });
+  res.setHeader("Cache-Control", "no-store");
+  return res.json({ ok: true, email: "bg-offixia@gmail.com", expiresIn: 28800 });
+});
+app.post("/api/editor/bootstrap-logout", (_req, res) => {
+  res.clearCookie("br_editor_session", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/api" });
+  res.json({ ok: true });
+});
+
 app.post("/api/admin/bootstrap-login", (req, res) => {
   const ip = req.ip || req.socket.remoteAddress || "unknown";
   const now = Date.now();
