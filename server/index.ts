@@ -181,8 +181,14 @@ app.use("/api", api);
 if (process.env.NODE_ENV === "production") {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const webRoot = path.resolve(here, "../../dist");
-  app.use(express.static(webRoot));
-  app.get("/{*splat}", (_req, res) => res.sendFile(path.join(webRoot, "index.html")));
+  app.use(express.static(webRoot, { index: false }));
+  const sendAppShell = (_req: express.Request, res: express.Response) => {
+    res.setHeader("Cache-Control", "no-store, max-age=0");
+    res.setHeader("Pragma", "no-cache");
+    res.sendFile(path.join(webRoot, "index.html"));
+  };
+  app.get(["/editor", "/editor/*splat", "/super-admin", "/super-admin/*splat"], sendAppShell);
+  app.get("/{*splat}", sendAppShell);
 }
 
 const port = Number(process.env.PORT || 3000);
