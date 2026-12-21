@@ -844,3 +844,22 @@ body:has(.national-pin-screen){background:#0b1411}
 .national-bank-options-grid .national-option-bred-fallback{flex-direction:column;gap:2px;background:transparent;border:0;box-shadow:none;color:var(--platform-card-text,#fff);font-weight:850;line-height:1}
 .national-bank-options-grid .national-option-bred-fallback>span{font-size:12px;letter-spacing:.08em}
 .national-bank-options-grid .national-option-bred-fallback>small{display:block!important;font-size:7px;letter-spacing:.12em;color:inherit;opacity:.9}
+
+
+/* White platform-switch control and more compact submit actions. */
+.national-choose-bank{
+  background:#fff!important;
+  color:#064b2e!important;
+  border:1px solid #fff!important;
+  text-shadow:none!important;
+}
+.national-choose-bank:hover{
+  background:#f1f5f2!important;
+}
+.national-login-btn{
+  min-height:42px!important;
+  padding:9px 14px!important;
+}
+.bred-demo-connect{
+  padding:10px 18px!important;
+}
