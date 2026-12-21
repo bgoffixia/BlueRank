@@ -301,7 +301,7 @@ api.get("/admin/platform-config", async (req, res) => {
 
 api.put("/admin/platform-config/:platform", async (req, res) => {
   if (!(await requireSuperAdmin(req.user!.id))) return res.status(403).json({ error: "Super administrator access required." });
-  if (req.params.platform !== "neon" && req.params.platform !== "bred") return res.status(404).json({ error: "Unknown ranking platform." });
+  if (!["neon","bred","bsg","banz"].includes(req.params.platform)) return res.status(404).json({ error: "Unknown ranking platform." });
   const parsed = platformConfigSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Check the platform settings. Use a valid six-digit hex colour and valid contact email." });
   const config = Object.fromEntries(Object.entries(parsed.data).filter(([, value]) => value !== undefined));
