@@ -8,7 +8,7 @@ if (!authBaseUrl) {
 }
 
 const jwks = createRemoteJWKSet(
-  new URL(`${authBaseUrl.replace(/\/$/, "")}/.well-known/jwks.json`),
+  new URL(`${authBaseUrl.replace(/\\/$/, "")}/.well-known/jwks.json`),
 );
 
 export type BlueRankUser = {
@@ -25,49 +25,78 @@ declare global {
   }
 }
 
-function hasEditorBootstrapSession(req: Request) {
-  if (!req.path.startsWith("/editor/")) return false;
-  const secret = process.env.EDITOR_DASHBOARD_ACCESS_KEY ?? "";
+function readSignedBootstrapCookie(
+  req: Request,
+  cookieName: string,
+  secretVariable: string,
+  identity: string,
+  allowedPath: string,
+): boolean {
+  if (req.path !== allowedPath && !req.path.startsWith(`${allowedPath}/`)) return false;
+
+  const secret = process.env[secretVariable] ?? "";
   if (secret.length < 32) return false;
-  const cookie = (req.headers.cookie ?? "").split(";").map(part => part.trim())
-    .find(part => part.startsWith("br_editor_session="))?.slice("br_editor_session=".length);
+
+  const prefix = `${cookieName}=`;
+  const cookie = (req.headers.cookie ?? "")
+    .split(";")
+    .map(part => part.trim())
+    .find(part => part.startsWith(prefix))
+    ?.slice(prefix.length);
+
   if (!cookie) return false;
-  const [expiryText, signature] = cookie.split(".");
+  const parts = cookie.split(".");
+  if (parts.length !== 2) return false;
+
+  const [expiryText, signature] = parts;
+  if (!/^\\d{13}$/.test(expiryText) || !/^[a-f0-9]{64}$/i.test(signature)) return false;
+
   const expiry = Number(expiryText);
-  if (!Number.isSafeInteger(expiry) || expiry <= Date.now() || expiry > Date.now() + 8 * 60 * 60 * 1000 || !signature) return false;
-  const expected = createHmac("sha256", secret).update(`bg-offixia@gmail.com:${expiryText}`).digest("hex");
-  const actualBuffer = Buffer.from(signature, "hex");
-  const expectedBuffer = Buffer.from(expected, "hex");
-  return actualBuffer.length === expectedBuffer.length && timingSafeEqual(actualBuffer, expectedBuffer);
+  const now = Date.now();
+  if (!Number.isSafeInteger(expiry) || expiry <= now || expiry > now + 8 * 60 * 60 * 1000) return false;
+
+  const expected = createHmac("sha256", secret)
+    .update(`${identity}:${expiryText}`)
+    .digest();
+  const actual = Buffer.from(signature, "hex");
+
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
+}
+
+function hasEditorBootstrapSession(req: Request) {
+  return readSignedBootstrapCookie(
+    req,
+    "br_editor_session",
+    "EDITOR_DASHBOARD_ACCESS_KEY",
+    "bg-offixia@gmail.com",
+    "/editor",
+  );
 }
 
 function hasAdminBootstrapSession(req: Request) {
-  if (!req.path.startsWith("/admin/")) return false;
-  const secret = process.env.ADMIN_DASHBOARD_ACCESS_KEY ?? "";
-  if (secret.length < 32) return false;
-  const cookie = (req.headers.cookie ?? "").split(";").map(part => part.trim())
-    .find(part => part.startsWith("br_admin_session="))?.slice("br_admin_session=".length);
-  if (!cookie) return false;
-  const [expiryText, signature] = cookie.split(".");
-  const expiry = Number(expiryText);
-  if (!Number.isSafeInteger(expiry) || expiry <= Date.now() || expiry > Date.now() + 8 * 60 * 60 * 1000 || !signature) return false;
-  const email = "offixiatoolz@gmail.com";
-  const expected = createHmac("sha256", secret).update(`${email}:${expiryText}`).digest("hex");
-  const actualBuffer = Buffer.from(signature, "hex");
-  const expectedBuffer = Buffer.from(expected, "hex");
-  return actualBuffer.length === expectedBuffer.length && timingSafeEqual(actualBuffer, expectedBuffer);
+  return readSignedBootstrapCookie(
+    req,
+    "br_admin_session",
+    "ADMIN_DASHBOARD_ACCESS_KEY",
+    "offixiatoolz@gmail.com",
+    "/admin",
+  );
 }
 
 export async function requireUser(req: Request, res: Response, next: NextFunction) {
   const header = req.header("authorization");
   const token = header?.startsWith("Bearer ") ? header.slice(7) : "";
+
   if (!token && hasEditorBootstrapSession(req)) {
     req.user = { id: "editor-bootstrap:bg-offixia@gmail.com", email: "bg-offixia@gmail.com" };
     return next();
-  }\n  if (!token && hasAdminBootstrapSession(req)) {
+  }
+
+  if (!token && hasAdminBootstrapSession(req)) {
     req.user = { id: "admin-bootstrap:offixiatoolz@gmail.com", email: "offixiatoolz@gmail.com" };
     return next();
   }
+
   if (!token) return res.status(401).json({ error: "Sign in to continue." });
 
   try {
@@ -84,7 +113,7 @@ export async function requireUser(req: Request, res: Response, next: NextFunctio
       email,
       name: typeof payload.name === "string" ? payload.name : undefined,
     };
-    next();
+    return next();
   } catch {
     return res.status(401).json({ error: "Your session is invalid or expired. Please sign in again." });
   }
