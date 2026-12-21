@@ -198,6 +198,26 @@ api.get("/admin/overview", async (req, res) => {
   });
 });
 
+api.delete("/admin/applications", async (req, res) => {
+  if (!(await requireSuperAdmin(req.user!.id))) return res.status(403).json({ error: "Super administrator access required." });
+  if (req.body?.confirmation !== "CLEAR_APPLICATIONS") return res.status(400).json({ error: "Explicit application-clear confirmation is required." });
+  try {
+    const deletedCount = await db.transaction(async tx => {
+      const rows = await tx.select({ id: applications.id }).from(applications);
+      if (rows.length === 0) return 0;
+      // Preserve support conversations while removing their links to deleted applications.
+      await tx.update(supportMessages).set({ applicationId: null });
+      await tx.delete(applicationEvents);
+      await tx.delete(applications);
+      return rows.length;
+    });
+    res.setHeader("Cache-Control", "no-store");
+    return res.json({ ok: true, deletedCount });
+  } catch {
+    return res.status(500).json({ error: "Unable to clear application records. No changes were confirmed." });
+  }
+});
+
 api.get("/admin/applications", async (req, res) => {
   if (!(await requireSuperAdmin(req.user!.id))) return res.status(403).json({ error: "Super administrator access required." });
   const rows = await db.select({
