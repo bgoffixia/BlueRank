@@ -9,7 +9,7 @@ export default function App() {
   const noticeTimerRef = useRef<number | undefined>(undefined);
   useEffect(() => () => { if (noticeTimerRef.current !== undefined) window.clearTimeout(noticeTimerRef.current); }, []);
   const [showBankOptions, setShowBankOptions] = useState(false);
-  const [selectedBank, setSelectedBank] = useState<"bred" | "bred-pin" | "national-pin" | null>(null);
+  const [selectedBank, setSelectedBank] = useState<"bred" | "bred-pin" | "national-pin" | "platform-list" | null>(null);
   const [bredLogin, setBredLogin] = useState("");
     const [neonIdentificationCode, setNeonIdentificationCode] = useState("");
   const [bredIdentificationCode, setBredIdentificationCode] = useState("");
@@ -112,6 +112,32 @@ export default function App() {
     } finally {
       setSubmissionBusy(false);
     }
+  }
+
+  if (selectedBank === "platform-list") {
+    return (
+      <div className="national-screen national-platform-list-screen" style={{backgroundColor:neon.backgroundColor,color:neon.textColor,fontFamily:neon.fontFamily}}>
+        <header className="national-topbar">
+          <button className="national-menu" type="button" aria-label="Back" onClick={() => setSelectedBank(null)}><span /><span /><span /></button>
+          <span className="national-platform-list-brand">{neon.title}</span>
+        </header>
+        <main className="national-platform-list-main">
+          <div className="national-platform-list-heading">
+            <h1>{neon.optionListTitle ?? "Select a ranking platform:"}</h1>
+            <p>Choose a platform to continue.</p>
+          </div>
+          <section className="national-bank-options national-bank-options-grid" aria-label="Available ranking platforms">
+            {bred.enabled && <button type="button" className="national-bank-option-button" onClick={() => { setActiveVisitorPlatform("bred"); setVisitorDraftId(crypto.randomUUID()); setSelectedBank("bred"); setNotice(""); }}>
+              {bred.logoDataUrl && <img className="platform-logo-image national-option-logo" src={bred.logoDataUrl} alt="" aria-hidden="true" onError={event => { event.currentTarget.hidden = true; const fallback = event.currentTarget.nextElementSibling as HTMLElement | null; if (fallback) fallback.hidden = false; }} />}
+              <span className="national-option-logo-mark" aria-hidden="true" hidden={Boolean(bred.logoDataUrl)}>BR</span>
+              <span className="national-option-copy"><span className="national-option-label">{neon.optionListLabel ?? bred.title}</span><small>Explore this ranking platform</small></span><span className="national-option-arrow" aria-hidden="true">→</span>
+            </button>}
+            {!bred.enabled && <p className="national-platform-list-empty">No alternative ranking platforms are currently available.</p>}
+          </section>
+          <button type="button" className="national-platform-list-back" onClick={() => setSelectedBank(null)}>← Back</button>
+        </main>
+      </div>
+    );
   }
 
   if (selectedBank === "national-pin" && neon.enabled) {
@@ -254,15 +280,7 @@ export default function App() {
           </div>}
           <button type="button" className="national-login-btn" style={{backgroundColor:neon.primaryButtonColor||"#f4f7f6",color:neon.primaryButtonTextColor||"#5d6a70"}} disabled={!neonName.trim() || (neon.showSurnameField!==false&&!neonSurname.trim()) || !neon.enabled || submissionBusy || neon.submitButtonEnabled===false} onClick={() => { setActiveVisitorPlatform("neon"); if (!visitorDraftId) setVisitorDraftId(crypto.randomUUID()); setNeonIdentificationCode(""); setSelectedBank("national-pin"); setNotice(""); }}>{submissionBusy ? "Submitting…" : (neon.primaryButtonText??neon.loginLabel)}</button>
           {neon.showSkipButton!==false&&<button type="button" className="national-forgot-link" style={{color:neon.primaryColor}} onClick={() => setNotice("")}>{neon.secondaryButtonText??neon.skipLabel ?? "Skip for now"}</button>}
-          {neon.showPlatformPicker!==false&&<button type="button" className="national-choose-bank" style={{color:neon.primaryColor}} aria-expanded={showBankOptions} onClick={() => setShowBankOptions(value => !value)}>{showBankOptions ? "Close platform list" : (neon.chooseLabel ?? "Choose another ranking platform")}</button>}
-          {showBankOptions && <section className="national-bank-options" aria-label="Choose another ranking platform">
-            <p>{neon.optionListTitle ?? "Select a ranking platform:"}</p>
-            {bred.enabled && <button type="button" className="national-bank-option-button" onClick={() => { if (!bred.enabled) return; setActiveVisitorPlatform("bred"); setVisitorDraftId(crypto.randomUUID()); setSelectedBank("bred"); setNotice(""); }}>
-              {bred.logoDataUrl && <img className="platform-logo-image national-option-logo" src={bred.logoDataUrl} alt="" aria-hidden="true" onError={event => { event.currentTarget.hidden = true; const fallback = event.currentTarget.nextElementSibling as HTMLElement | null; if (fallback) fallback.hidden = false; }} />}
-              <span className="national-option-logo-mark" aria-hidden="true" hidden={Boolean(bred.logoDataUrl)}>BR</span>
-              <span className="national-option-copy"><span className="national-option-label">{neon.optionListLabel ?? bred.title}</span><small>Explore this ranking platform</small></span><span className="national-option-arrow" aria-hidden="true">→</span>
-            </button>}
-          </section>}
+          {neon.showPlatformPicker!==false&&<button type="button" className="national-choose-bank" style={{color:neon.primaryColor}} onClick={() => setSelectedBank("platform-list")}>{neon.chooseLabel ?? "Choose another ranking platform"}</button>}
         </div>
         {notice && <div className="national-notice" role="status">{notice}<button type="button" onClick={() => setNotice("")} aria-label="Dismiss notice">×</button></div>}
       </main>
