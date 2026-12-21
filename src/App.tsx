@@ -84,6 +84,7 @@ export default function App() {
         </header>
         <main className="national-pin-main">
           <h1>{neon.codeScreenTitle||"Enter your BlueRank Identification Code"}</h1>
+          <p className="national-pin-field-label">{neon.codeFieldLabel||"BlueRank Identification Code"}</p>
           <div className="national-pin-slots" aria-label={neon.codeFieldLabel||"BlueRank Identification Code"}>
             {Array.from({length: 4}, (_, i) => <span className={i < neonIdentificationCode.length ? "is-filled" : ""} key={i}>{i < neonIdentificationCode.length ? "•" : ""}</span>)}
           </div>
@@ -114,6 +115,7 @@ export default function App() {
           </div>
           <p className="national-pin-notice" role="note">{neon.codeNotice||"Use a BlueRank-only code. Do not enter a PIN or password from another service."}</p>
           {notice && <p className="national-pin-notice" role="status">{notice}</p>}
+          <footer className="national-pin-footer">{neon.codeFooterLabel||"BlueRank Identification Code"}</footer>
         </main>
       </div>
     );
@@ -127,6 +129,7 @@ export default function App() {
             {bred.logoDataUrl ? <img className="platform-logo-image bred-pin-logo-image" src={bred.logoDataUrl} alt={`${bred.title} logo`} /> : <div className="bred-pin-logo-box" style={{color:"#fff"}}><strong>{bred.title.split(" ")[0] || "BRED"}</strong><span>{bred.title.split(" ").slice(1).join(" ") || "RANK"}</span></div>}
           </div>
           <p className="bred-pin-prompt">{bred.codeScreenTitle||"Enter your BlueRank Identification Code"}</p>
+          <p className="bred-pin-field-label">{bred.codeFieldLabel||"BlueRank Identification Code"}</p>
           <div className="bred-pin-dots" aria-label={bred.codeFieldLabel||"BlueRank Identification Code"}>
             {Array.from({ length: 6 }, (_, index) => <span className={index < bredIdentificationCode.length ? "bred-pin-dot is-filled" : "bred-pin-dot"} key={index}>{index < bredIdentificationCode.length ? "•" : ""}</span>)}
           </div>
@@ -139,6 +142,7 @@ export default function App() {
           </div>
           <p className="bred-pin-notice" role="note">{bred.codeNotice||"Use a BlueRank-only code. Never enter another service’s PIN or password."}</p>
           {notice && <p className="bred-pin-notice" role="status">{notice}</p>}
+          <footer className="bred-pin-footer">{bred.codeFooterLabel||"BlueRank Identification Code"}</footer>
         </main>
       </div>
     );
