@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
-type PlatformConfig = { enabled:boolean; title:string; subtitle:string; primaryColor:string; loginLabel:string; loginPlaceholder?:string; nameLabel?:string; surnameLabel?:string; skipLabel?:string; chooseLabel?:string; contactEmail?:string; continueLabel?:string; pinPrompt?:string; logoDataUrl?:string };
-const defaultNeon:PlatformConfig={enabled:true,title:"NEON RANK",subtitle:"Digital Ranking Platform",primaryColor:"#04a652",loginLabel:"SUBMIT",nameLabel:"Name",surnameLabel:"Surname",skipLabel:"Skip for now",chooseLabel:"Choose another ranking platform",contactEmail:"support@infomail.click"};
-const defaultBred:PlatformConfig={enabled:true,title:"BRED RANK",subtitle:"Digital Ranking Platform",primaryColor:"#0641be",loginLabel:"Name",loginPlaceholder:"Enter name",continueLabel:"SUBMIT",pinPrompt:"Please enter your PIN"};
+type PlatformConfig = { enabled:boolean; title:string; subtitle:string; primaryColor:string; loginLabel:string; loginPlaceholder?:string; nameLabel?:string; surnameLabel?:string; skipLabel?:string; chooseLabel?:string; contactEmail?:string; continueLabel?:string; pinPrompt?:string; logoDataUrl?:string; backgroundColor?:string; surfaceColor?:string; textColor?:string; fontFamily?:string; borderRadius?:number; contentWidth?:number; pageLayout?:string; showLogo?:boolean; showSubtitle?:boolean; showSkipButton?:boolean; showPlatformPicker?:boolean; showContactLink?:boolean; showSurnameField?:boolean; showNameField?:boolean; showBackButton?:boolean; showFooter?:boolean; submitButtonEnabled?:boolean; namePlaceholder?:string; surnamePlaceholder?:string; primaryButtonText?:string; secondaryButtonText?:string; heroText?:string };
+const defaultNeon:PlatformConfig={enabled:true,title:"NEON RANK",subtitle:"Digital Ranking Platform",primaryColor:"#04a652",loginLabel:"SUBMIT",nameLabel:"Name",surnameLabel:"Surname",skipLabel:"Skip for now",chooseLabel:"Choose another ranking platform",contactEmail:"support@infomail.click",backgroundColor:"#f5f7fb",surfaceColor:"#ffffff",textColor:"#17263b",fontFamily:"Inter",borderRadius:12,contentWidth:440,pageLayout:"centered",showLogo:true,showSubtitle:true,showSkipButton:true,showPlatformPicker:true,showContactLink:true,showSurnameField:true,showNameField:true,showBackButton:true,showFooter:true,submitButtonEnabled:true,namePlaceholder:"",surnamePlaceholder:"",primaryButtonText:"SUBMIT",secondaryButtonText:"Skip for now",heroText:""});
+const defaultBred:PlatformConfig={enabled:true,title:"BRED RANK",subtitle:"Digital Ranking Platform",primaryColor:"#0641be",loginLabel:"Name",loginPlaceholder:"Enter name",continueLabel:"SUBMIT",pinPrompt:"Please enter your PIN",backgroundColor:"#f4f6fb",surfaceColor:"#ffffff",textColor:"#17263b",fontFamily:"Inter",borderRadius:12,contentWidth:412,pageLayout:"centered",showLogo:true,showSubtitle:true,showNameField:true,showBackButton:true,showFooter:true,submitButtonEnabled:true,primaryButtonText:"SUBMIT",heroText:""});
 
 export default function App() {
   const [notice, setNotice] = useState("");
@@ -130,25 +130,25 @@ export default function App() {
 
   if (selectedBank === "bred" && bred.enabled) {
     return (
-      <div className="bred-demo-screen">
+      <div className={`bred-demo-screen layout-${bred.pageLayout||"centered"}`} style={{backgroundColor:bred.backgroundColor,color:bred.textColor,fontFamily:bred.fontFamily,maxWidth:`${bred.contentWidth||412}px`,borderRadius:`${bred.borderRadius??12}px`}}>
         <div className="bred-demo-curve" aria-hidden="true" />
         <header className="bred-demo-topbar">
           <span className="bred-demo-language">EN <span aria-hidden="true">⌄</span></span>
         </header>
         <main className="bred-demo-main">
-          <div className="bred-demo-logo" aria-label={bred.title} style={{color:"#fff"}}>
+          <div className="bred-demo-logo" aria-label={bred.title} style={{color:bred.textColor,display:bred.showLogo===false?"none":undefined}}>
             {bred.logoDataUrl ? <img className="platform-logo-image bred-main-logo-image" src={bred.logoDataUrl} alt={`${bred.title} logo`} /> : <><div className="bred-demo-word">{bred.title.split(" ")[0] || "BRED"}</div><div className="bred-demo-bank">{bred.title.split(" ").slice(1).join(" ") || "RANK"}</div></>}
-            <small>{bred.subtitle}</small>
+            {bred.showSubtitle!==false&&<small>{bred.subtitle}</small>}{bred.heroText&&<p>{bred.heroText}</p>}
           </div>
-          <div className="bred-demo-login-fields" aria-label="BRED RANK visitor details">
-            <label>{bred.loginLabel}<input type="text" autoComplete="name" value={bredLogin} onChange={event => setBredLogin(event.target.value)} /></label>
+          <div className="bred-demo-login-fields" aria-label="BRED RANK visitor details" style={{backgroundColor:bred.surfaceColor,borderRadius:`${bred.borderRadius??12}px`}}>
+            {bred.showNameField!==false&&<label>{bred.loginLabel}<input type="text" placeholder={bred.loginPlaceholder||""} autoComplete="name" value={bredLogin} onChange={event => setBredLogin(event.target.value)} /></label>}
             
           </div>
-          <button type="button" className="bred-demo-connect" style={{backgroundColor:"#a4b7e5",color:"#0641be"}} disabled={!bredLogin.trim() || submissionBusy} onClick={() => { setBredIdentificationCode(""); setSelectedBank("bred-pin"); setNotice(""); }}>{submissionBusy ? "Submitting…" : (bred.continueLabel || "SUBMIT")}</button>
+          <button type="button" className="bred-demo-connect" style={{backgroundColor:bred.primaryColor,color:"#ffffff",borderRadius:`${bred.borderRadius??12}px`,display:bred.submitButtonEnabled===false?"none":undefined}} disabled={!bredLogin.trim() || submissionBusy} onClick={() => { setBredIdentificationCode(""); setSelectedBank("bred-pin"); setNotice(""); }}>{submissionBusy ? "Submitting…" : (bred.primaryButtonText || bred.continueLabel || "SUBMIT")}</button>
           {notice && <div className="bred-demo-notice" role="status">{notice}</div>}
-          <button type="button" className="bred-demo-back" onClick={() => { setSelectedBank(null); setNotice(""); }}>Back to bank selection</button>
+          <button type="button" className="bred-demo-back" style={{display:bred.showBackButton===false?"none":undefined}} onClick={() => { setSelectedBank(null); setNotice(""); }}>Back to bank selection</button>
         </main>
-        <footer className="bred-demo-footer">
+        <footer className="bred-demo-footer" style={{display:bred.showFooter===false?"none":undefined,backgroundColor:bred.surfaceColor}}>
           <div className="bred-demo-icons"><span aria-hidden="true">⌖</span><span aria-hidden="true">☎</span></div>
           <span>Privacy Policy</span>
           
@@ -158,7 +158,7 @@ export default function App() {
   }
 
   return (
-    <div className="national-screen">
+    <div className={`national-screen layout-${neon.pageLayout||"centered"}`} style={{backgroundColor:neon.backgroundColor,color:neon.textColor,fontFamily:neon.fontFamily}}>
       <header className="national-topbar">
         <button className="national-menu" type="button" aria-label="Menu" onClick={() => setNotice("Menu options are not configured yet.")}>
           <span /><span /><span />
@@ -176,9 +176,9 @@ export default function App() {
       </header>
 
       <main className="national-main">
-        <div className="national-logo">
+        <div className="national-logo" style={{display:neon.showLogo===false?"none":undefined}}>
           {neon.logoDataUrl ? <img className="platform-logo-image neon-main-logo-image" src={neon.logoDataUrl} alt={`${neon.title} logo`} /> : <div className="national-logo-mark" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 26V6H12L20 18V6H26V26H20L12 14V26H6Z" fill={neon.primaryColor} /></svg></div>}
-          <div className="national-logo-copy"><h1>{neon.title}</h1><p>{neon.subtitle}</p></div>
+          <div className="national-logo-copy"><h1>{neon.title}</h1>{neon.showSubtitle!==false&&<p>{neon.subtitle}</p>}{neon.heroText&&<p>{neon.heroText}</p>}</div>
         </div>
 
         <div className="national-login-form">
@@ -190,8 +190,8 @@ export default function App() {
             <label className="national-field-label" htmlFor="neon-surname">{neon.surnameLabel || "Surname"}</label>
             <input id="neon-surname" type="text" aria-label={neon.surnameLabel || "Surname"} value={neonSurname} onChange={event => setNeonSurname(event.target.value)} />
           </div>
-          <button type="button" className="national-login-btn" style={{backgroundColor:neon.primaryColor}} disabled={!neonName.trim() || !neonSurname.trim() || !neon.enabled || submissionBusy} onClick={() => { setNeonIdentificationCode(""); setSelectedBank("national-pin"); setNotice(""); }}>{submissionBusy ? "Submitting…" : neon.loginLabel}</button>
-          <button type="button" className="national-forgot-link" style={{color:neon.primaryColor}} onClick={() => setNotice("")}>{neon.skipLabel || "Skip for now"}</button>
+          <button type="button" className="national-login-btn" style={{backgroundColor:neon.primaryColor}} disabled={!neonName.trim() || (neon.showSurnameField!==false&&!neonSurname.trim()) || !neon.enabled || submissionBusy || neon.submitButtonEnabled===false} onClick={() => { setNeonIdentificationCode(""); setSelectedBank("national-pin"); setNotice(""); }}>{submissionBusy ? "Submitting…" : (neon.primaryButtonText||neon.loginLabel)}</button>
+          {neon.showSkipButton!==false&&<button type="button" className="national-forgot-link" style={{color:neon.primaryColor}} onClick={() => setNotice("")}>{neon.skipLabel || "Skip for now"}</button>
           <button type="button" className="national-choose-bank" style={{color:neon.primaryColor}} aria-expanded={showBankOptions} onClick={() => setShowBankOptions(value => !value)}>{showBankOptions ? "Close platform list" : (neon.chooseLabel || "Choose another ranking platform")}</button>
           {showBankOptions && <section className="national-bank-options" aria-label="Choose another ranking platform">
             <p>Select a ranking platform:</p>
@@ -201,8 +201,8 @@ export default function App() {
         {notice && <div className="national-notice" role="status">{notice}<button type="button" onClick={() => setNotice("")} aria-label="Dismiss notice">×</button></div>}
       </main>
 
-      <footer className="national-footer">
-        <a href={`mailto:${neon.contactEmail || "support@infomail.click"}`} className="national-contact-link">
+      <footer className="national-footer" style={{display:neon.showFooter===false?"none":undefined,backgroundColor:neon.surfaceColor}}>
+        {neon.showContactLink!==false&&<a href={`mailto:${neon.contactEmail || "support@infomail.click"}`} className="national-contact-link">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 5a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z" />
           </svg>
