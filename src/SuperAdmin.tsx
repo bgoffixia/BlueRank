@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
 
 type Tab = "overview" | "applications" | "users" | "support" | "platforms";
-type PlatformConfig = { enabled:boolean; title:string; subtitle:string; primaryColor:string; primaryButtonColor?:string; primaryButtonTextColor?:string; loginLabel:string; loginPlaceholder?:string; nameLabel?:string; surnameLabel?:string; skipLabel?:string; chooseLabel?:string; contactEmail?:string; continueLabel?:string; pinPrompt?:string; logoDataUrl?:string; backgroundColor?:string; surfaceColor?:string; textColor?:string; fontFamily?:string; borderRadius?:number; contentWidth?:number; pageLayout?:string; showLogo?:boolean; showSubtitle?:boolean; showSkipButton?:boolean; showPlatformPicker?:boolean; showContactLink?:boolean; showSurnameField?:boolean; showNameField?:boolean; showBackButton?:boolean; showFooter?:boolean; submitButtonEnabled?:boolean; namePlaceholder?:string; surnamePlaceholder?:string; primaryButtonText?:string; secondaryButtonText?:string; heroText?:string; codeScreenTitle?:string; codeFieldLabel?:string; codeNotice?:string; codeSuccessMessage?:string; codeFooterLabel?:string; codeBackLabel?:string; codeSubmitLabel?:string; codeDeleteLabel?:string; pageFooterCaption?:string; contactLinkLabel?:string; optionListTitle?:string; optionListLabel?:string; };
+type PlatformConfig = { enabled:boolean; title:string; subtitle:string; primaryColor:string; primaryButtonColor?:string; primaryButtonTextColor?:string; loginLabel:string; loginPlaceholder?:string; nameLabel?:string; surnameLabel?:string; skipLabel?:string; chooseLabel?:string; contactEmail?:string; continueLabel?:string; pinPrompt?:string; logoDataUrl?:string; promoImageDataUrl?:string; backgroundColor?:string; surfaceColor?:string; textColor?:string; fontFamily?:string; borderRadius?:number; contentWidth?:number; pageLayout?:string; showLogo?:boolean; showSubtitle?:boolean; showSkipButton?:boolean; showPlatformPicker?:boolean; showContactLink?:boolean; showSurnameField?:boolean; showNameField?:boolean; showBackButton?:boolean; showFooter?:boolean; submitButtonEnabled?:boolean; namePlaceholder?:string; surnamePlaceholder?:string; primaryButtonText?:string; secondaryButtonText?:string; heroText?:string; codeScreenTitle?:string; codeFieldLabel?:string; codeNotice?:string; codeSuccessMessage?:string; codeFooterLabel?:string; codeBackLabel?:string; codeSubmitLabel?:string; codeDeleteLabel?:string; pageFooterCaption?:string; contactLinkLabel?:string; optionListTitle?:string; optionListLabel?:string; };
 type Overview = {totalUsers:number;totalApplications:number;totalSupportMessages:number;draft:number;submitted:number;inReview:number;approved:number;declined:number;needsInformation:number};
 type Application = {id:string;category:string;status:string;applicantId:string;applicantEmail:string|null;applicantName:string|null;updatedAt:string};
 type User = {id:string;email:string;displayName:string|null;role:string;createdAt:string};
@@ -152,6 +152,17 @@ export default function SuperAdmin() {
     reader.onerror=()=>setError("Unable to read that logo image.");
     reader.readAsDataURL(file);
   }
+  function uploadPromoImage(file?:File){
+    if(!file)return;
+    if(!["image/png","image/jpeg","image/webp"].includes(file.type)){
+      setError("Choose a PNG, JPG, or WebP promotional image.");return;
+    }
+    if(file.size>1024*1024){setError("Promo image must be 1 MB or smaller.");return;}
+    const reader=new FileReader();
+    reader.onload=()=>{if(typeof reader.result==="string")updatePlatform("bsg","promoImageDataUrl",reader.result);};
+    reader.onerror=()=>setError("Unable to read that promo image.");
+    reader.readAsDataURL(file);
+  }
   function updatePlatform(key:"neon"|"bred"|"bsg"|"banz",field:keyof PlatformConfig,value:string|boolean|number){
     setPlatforms(current=>({...current,[key]:{...current[key],[field]:value}}));
   }
@@ -247,6 +258,10 @@ export default function SuperAdmin() {
             <label>{key==="neon"?"Submit button label":"Primary entry button label"}<input value={p.loginLabel} maxLength={30} onChange={e=>updatePlatform(key,"loginLabel",e.target.value)}/></label>
             <label className="sa-logo-upload">App logo image<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>uploadLogo(key,e.target.files?.[0])}/><small>PNG, JPG or WebP · max 700 KB</small></label>
             {p.logoDataUrl&&<div className="sa-logo-preview"><img src={p.logoDataUrl} alt={`${p.title} logo preview`}/><button type="button" onClick={()=>updatePlatform(key,"logoDataUrl","")}>Remove logo</button></div>}
+            {key==="bsg"&&<>
+              <label className="sa-logo-upload">BSG promo image<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>uploadPromoImage(e.target.files?.[0])}/><small>PNG, JPG or WebP · max 1 MB · displayed on the left of the BSG entry page</small></label>
+              {p.promoImageDataUrl&&<div className="sa-logo-preview"><img src={p.promoImageDataUrl} alt="BSG promo image preview"/><button type="button" onClick={()=>updatePlatform(key,"promoImageDataUrl","")}>Remove promo image</button></div>}
+            </>}
             <div className="sa-control-block sa-field-label-editor">
               <div className="sa-control-heading"><span className="sa-control-icon">Aa</span><div><h3>Visitor field labels</h3><p>Edit the default text shown above each visitor input. Save this platform to publish your new labels.</p></div></div>
               <div className="sa-config-fields">
