@@ -222,9 +222,6 @@ export default function SuperAdmin() {
         <section className="sa-panel"><div className="sa-panel-head"><div><h2>Application pipeline</h2><p>Current application status distribution</p></div><button onClick={()=>setTab("applications")}>View applications →</button></div>
           <div className="sa-pipeline">{[["Draft",overview.draft],["Submitted",overview.submitted],["In review",overview.inReview],["Needs information",overview.needsInformation],["Approved",overview.approved],["Declined",overview.declined]].map(([name,count])=><div key={String(name)}><span>{name}</span><b>{count}</b><i><em style={{width:`${overview.totalApplications?Number(count)/overview.totalApplications*100:0}%`}}/></i></div>)}</div>
         </section>
-        <section className="sa-panel"><div className="sa-panel-head"><div><h2>Platform operations</h2><p>Manage all four ranking apps and their individual settings.</p></div></div><div className="sa-quick">
-          {[["Configure NEON RANK","Edit the initial app appearance and text."],["Configure BRED RANK","Edit the alternative app appearance and text."],["Configure BSG RANK","Edit BSG entry fields, branding and code-screen text."],["Configure BANZ RANK","Edit BANZ entry fields, branding and code-screen text."],["Manage accounts","Review user accounts and staff roles."]].map(([label,desc],i)=><button key={label} onClick={()=>{if(i===4)setTab("users");else window.location.assign("/editor");}}><b>{label}</b><span>{desc}</span><strong>→</strong></button>)}
-        </div></section>
       </>}
 
       {tab==="applications"&&<>
