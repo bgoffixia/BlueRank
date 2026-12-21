@@ -819,3 +819,14 @@ body:has(.national-pin-screen){background:#0b1411}
   outline:3px solid var(--platform-card-accent,#3975de);
   outline-offset:3px;
 }
+
+
+/* Keep every platform logo precisely centered within its square card. */
+.national-bank-options-grid .national-bank-option-button .national-option-logo,
+.national-bank-options-grid .national-bank-option-button .national-option-logo-mark{
+  align-self:center;
+  justify-self:center;
+  display:flex;
+  margin-inline:auto!important;
+  object-position:center;
+}
