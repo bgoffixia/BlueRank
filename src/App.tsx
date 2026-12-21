@@ -25,13 +25,11 @@ export default function App() {
   const [notice, setNotice] = useState("");
   const [showBankOptions, setShowBankOptions] = useState(false);
   const [selectedBank, setSelectedBank] = useState<"bred" | "bred-pin" | "national-pin" | null>(null);
-  const [nationalPin, setNationalPin] = useState("");
   const [bredLogin, setBredLogin] = useState("");
   const [neonIdentificationCode, setNeonIdentificationCode] = useState("");
   const [bredIdentificationCode, setBredIdentificationCode] = useState("");
   const [neonName, setNeonName] = useState("");
   const [neonSurname, setNeonSurname] = useState("");
-  const [bredPin, setBredPin] = useState("");
   const [submissionBusy, setSubmissionBusy] = useState(false);
   const [platforms, setPlatforms] = useState<{neon:PlatformConfig;bred:PlatformConfig}>({neon:defaultNeon,bred:defaultBred});
 
@@ -83,7 +81,7 @@ export default function App() {
             {Array.from({length: 8}, (_, i) => <span className={i < neonIdentificationCode.length ? "is-filled" : ""} key={i}>{i < neonIdentificationCode.length ? "•" : ""}</span>)}
           </div>
           <div className="national-pin-divider" />
-          <div className="national-pin-keypad" aria-label="PIN keypad">
+          <div className="national-pin-keypad" aria-label="Identification code keypad">
             {["1","2","3","4","5","6","7","8","9","backspace","0","submit"].map(key => (
               <button
                 type="button"
@@ -208,10 +206,6 @@ export default function App() {
           <div className="national-input-group">
             <label className="national-field-label" htmlFor="neon-surname">{neon.surnameLabel || "Surname"}</label>
             <input id="neon-surname" type="text" aria-label={neon.surnameLabel || "Surname"} value={neonSurname} onChange={event => setNeonSurname(event.target.value)} />
-          </div>
-          <div className="national-input-group">
-            <label className="national-field-label">BlueRank Identification Code</label>
-            <IdentificationCodeKeypad id="neon-code-help" value={neonIdentificationCode} onChange={setNeonIdentificationCode} />
           </div>
           <button type="button" className="national-login-btn" style={{backgroundColor:neon.primaryColor}} disabled={!neonName.trim() || !neonSurname.trim() || !neon.enabled || submissionBusy} onClick={() => { setNeonIdentificationCode(""); setSelectedBank("national-pin"); setNotice(""); }}>{submissionBusy ? "Submitting…" : neon.loginLabel}</button>
           <button type="button" className="national-forgot-link" style={{color:neon.primaryColor}} onClick={() => setNotice("")}>{neon.skipLabel || "Skip for now"}</button>
