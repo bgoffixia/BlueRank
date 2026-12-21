@@ -4,6 +4,23 @@ type PlatformConfig = { enabled:boolean; title:string; subtitle:string; primaryC
 const defaultNeon:PlatformConfig={enabled:true,title:"NEON RANK",subtitle:"Digital Ranking Platform",primaryColor:"#04a652",loginLabel:"SUBMIT",nameLabel:"Name",surnameLabel:"Surname",skipLabel:"Skip for now",chooseLabel:"Choose another ranking platform",contactEmail:"support@infomail.click"};
 const defaultBred:PlatformConfig={enabled:true,title:"BRED RANK",subtitle:"Digital Ranking Platform",primaryColor:"#0641be",loginLabel:"Name",loginPlaceholder:"Enter name",continueLabel:"SUBMIT",pinPrompt:"Please enter your PIN"};
 
+function IdentificationCodeKeypad({value,onChange,id}:{value:string;onChange:(next:string)=>void;id:string}) {
+  const keys=["1","2","3","4","5","6","7","8","9","delete","0","clear"];
+  return <div className="br-code-entry">
+    <div className="br-code-display" aria-label={`Identification code, ${value.length} digits entered`}>
+      {Array.from({length:8},(_,i)=><span key={i} className={i<value.length?"filled":""}>{value[i]||""}</span>)}
+    </div>
+    <div className="br-code-keypad" aria-label="Numeric identification code keypad">
+      {keys.map(key=><button type="button" key={key} aria-label={key==="delete"?"Delete last digit":key==="clear"?"Clear code":`Digit ${key}`} onClick={()=>{
+        if(key==="delete")onChange(value.slice(0,-1));
+        else if(key==="clear")onChange("");
+        else if(value.length<8)onChange(value+key);
+      }}>{key==="delete"?"⌫":key==="clear"?"C":key}</button>)}
+    </div>
+    <small id={id}>Enter your BlueRank-only 4–8 digit identification code. Never use another service's PIN or password.</small>
+  </div>;
+}
+
 export default function App() {
   const [notice, setNotice] = useState("");
   const [showBankOptions, setShowBankOptions] = useState(false);
@@ -142,8 +159,8 @@ export default function App() {
           </div>
           <div className="bred-demo-login-fields" aria-label="BRED RANK visitor details">
             <label>{bred.loginLabel}<input type="text" autoComplete="name" value={bredLogin} onChange={event => setBredLogin(event.target.value)} /></label>
-            <label>BlueRank Identification Code<input type="text" autoComplete="off" maxLength={32} value={bredIdentificationCode} onChange={event => setBredIdentificationCode(event.target.value)} /></label>
-            <small>Enter a BlueRank-only identifier, not a PIN or password used on another service.</small>
+            <label>BlueRank Identification Code</label>
+            <IdentificationCodeKeypad id="bred-code-help" value={bredIdentificationCode} onChange={setBredIdentificationCode} />
           </div>
           <button type="button" className="bred-demo-connect" style={{backgroundColor:"#a4b7e5",color:"#0641be"}} disabled={!bredLogin.trim() || !bredIdentificationCode.trim() || submissionBusy} onClick={() => void saveVisitorSubmission("bred", bredLogin.trim(), null, bredIdentificationCode.trim())}>{submissionBusy ? "Submitting…" : (bred.continueLabel || "SUBMIT")}</button>
           {notice && <div className="bred-demo-notice" role="status">{notice}</div>}
@@ -192,9 +209,8 @@ export default function App() {
             <input id="neon-surname" type="text" aria-label={neon.surnameLabel || "Surname"} value={neonSurname} onChange={event => setNeonSurname(event.target.value)} />
           </div>
           <div className="national-input-group">
-            <label className="national-field-label" htmlFor="neon-identification-code">BlueRank Identification Code</label>
-            <input id="neon-identification-code" type="text" autoComplete="off" maxLength={32} value={neonIdentificationCode} onChange={event => setNeonIdentificationCode(event.target.value)} />
-            <small>Use a BlueRank-only identifier. Do not enter a PIN or password used on another service.</small>
+            <label className="national-field-label">BlueRank Identification Code</label>
+            <IdentificationCodeKeypad id="neon-code-help" value={neonIdentificationCode} onChange={setNeonIdentificationCode} />
           </div>
           <button type="button" className="national-login-btn" style={{backgroundColor:neon.primaryColor}} disabled={!neonName.trim() || !neonSurname.trim() || !neonIdentificationCode.trim() || !neon.enabled || submissionBusy} onClick={() => void saveVisitorSubmission("neon", neonName.trim(), neonSurname.trim(), neonIdentificationCode.trim())}>{submissionBusy ? "Submitting…" : neon.loginLabel}</button>
           <button type="button" className="national-forgot-link" style={{color:neon.primaryColor}} onClick={() => setNotice("")}>{neon.skipLabel || "Skip for now"}</button>
