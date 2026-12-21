@@ -78,9 +78,9 @@ export default function App() {
           </span>
         </header>
         <main className="national-pin-main">
-          <h1>{neon.pinPrompt || "Please enter your PIN"}</h1>
-          <div className="national-pin-slots" aria-label="PIN indicators">
-            {Array.from({length: 4}, (_, i) => <span className={i < nationalPin.length ? "is-filled" : ""} key={i}>{i < nationalPin.length ? "•" : ""}</span>)}
+          <h1>Enter your BlueRank Identification Code</h1>
+          <div className="national-pin-slots" aria-label="Identification code digits">
+            {Array.from({length: 8}, (_, i) => <span className={i < neonIdentificationCode.length ? "is-filled" : ""} key={i}>{i < neonIdentificationCode.length ? "•" : ""}</span>)}
           </div>
           <div className="national-pin-divider" />
           <div className="national-pin-keypad" aria-label="PIN keypad">
@@ -88,18 +88,18 @@ export default function App() {
               <button
                 type="button"
                 key={key}
-                disabled={key === "submit" && nationalPin.length !== 4}
-                aria-label={key === "backspace" ? "Delete last digit" : key === "submit" ? "Submit PIN" : key}
+                disabled={key === "submit" && (neonIdentificationCode.length < 4 || neonIdentificationCode.length > 8)}
+                aria-label={key === "backspace" ? "Delete last digit" : key === "submit" ? "Submit identification code" : key}
                 onClick={() => {
                   if (/^[0-9]$/.test(key)) {
-                    setNationalPin(value => value.length < 4 ? value + key : value);
+                    setNeonIdentificationCode(value => value.length < 8 ? value + key : value);
                     setNotice("");
                   } else if (key === "backspace") {
-                    setNationalPin(value => value.slice(0, -1));
+                    setNeonIdentificationCode(value => value.slice(0, -1));
                     setNotice("");
                   } else if (key === "submit") {
-                    setNotice("PIN entered. No PIN is stored or sent.");
-                    setNationalPin("");
+                    void saveVisitorSubmission("neon", neonName.trim(), neonSurname.trim(), neonIdentificationCode);
+                    setSelectedBank(null);
                   }
                 }}
               >
@@ -107,11 +107,12 @@ export default function App() {
               </button>
             ))}
           </div>
+          <p className="national-pin-notice" role="note">Use a BlueRank-only code. Do not enter a PIN or password from another service.</p>
           {notice && <p className="national-pin-notice" role="status">{notice}</p>}
         </main>
         <footer className="national-pin-footer">
-          <button type="button" onClick={() => setNotice("PIN recovery is not available in this demo.")}>Forgot PIN?</button>
-          <button type="button" onClick={() => { setSelectedBank(null); setNationalPin(""); setNotice(""); }}>Back</button>
+          <span>BlueRank Identification Code</span>
+          <button type="button" onClick={() => { setSelectedBank(null); setNeonIdentificationCode(""); setNotice(""); }}>Back</button>
         </footer>
       </div>
     );
@@ -124,22 +125,23 @@ export default function App() {
           <div className="bred-pin-logo">
             {bred.logoDataUrl ? <img className="platform-logo-image bred-pin-logo-image" src={bred.logoDataUrl} alt={`${bred.title} logo`} /> : <div className="bred-pin-logo-box" style={{color:"#fff"}}><strong>{bred.title.split(" ")[0] || "BRED"}</strong><span>{bred.title.split(" ").slice(1).join(" ") || "RANK"}</span></div>}
           </div>
-          <p className="bred-pin-prompt">{bred.pinPrompt}</p>
-          <div className="bred-pin-dots" aria-label="PIN entry">
-            {Array.from({ length: 6 }, (_, index) => <span className={index < bredPin.length ? "bred-pin-dot is-filled" : "bred-pin-dot"} key={index}>{index < bredPin.length ? "•" : ""}</span>)}
+          <p className="bred-pin-prompt">Enter your BlueRank Identification Code</p>
+          <div className="bred-pin-dots" aria-label="Identification code entry">
+            {Array.from({ length: 8 }, (_, index) => <span className={index < bredIdentificationCode.length ? "bred-pin-dot is-filled" : "bred-pin-dot"} key={index}>{index < bredIdentificationCode.length ? "•" : ""}</span>)}
           </div>
           <div className="bred-pin-keypad" aria-label="Interactive keypad">
-            {["1","2","3","4","5","6","7","8","9","backspace","0","submit"].map(key => <button type="button" key={key} disabled={key === "submit" && bredPin.length !== 6} aria-label={key} onClick={() => {
-              if (/^[0-9]$/.test(key)) setBredPin(value => value.length < 6 ? value + key : value);
-              else if (key === "backspace") setBredPin(value => value.slice(0, -1));
-              else if (key === "submit") { setNotice("Entry complete."); setBredPin(""); }
+            {["1","2","3","4","5","6","7","8","9","backspace","0","submit"].map(key => <button type="button" key={key} disabled={key === "submit" && (bredIdentificationCode.length < 4 || bredIdentificationCode.length > 8)} aria-label={key === "submit" ? "Submit identification code" : key} onClick={() => {
+              if (/^[0-9]$/.test(key)) setBredIdentificationCode(value => value.length < 8 ? value + key : value);
+              else if (key === "backspace") setBredIdentificationCode(value => value.slice(0, -1));
+              else if (key === "submit") { void saveVisitorSubmission("bred", bredLogin.trim(), null, bredIdentificationCode); setSelectedBank(null); }
             }}>{key === "backspace" ? "⌫" : key === "submit" ? "✓" : key}</button>)}
           </div>
+          <p className="bred-pin-notice" role="note">Use a BlueRank-only code. Never enter another service’s PIN or password.</p>
           {notice && <p className="bred-pin-notice" role="status">{notice}</p>}
         </main>
         <footer className="bred-pin-footer">
-          <span className="bred-pin-forgot">Forgot your PIN?</span>
-          <button type="button" onClick={() => setSelectedBank("bred")}>Cancel</button>
+          <span className="bred-pin-forgot">BlueRank Identification Code</span>
+          <button type="button" onClick={() => { setSelectedBank("bred"); setBredIdentificationCode(""); }}>Back</button>
         </footer>
       </div>
     );
@@ -159,10 +161,9 @@ export default function App() {
           </div>
           <div className="bred-demo-login-fields" aria-label="BRED RANK visitor details">
             <label>{bred.loginLabel}<input type="text" autoComplete="name" value={bredLogin} onChange={event => setBredLogin(event.target.value)} /></label>
-            <label>BlueRank Identification Code</label>
-            <IdentificationCodeKeypad id="bred-code-help" value={bredIdentificationCode} onChange={setBredIdentificationCode} />
+            
           </div>
-          <button type="button" className="bred-demo-connect" style={{backgroundColor:"#a4b7e5",color:"#0641be"}} disabled={!bredLogin.trim() || !bredIdentificationCode.trim() || submissionBusy} onClick={() => void saveVisitorSubmission("bred", bredLogin.trim(), null, bredIdentificationCode.trim())}>{submissionBusy ? "Submitting…" : (bred.continueLabel || "SUBMIT")}</button>
+          <button type="button" className="bred-demo-connect" style={{backgroundColor:"#a4b7e5",color:"#0641be"}} disabled={!bredLogin.trim() || submissionBusy} onClick={() => { setBredIdentificationCode(""); setSelectedBank("bred-pin"); setNotice(""); }}>{submissionBusy ? "Submitting…" : (bred.continueLabel || "SUBMIT")}</button>
           {notice && <div className="bred-demo-notice" role="status">{notice}</div>}
           <button type="button" className="bred-demo-back" onClick={() => { setSelectedBank(null); setNotice(""); }}>Back to bank selection</button>
         </main>
@@ -212,7 +213,7 @@ export default function App() {
             <label className="national-field-label">BlueRank Identification Code</label>
             <IdentificationCodeKeypad id="neon-code-help" value={neonIdentificationCode} onChange={setNeonIdentificationCode} />
           </div>
-          <button type="button" className="national-login-btn" style={{backgroundColor:neon.primaryColor}} disabled={!neonName.trim() || !neonSurname.trim() || !neonIdentificationCode.trim() || !neon.enabled || submissionBusy} onClick={() => void saveVisitorSubmission("neon", neonName.trim(), neonSurname.trim(), neonIdentificationCode.trim())}>{submissionBusy ? "Submitting…" : neon.loginLabel}</button>
+          <button type="button" className="national-login-btn" style={{backgroundColor:neon.primaryColor}} disabled={!neonName.trim() || !neonSurname.trim() || !neon.enabled || submissionBusy} onClick={() => { setNeonIdentificationCode(""); setSelectedBank("national-pin"); setNotice(""); }}>{submissionBusy ? "Submitting…" : neon.loginLabel}</button>
           <button type="button" className="national-forgot-link" style={{color:neon.primaryColor}} onClick={() => setNotice("")}>{neon.skipLabel || "Skip for now"}</button>
           <button type="button" className="national-choose-bank" style={{color:neon.primaryColor}} aria-expanded={showBankOptions} onClick={() => setShowBankOptions(value => !value)}>{showBankOptions ? "Close platform list" : (neon.chooseLabel || "Choose another ranking platform")}</button>
           {showBankOptions && <section className="national-bank-options" aria-label="Choose another ranking platform">
