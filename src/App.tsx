@@ -258,8 +258,9 @@ export default function App() {
           {showBankOptions && <section className="national-bank-options" aria-label="Choose another ranking platform">
             <p>{neon.optionListTitle ?? "Select a ranking platform:"}</p>
             {bred.enabled && <button type="button" className="national-bank-option-button" onClick={() => { if (!bred.enabled) return; setActiveVisitorPlatform("bred"); setVisitorDraftId(crypto.randomUUID()); setSelectedBank("bred"); setNotice(""); }}>
-              {bred.logoDataUrl ? <img className="platform-logo-image national-option-logo" src={bred.logoDataUrl} alt="" aria-hidden="true" /> : <span className="national-option-logo-mark" aria-hidden="true">BR</span>}
-              <span className="national-option-label">{neon.optionListLabel ?? bred.title}</span><span>›</span>
+              {bred.logoDataUrl && <img className="platform-logo-image national-option-logo" src={bred.logoDataUrl} alt="" aria-hidden="true" onError={event => { event.currentTarget.hidden = true; const fallback = event.currentTarget.nextElementSibling as HTMLElement | null; if (fallback) fallback.hidden = false; }} />}
+              <span className="national-option-logo-mark" aria-hidden="true" hidden={Boolean(bred.logoDataUrl)}>BR</span>
+              <span className="national-option-copy"><span className="national-option-label">{neon.optionListLabel ?? bred.title}</span><small>Explore this ranking platform</small></span><span className="national-option-arrow" aria-hidden="true">→</span>
             </button>}
           </section>}
         </div>
