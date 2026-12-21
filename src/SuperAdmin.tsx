@@ -87,6 +87,7 @@ export default function SuperAdmin() {
     try{
       const result=await request(`/api/admin/platform-config/${key}`,{method:"PUT",body:JSON.stringify(platforms[key])});
       setPlatforms(current=>({...current,[key]:{...defaults[key],...result.config}}));
+      setSuccess((key==="neon"?"NEON RANK":"BRED RANK")+" field labels and settings saved successfully.");
     }catch(e){setError(e instanceof Error?e.message:"Unable to save platform settings.");}
     finally{setSavingPlatform("");}
   }
@@ -179,9 +180,14 @@ export default function SuperAdmin() {
             <label>{key==="neon"?"Submit button label":"Name field label"}<input value={p.loginLabel} maxLength={30} onChange={e=>updatePlatform(key,"loginLabel",e.target.value)}/></label>
             <label className="sa-logo-upload">App logo image<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>uploadLogo(key,e.target.files?.[0])}/><small>PNG, JPG or WebP · max 700 KB</small></label>
             {p.logoDataUrl&&<div className="sa-logo-preview"><img src={p.logoDataUrl} alt={`${p.title} logo preview`}/><button type="button" onClick={()=>updatePlatform(key,"logoDataUrl","")}>Remove logo</button></div>}
-            <label>Name field label<input value={p.nameLabel||p.loginLabel||"Name"} maxLength={30} onChange={e=>updatePlatform(key,"nameLabel",e.target.value)}/></label>
+            <div className="sa-control-block sa-field-label-editor">
+              <div className="sa-control-heading"><span className="sa-control-icon">Aa</span><div><h3>Visitor field labels</h3><p>Edit the default text shown above each visitor input. Save this platform to publish your new labels.</p></div></div>
+              <div className="sa-config-fields">
+                <label>Name field label<input value={p.nameLabel??"Name"} maxLength={30} placeholder="Name" onChange={e=>updatePlatform(key,"nameLabel",e.target.value)}/></label>
+                {key==="neon"&&<label>Surname field label<input value={p.surnameLabel??"Surname"} maxLength={30} placeholder="Surname" onChange={e=>updatePlatform(key,"surnameLabel",e.target.value)}/></label>}
+              </div>
+            </div>
             {key==="neon"?<>
-              <label>Surname field label<input value={p.surnameLabel||"Surname"} maxLength={30} onChange={e=>updatePlatform(key,"surnameLabel",e.target.value)}/></label>
               <label>Skip button text<input value={p.skipLabel||""} onChange={e=>updatePlatform(key,"skipLabel",e.target.value)}/></label>
               <label>Other platform menu text<input value={p.chooseLabel||""} onChange={e=>updatePlatform(key,"chooseLabel",e.target.value)}/></label>
               <label>Contact email<input type="email" value={p.contactEmail||""} onChange={e=>updatePlatform(key,"contactEmail",e.target.value)}/></label>
