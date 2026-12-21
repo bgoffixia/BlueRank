@@ -1,11 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 type Tab = "overview" | "applications" | "visitor-submissions" | "users" | "support" | "platforms";
-type PlatformConfig = {
-  enabled:boolean; title:string; subtitle:string; primaryColor:string; loginLabel:string;
-  loginPlaceholder?:string; nameLabel?:string; surnameLabel?:string; skipLabel?:string;
-  chooseLabel?:string; contactEmail?:string; continueLabel?:string; pinPrompt?:string; logoDataUrl?:string;
-};
+type PlatformConfig = { enabled:boolean; title:string; subtitle:string; primaryColor:string; loginLabel:string; loginPlaceholder?:string; nameLabel?:string; surnameLabel?:string; skipLabel?:string; chooseLabel?:string; contactEmail?:string; continueLabel?:string; pinPrompt?:string; logoDataUrl?:string; backgroundColor?:string; surfaceColor?:string; textColor?:string; fontFamily?:string; borderRadius?:number; contentWidth?:number; pageLayout?:string; showLogo?:boolean; showSubtitle?:boolean; showSkipButton?:boolean; showPlatformPicker?:boolean; showContactLink?:boolean; showSurnameField?:boolean; showNameField?:boolean; showBackButton?:boolean; showFooter?:boolean; submitButtonEnabled?:boolean; namePlaceholder?:string; surnamePlaceholder?:string; primaryButtonText?:string; secondaryButtonText?:string; heroText?:string; };
 type Overview = {totalUsers:number;totalApplications:number;totalSupportMessages:number;draft:number;submitted:number;inReview:number;approved:number;declined:number;needsInformation:number};
 type Application = {id:string;category:string;status:string;applicantId:string;applicantEmail:string|null;applicantName:string|null;updatedAt:string};
 type User = {id:string;email:string;displayName:string|null;role:string;createdAt:string};
@@ -104,7 +100,7 @@ export default function SuperAdmin() {
     reader.onerror=()=>setError("Unable to read that logo image.");
     reader.readAsDataURL(file);
   }
-  function updatePlatform(key:"neon"|"bred",field:keyof PlatformConfig,value:string|boolean){
+  function updatePlatform(key:"neon"|"bred",field:keyof PlatformConfig,value:string|boolean|number){
     setPlatforms(current=>({...current,[key]:{...current[key],[field]:value}}));
   }
   async function changeRole(id:string,role:"applicant"|"staff"){
