@@ -863,3 +863,8 @@ body:has(.national-pin-screen){background:#0b1411}
 .bred-demo-connect{
   padding:10px 18px!important;
 }
+
+
+/* Narrower left/right spacing on platform submit buttons. */
+.national-login-btn{padding-left:8px!important;padding-right:8px!important}
+.bred-demo-connect{padding-left:8px!important;padding-right:8px!important}
