@@ -115,10 +115,6 @@ export default function App() {
           <p className="national-pin-notice" role="note">{neon.codeNotice||"Use a BlueRank-only code. Do not enter a PIN or password from another service."}</p>
           {notice && <p className="national-pin-notice" role="status">{notice}</p>}
         </main>
-        <footer className="national-pin-footer">
-          <span>BlueRank Identification Code</span>
-          <button type="button" onClick={() => { setSelectedBank(null); setNeonIdentificationCode(""); setNotice(""); }}>Back</button>
-        </footer>
       </div>
     );
   }
@@ -144,10 +140,6 @@ export default function App() {
           <p className="bred-pin-notice" role="note">{bred.codeNotice||"Use a BlueRank-only code. Never enter another service’s PIN or password."}</p>
           {notice && <p className="bred-pin-notice" role="status">{notice}</p>}
         </main>
-        <footer className="bred-pin-footer">
-          <span className="bred-pin-forgot">BlueRank Identification Code</span>
-          <button type="button" onClick={() => { setSelectedBank("bred"); setBredIdentificationCode(""); }}>Back</button>
-        </footer>
       </div>
     );
   }
