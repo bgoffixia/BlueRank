@@ -21,9 +21,46 @@ export default function App() {
   const [platforms, setPlatforms] = useState<{neon:PlatformConfig;bred:PlatformConfig}>({neon:defaultNeon,bred:defaultBred});
 
   useEffect(() => {
-    fetch("/api/platform-config").then(response => response.ok ? response.json() : Promise.reject()).then(data => {
-      setPlatforms({neon:{...defaultNeon,...data.platforms?.neon},bred:{...defaultBred,...data.platforms?.bred}});
-    }).catch(() => undefined);
+    let active = true;
+    const refreshPlatformConfig = async () => {
+      try {
+        const response = await fetch("/api/platform-config", { cache: "no-store" });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (active) setPlatforms({
+          neon: { ...defaultNeon, ...data.platforms?.neon },
+          bred: { ...defaultBred, ...data.platforms?.bred },
+        });
+      } catch { /* Keep the last known public settings during a temporary connection issue. */ }
+    };
+    void refreshPlatformConfig();
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") void refreshPlatformConfig();
+    }, 5000);
+    return () => { active = false; window.clearInterval(interval); };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    let currentVersion = "";
+    const checkLiveVersion = async () => {
+      try {
+        const response = await fetch("/api/version", { cache: "no-store" });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (!active || typeof data.version !== "string") return;
+        if (currentVersion && currentVersion !== data.version) {
+          window.location.reload();
+          return;
+        }
+        currentVersion = data.version;
+      } catch { /* Retry on the next interval. */ }
+    };
+    void checkLiveVersion();
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") void checkLiveVersion();
+    }, 20000);
+    return () => { active = false; window.clearInterval(interval); };
   }, []);
   const neon = platforms.neon;
   const bred = platforms.bred;
