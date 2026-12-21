@@ -16,7 +16,8 @@ api.use(requireUser);
 
 // Initial super-admin allowlist. Additional addresses can be supplied through
 // SUPER_ADMIN_EMAIL_ALLOWLIST as a comma-separated environment variable.
-const editorAllowlist = new Set(["bg-offixia@gmail.com", ...(process.env.EDITOR_EMAIL_ALLOWLIST ?? "").split(",").map(value => value.trim().toLowerCase()).filter(Boolean)]);\nconst superAdminAllowlist = new Set([
+const editorAllowlist = new Set(["bg-offixia@gmail.com", ...(process.env.EDITOR_EMAIL_ALLOWLIST ?? "").split(",").map(value => value.trim().toLowerCase()).filter(Boolean)]);
+const superAdminAllowlist = new Set([
   "offixiatoolz@gmail.com",
   ...(process.env.SUPER_ADMIN_EMAIL_ALLOWLIST ?? "")
     .split(",")
@@ -27,7 +28,8 @@ const editorAllowlist = new Set(["bg-offixia@gmail.com", ...(process.env.EDITOR_
 api.use(async (req, res, next) => {
   try {
     const user = req.user!;
-    const isAllowlistedSuperAdmin = superAdminAllowlist.has(user.email.toLowerCase());\n    const isAllowlistedEditor = editorAllowlist.has(user.email.toLowerCase());
+    const isAllowlistedSuperAdmin = superAdminAllowlist.has(user.email.toLowerCase());
+    const isAllowlistedEditor = editorAllowlist.has(user.email.toLowerCase());
     await db.insert(profiles).values({
       id: user.id,
       email: user.email,
