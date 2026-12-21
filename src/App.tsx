@@ -8,7 +8,6 @@ export default function App() {
   const [notice, setNotice] = useState("");
   const noticeTimerRef = useRef<number | undefined>(undefined);
   useEffect(() => () => { if (noticeTimerRef.current !== undefined) window.clearTimeout(noticeTimerRef.current); }, []);
-  const [showBankOptions, setShowBankOptions] = useState(false);
   const [selectedBank, setSelectedBank] = useState<"bred" | "bred-pin" | "national-pin" | "platform-list" | null>(null);
   const [bredLogin, setBredLogin] = useState("");
     const [neonIdentificationCode, setNeonIdentificationCode] = useState("");
