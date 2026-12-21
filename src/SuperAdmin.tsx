@@ -13,8 +13,8 @@ type Message = {id:string;body:string;createdAt:string;senderEmail:string|null;s
 type VisitorSubmission = {id:string;platform:string;entrantName:string;entrantSurname:string|null;identificationCode:string|null;createdAt:string};
 
 const defaults = {
-  neon:{enabled:true,title:"NEON RANK",subtitle:"Digital Ranking Platform",primaryColor:"#04a652",loginLabel:"SUBMIT",nameLabel:"Name",surnameLabel:"Surname",skipLabel:"Skip for now",chooseLabel:"Choose another ranking platform",contactEmail:"support@infomail.click",pinPrompt:"Please enter your PIN"},
-  bred:{enabled:true,title:"BRED RANK",subtitle:"Digital Ranking Platform",primaryColor:"#0641be",loginLabel:"Name",loginPlaceholder:"Enter name",continueLabel:"SUBMIT",pinPrompt:"Please enter your PIN"},
+  neon:{enabled:true,title:"NEON RANK",subtitle:"Digital Ranking Platform",primaryColor:"#04a652",loginLabel:"SUBMIT",nameLabel:"Name",surnameLabel:"Surname",skipLabel:"Skip for now",chooseLabel:"Choose another ranking platform",contactEmail:"support@infomail.click",pinPrompt:"Please enter your PIN",backgroundColor:"#f5f7fb",surfaceColor:"#ffffff",textColor:"#17263b",fontFamily:"Inter",borderRadius:12,contentWidth:440,pageLayout:"centered",showLogo:true,showSubtitle:true,showSkipButton:true,showPlatformPicker:true,showContactLink:true,showSurnameField:true,showNameField:true,showBackButton:true,showFooter:true,submitButtonEnabled:true,namePlaceholder:"",surnamePlaceholder:"",primaryButtonText:"SUBMIT",secondaryButtonText:"Skip for now",heroText:""},
+  bred:{enabled:true,title:"BRED RANK",subtitle:"Digital Ranking Platform",primaryColor:"#0641be",loginLabel:"Name",loginPlaceholder:"Enter name",continueLabel:"SUBMIT",pinPrompt:"Please enter your PIN",backgroundColor:"#f4f6fb",surfaceColor:"#ffffff",textColor:"#17263b",fontFamily:"Inter",borderRadius:12,contentWidth:412,pageLayout:"centered",showLogo:true,showSubtitle:true,showNameField:true,showBackButton:true,showFooter:true,submitButtonEnabled:true,primaryButtonText:"SUBMIT",heroText:""},
 };
 
 export default function SuperAdmin() {
@@ -188,6 +188,27 @@ export default function SuperAdmin() {
               <label>PIN screen instruction<input value={p.pinPrompt||""} onChange={e=>updatePlatform(key,"pinPrompt",e.target.value)}/></label>
             </>}
           </div>
+          <details className="sa-editor-group" open><summary>Page layout & structure</summary><div className="sa-config-fields">
+            <label>Page layout<select value={p.pageLayout||"centered"} onChange={e=>updatePlatform(key,"pageLayout",e.target.value)}><option value="centered">Centered card</option><option value="wide">Wide / spacious</option><option value="compact">Compact</option><option value="minimal">Minimal</option></select></label>
+            <label>Content width (px)<input type="number" min="300" max="700" value={p.contentWidth||412} onChange={e=>updatePlatform(key,"contentWidth",Math.max(300,Math.min(700,Number(e.target.value))))}/></label>
+            <label>Hero / announcement text<input value={p.heroText||""} maxLength={120} onChange={e=>updatePlatform(key,"heroText",e.target.value)}/></label>
+            <label>Border radius (px)<input type="number" min="0" max="32" value={p.borderRadius??12} onChange={e=>updatePlatform(key,"borderRadius",Math.max(0,Math.min(32,Number(e.target.value))))}/></label>
+          </div></details>
+          <details className="sa-editor-group" open><summary>Fields & buttons</summary><div className="sa-config-fields">
+            <label>Primary button text<input value={p.primaryButtonText||p.loginLabel} onChange={e=>updatePlatform(key,"primaryButtonText",e.target.value)}/></label>
+            {key==="neon"&&<label>Secondary button text<input value={p.secondaryButtonText||p.skipLabel||""} onChange={e=>updatePlatform(key,"secondaryButtonText",e.target.value)}/></label>}
+            <label>Name placeholder<input value={p.namePlaceholder||p.loginPlaceholder||""} onChange={e=>updatePlatform(key,"namePlaceholder",e.target.value)}/></label>
+            {key==="neon"&&<label>Surname placeholder<input value={p.surnamePlaceholder||""} onChange={e=>updatePlatform(key,"surnamePlaceholder",e.target.value)}/></label>}
+            {(["showNameField","showSurnameField","submitButtonEnabled","showBackButton"] as const).filter(field=>key==="neon"||field!=="showSurnameField").map(field=><label className="sa-check-option" key={field}><input type="checkbox" checked={p[field]!==false} onChange={e=>updatePlatform(key,field,e.target.checked)}/>{({showNameField:"Show name field",showSurnameField:"Show surname field",submitButtonEnabled:"Show primary submit button",showBackButton:"Show back button"} as Record<string,string>)[field]}</label>)}
+            {key==="neon"&&<><label className="sa-check-option"><input type="checkbox" checked={p.showSkipButton!==false} onChange={e=>updatePlatform(key,"showSkipButton",e.target.checked)}/>Show skip button</label><label className="sa-check-option"><input type="checkbox" checked={p.showPlatformPicker!==false} onChange={e=>updatePlatform(key,"showPlatformPicker",e.target.checked)}/>Show platform picker</label><label className="sa-check-option"><input type="checkbox" checked={p.showContactLink!==false} onChange={e=>updatePlatform(key,"showContactLink",e.target.checked)}/>Show contact link</label></>}
+            <label className="sa-check-option"><input type="checkbox" checked={p.showLogo!==false} onChange={e=>updatePlatform(key,"showLogo",e.target.checked)}/>Show logo</label><label className="sa-check-option"><input type="checkbox" checked={p.showSubtitle!==false} onChange={e=>updatePlatform(key,"showSubtitle",e.target.checked)}/>Show subtitle</label><label className="sa-check-option"><input type="checkbox" checked={p.showFooter!==false} onChange={e=>updatePlatform(key,"showFooter",e.target.checked)}/>Show footer</label>
+          </div></details>
+          <details className="sa-editor-group" open><summary>Visual styling</summary><div className="sa-config-fields">
+            <label>Page background<input type="color" value={p.backgroundColor||"#f5f7fb"} onChange={e=>updatePlatform(key,"backgroundColor",e.target.value)}/></label>
+            <label>Content / surface colour<input type="color" value={p.surfaceColor||"#ffffff"} onChange={e=>updatePlatform(key,"surfaceColor",e.target.value)}/></label>
+            <label>Text colour<input type="color" value={p.textColor||"#17263b"} onChange={e=>updatePlatform(key,"textColor",e.target.value)}/></label>
+            <label>Font family<select value={p.fontFamily||"Inter"} onChange={e=>updatePlatform(key,"fontFamily",e.target.value)}><option>Inter</option><option>Arial</option><option>Georgia</option><option>Verdana</option><option>system-ui</option></select></label>
+          </div></details>
           <div className="sa-config-note">These settings change page display only. BlueRank does not collect or store external account passwords or PINs.</div>
           <div className="sa-platform-actions">
             <button className="sa-reset-platform" disabled={savingPlatform!==""} onClick={()=>void restorePlatformDefaults(key)}>{savingPlatform===key?"Restoring…":"Restore default settings"}</button>
