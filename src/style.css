@@ -922,7 +922,7 @@ body:has(.national-pin-screen){background:#0b1411}
 .bsg-entry-app{width:100%;max-width:412px;min-height:100vh;background:#f4f6f7;display:flex;flex-direction:column;overflow:hidden}
 .bsg-entry-topbar{height:56px;flex-shrink:0;background:#216141;display:flex;align-items:center;justify-content:space-between;padding:0 14px;color:#fff}
 .bsg-entry-brand{display:flex;align-items:center;gap:8px}
-.bsg-entry-header-logo{display:block;width:auto;height:auto;max-width:clamp(64px,22vw,112px);max-height:42px;object-fit:contain;flex:0 1 auto;min-width:0;}
+.bsg-entry-header-logo{display:block;width:auto;height:42px;max-width:clamp(90px,30vw,150px);max-height:42px;object-fit:contain;flex:0 1 auto;min-width:0;}
 .bsg-entry-icon{background:none;border:0;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:4px}
 .bsg-entry-wordmark{font-size:30px;font-weight:800;letter-spacing:.5px;line-height:1;color:#f3f7f4}
 .bsg-entry-hero{position:relative;width:100%;height:165px;flex-shrink:0;background:linear-gradient(180deg,#3a89c9 0%,#68b5e8 30%,#5b8c2a 32%,#3f6f1f 48%,#1cc4db 50%,#7cd4e2 66%,#d8c8b8 68%,#c8b6a6 100%);display:flex;align-items:center;justify-content:center;text-align:center;padding:0 16px}
