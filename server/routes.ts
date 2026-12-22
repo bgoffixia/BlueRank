@@ -316,7 +316,7 @@ api.put("/editor/platform-config/:platform", async (req, res) => {
   if (!(await requireEditorOrAdmin(req.user!.id))) return res.status(403).json({ error: "Editor access required." });
   if (!["neon","bred","bsg","banz"].includes(req.params.platform)) return res.status(404).json({ error: "Unknown ranking platform." });
   const parsed = platformConfigSchema.safeParse(req.body);
-  if (!parsed.success) return res.status(400).json({ error: "Check the platform settings. Use valid colours and contact email." });
+  if (!parsed.success) return res.status(400).json({ error: "Platform settings validation failed.", fields: parsed.error.issues.map(issue => ({ field: issue.path.join("."), message: issue.message })) });
   const config = Object.fromEntries(Object.entries(parsed.data).filter(([, value]) => value !== undefined));
   const [saved] = await db.insert(platformSettings).values({ platformKey: req.params.platform, config, updatedAt: new Date() })
     .onConflictDoUpdate({ target: platformSettings.platformKey, set: { config, updatedAt: new Date() } }).returning();
