@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "./db.js";
 import { requireUser } from "./auth.js";
@@ -319,7 +319,13 @@ api.put("/editor/platform-config/:platform", async (req, res) => {
   if (!parsed.success) return res.status(400).json({ error: "Platform settings validation failed.", fields: parsed.error.issues.map(issue => ({ field: issue.path.join("."), message: issue.message })) });
   const config = Object.fromEntries(Object.entries(parsed.data).filter(([, value]) => value !== undefined));
   const [saved] = await db.insert(platformSettings).values({ platformKey: req.params.platform, config, updatedAt: new Date() })
-    .onConflictDoUpdate({ target: platformSettings.platformKey, set: { config, updatedAt: new Date() } }).returning();
+    .onConflictDoUpdate({
+      target: platformSettings.platformKey,
+      // Merge supplied fields so a partial editor/admin save never erases
+      // settings already stored for the public page.
+      set: { config: sql`${platformSettings.config} || ${JSON.stringify(config)}::jsonb`, updatedAt: new Date() },
+    }).returning();
+  res.setHeader("Cache-Control", "no-store");
   res.json({ platform: saved.platformKey, config: saved.config });
 });
 
@@ -339,7 +345,8 @@ api.put("/admin/platform-config/:platform", async (req, res) => {
     platformKey: req.params.platform, config, updatedAt: new Date(),
   }).onConflictDoUpdate({
     target: platformSettings.platformKey,
-    set: { config, updatedAt: new Date() },
+    set: { config: sql`${platformSettings.config} || ${JSON.stringify(config)}::jsonb`, updatedAt: new Date() },
   }).returning();
+  res.setHeader("Cache-Control", "no-store");
   res.json({ platform: saved.platformKey, config: saved.config });
 });
