@@ -1,4 +1,5 @@
 import express from "express";
+import { readFile } from "node:fs/promises";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import helmet from "helmet";
 import path from "node:path";
@@ -182,10 +183,24 @@ if (process.env.NODE_ENV === "production") {
   const here = path.dirname(fileURLToPath(import.meta.url));
   const webRoot = path.resolve(here, "../../dist");
   app.use(express.static(webRoot, { index: false }));
-  const sendAppShell = (_req: express.Request, res: express.Response) => {
+  const sendAppShell = async (_req: express.Request, res: express.Response) => {
     res.setHeader("Cache-Control", "no-store, max-age=0");
     res.setHeader("Pragma", "no-cache");
-    res.sendFile(path.join(webRoot, "index.html"));
+    try {
+      const [html, rows] = await Promise.all([
+        readFile(path.join(webRoot, "index.html"), "utf8"),
+        db.select().from(platformSettings),
+      ]);
+      const platforms = Object.fromEntries(rows.map(row => [row.platformKey, row.config]));
+      // Embed the persisted settings in the first HTML response so React can
+      // render the configured public page immediately, without a default-state flash.
+      const payload = JSON.stringify({ platforms }).replace(/</g, "\\u003c");
+      const bootstrap = `<script type="application/json" id="bluerank-platform-config">${payload}</script>`;
+      res.type("html").send(html.replace('<div id="root"></div>', bootstrap + '<div id="root"></div>'));
+    } catch {
+      // If the database is briefly unavailable, still serve the app shell.
+      res.sendFile(path.join(webRoot, "index.html"));
+    }
   };
   app.get(["/editor", "/editor/*splat", "/super-admin", "/super-admin/*splat"], sendAppShell);
   app.get("/{*splat}", sendAppShell);
