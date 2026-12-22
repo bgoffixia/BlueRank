@@ -1136,3 +1136,8 @@ body:has(.national-pin-screen){background:#0b1411}
  .sa-editor-page .sa-settings-card-head{flex-direction:column}
  .sa-editor-page .sa-logo-control{align-items:flex-start;flex-direction:column}
 }
+
+
+/* BANZ entry form: remove the filled panel and input backgrounds. */
+.banz-demo-screen .bred-demo-login-fields{background:transparent!important}
+.banz-demo-screen .bred-demo-login-fields input{background:transparent;color:inherit;border-color:currentColor}
