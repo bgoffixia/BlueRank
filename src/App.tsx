@@ -22,7 +22,20 @@ export default function App() {
   const [submissionBusy, setSubmissionBusy] = useState(false);
   const [visitorDraftId, setVisitorDraftId] = useState<string>("");
   const [activeVisitorPlatform, setActiveVisitorPlatform] = useState<"neon"|"bred"|"bsg"|"banz"|null>(null);
-  const [platforms, setPlatforms] = useState<{neon:PlatformConfig;bred:PlatformConfig;bsg:PlatformConfig;banz:PlatformConfig}>({neon:defaultNeon,bred:defaultBred,bsg:defaultBsg,banz:defaultBanz});
+  const [platforms, setPlatforms] = useState<{neon:PlatformConfig;bred:PlatformConfig;bsg:PlatformConfig;banz:PlatformConfig}>(() => {
+    try {
+      const element = document.getElementById("bluerank-platform-config");
+      const bootstrap = element?.textContent ? JSON.parse(element.textContent) : null;
+      return {
+        neon: { ...defaultNeon, ...bootstrap?.platforms?.neon },
+        bred: { ...defaultBred, ...bootstrap?.platforms?.bred },
+        bsg: { ...defaultBsg, ...bootstrap?.platforms?.bsg },
+        banz: { ...defaultBanz, ...bootstrap?.platforms?.banz },
+      };
+    } catch {
+      return { neon: defaultNeon, bred: defaultBred, bsg: defaultBsg, banz: defaultBanz };
+    }
+  });
 
   useEffect(() => {
     let active = true;
