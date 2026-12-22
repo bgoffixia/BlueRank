@@ -255,7 +255,7 @@ export default function App() {
         <header className="bsg-entry-topbar">
           <div className="bsg-entry-brand">
             <button className="bsg-entry-icon" type="button" aria-label="Menu" onClick={()=>setNotice("Menu is currently unavailable.")}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-            
+            {bsg.showLogo!==false && (bsg.logoDataUrl ? <img className="bsg-entry-header-logo" src={bsg.logoDataUrl} alt={bsg.title+" logo"} /> : <span className="bsg-entry-wordmark">{bsg.title}</span>)}
           </div>
           <button className="bsg-entry-icon" type="button" aria-label={bsg.continueLabel??"Continue"} onClick={()=>setNotice("Enter your name and surname to continue.")}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><path d="M15 12H3"/></svg></button>
         </header>
