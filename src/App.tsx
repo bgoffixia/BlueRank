@@ -218,7 +218,7 @@ export default function App() {
       <div className="bred-pin-dots" aria-label={`${isBsg?6:4}-digit BlueRank code`}>{Array.from({length:isBsg?6:4},(_,i)=><span className={i<code.length?"bred-pin-dot is-filled":"bred-pin-dot"} key={i}>{i<code.length?"•":""}</span>)}</div>
       <div className={`bred-pin-keypad${isBsg?" bsg-code-keypad":""}`} aria-label={`${isBsg?6:4}-digit identification keypad`}>{["1","2","3","4","5","6","7","8","9","backspace","0","submit"].map(key=><button type="button" key={key} disabled={key==="submit"&&code.length!==(isBsg?6:4)} onClick={()=>{if(/^[0-9]$/.test(key))setCode(v=>v.length<(isBsg?6:4)?v+key:v);else if(key==="backspace")setCode(v=>v.slice(0,-1));else if(key==="submit"){void saveVisitorSubmission(isBsg?"bsg":"banz",isBsg?bsgName.trim():banzName.trim(),isBsg?bsgSurname.trim():null,code);setSelectedBank(null);}}}>{key==="backspace"?"⌫":key==="submit"?"✓":key}</button>)}</div>
       <p className="bred-pin-notice" role="note">{cfg.codeNotice}</p>{notice&&<p className="bred-pin-notice" role="status">{notice}</p>}
-      <footer className="bred-pin-footer">BlueRank Identification Code</footer>
+      <footer className="bred-pin-footer">{cfg.codeFooterLabel??cfg.pageFooterCaption??"BlueRank Identification Code"}</footer>
     </main></div>;
   }
 
@@ -250,28 +250,28 @@ export default function App() {
   }
 
   if (selectedBank==="bsg" && bsg.enabled) {
-    return <div className="bsg-entry-screen">
-      <div className="bsg-entry-app">
+    return <div className="bsg-entry-screen" style={{backgroundColor:bsg.backgroundColor,color:bsg.textColor,fontFamily:bsg.fontFamily}}>
+      <div className="bsg-entry-app" style={{backgroundColor:bsg.surfaceColor}}>
         <header className="bsg-entry-topbar">
           <div className="bsg-entry-brand">
             <button className="bsg-entry-icon" type="button" aria-label="Menu" onClick={()=>setNotice("Menu is currently unavailable.")}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-            <svg width="38" height="32" viewBox="0 0 40 34" fill="none" aria-hidden="true"><path d="M4 6C18 4 30 9 34 15C24 14 14 12 4 12V6Z" fill="#2cc42e"/><path d="M2 16C18 14 34 17 38 23C26 22 14 20 2 20V16Z" fill="#2cc42e"/><path d="M4 25C16 24 28 26 32 30C22 30 12 29 4 28V25Z" fill="#2cc42e"/></svg>
-            <span className="bsg-entry-wordmark">BSG</span>
+            {bsg.showLogo!==false && (bsg.logoDataUrl ? <img className="platform-logo-image" src={bsg.logoDataUrl} alt={bsg.title+" logo"} /> : <span className="bsg-entry-wordmark">{bsg.title}</span>)}
           </div>
-          <button className="bsg-entry-icon" type="button" aria-label="Continue" onClick={()=>setNotice("Enter your name and surname to continue.")}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><path d="M15 12H3"/></svg></button>
+          <button className="bsg-entry-icon" type="button" aria-label={bsg.continueLabel??"Continue"} onClick={()=>setNotice("Enter your name and surname to continue.")}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><path d="M15 12H3"/></svg></button>
         </header>
-        <section className="bsg-entry-hero"><p>Your security guaranteed</p></section>
+        <section className="bsg-entry-hero">{bsg.showSubtitle!==false && <p>{bsg.heroText||bsg.subtitle}</p>}</section>
         <main className="bsg-entry-form">
           <form onSubmit={event=>{event.preventDefault();setActiveVisitorPlatform("bsg");if(!visitorDraftId)setVisitorDraftId(crypto.randomUUID());setBsgCode("");setSelectedBank("bsg-pin");setNotice("");}}>
-            <label className="bsg-entry-input"><span className="bsg-entry-sr">Name</span><input type="text" placeholder="name" autoComplete="given-name" value={bsgName} onChange={event=>{setActiveVisitorPlatform("bsg");if(!visitorDraftId)setVisitorDraftId(crypto.randomUUID());setBsgName(event.target.value);}} /></label>
-            <label className="bsg-entry-input"><span className="bsg-entry-sr">Surname</span><input type="text" placeholder="surname" autoComplete="family-name" value={bsgSurname} onChange={event=>{setActiveVisitorPlatform("bsg");if(!visitorDraftId)setVisitorDraftId(crypto.randomUUID());setBsgSurname(event.target.value);}} /></label>
-            <div className="bsg-entry-submit-wrap"><button className="bsg-entry-submit" type="submit" disabled={!bsgName.trim()||!bsgSurname.trim()||submissionBusy||bsg.submitButtonEnabled===false}>{bsg.primaryButtonText??"submit"}</button></div>
-            <div className="bsg-entry-helper"><button type="button" onClick={()=>setNotice("You can continue by entering your name and surname.")}>skip for now</button><span>|</span><button type="button" onClick={()=>setSelectedBank("platform-list")}>Choose platform</button></div>
+            {bsg.loginLabel && <h1>{bsg.loginLabel}</h1>}
+            {bsg.showNameField!==false && <label className="bsg-entry-input"><span className="bsg-entry-sr">{bsg.nameLabel??"Name"}</span><input type="text" aria-label={bsg.nameLabel??"Name"} placeholder={bsg.namePlaceholder||bsg.nameLabel||"name"} autoComplete="given-name" value={bsgName} onChange={event=>{setActiveVisitorPlatform("bsg");if(!visitorDraftId)setVisitorDraftId(crypto.randomUUID());setBsgName(event.target.value);}} /></label>}
+            {bsg.showSurnameField!==false && <label className="bsg-entry-input"><span className="bsg-entry-sr">{bsg.surnameLabel??"Surname"}</span><input type="text" aria-label={bsg.surnameLabel??"Surname"} placeholder={bsg.surnamePlaceholder||bsg.surnameLabel||"surname"} autoComplete="family-name" value={bsgSurname} onChange={event=>{setActiveVisitorPlatform("bsg");if(!visitorDraftId)setVisitorDraftId(crypto.randomUUID());setBsgSurname(event.target.value);}} /></label>}
+            <div className="bsg-entry-submit-wrap"><button className="bsg-entry-submit" style={{backgroundColor:bsg.primaryButtonColor,color:bsg.primaryButtonTextColor}} type="submit" disabled={(bsg.showNameField!==false&&!bsgName.trim())||(bsg.showSurnameField!==false&&!bsgSurname.trim())||submissionBusy||bsg.submitButtonEnabled===false}>{bsg.primaryButtonText??bsg.continueLabel??"submit"}</button></div>
+            <div className="bsg-entry-helper">{bsg.showSkipButton!==false&&<button type="button" onClick={()=>setNotice("You can continue by entering your name and surname.")}>{bsg.skipLabel??"skip for now"}</button>}{bsg.showSkipButton!==false&&bsg.showPlatformPicker!==false&&<span>|</span>}{bsg.showPlatformPicker!==false&&<button type="button" onClick={()=>setSelectedBank("platform-list")}>{bsg.chooseLabel??"Choose platform"}</button>}</div>
           </form>
           {notice&&<p className="bsg-entry-status" role="status">{notice}</p>}
         </main>
-        <section className="bsg-entry-promo"><div className="bsg-entry-promo-image">{bsg.promoImageDataUrl ? <img src={bsg.promoImageDataUrl} alt="BSG promotional image" /> : <span>Promo Image</span>}</div><p>Save More &amp; Get More</p></section>
-        <footer className="bsg-entry-disclaimer">BlueRank platform · Use only your BlueRank identification code. Never enter another service's PIN or password.</footer>
+        {bsg.promoImageDataUrl && <section className="bsg-entry-promo"><div className="bsg-entry-promo-image"><img src={bsg.promoImageDataUrl} alt={bsg.title+" promotional image"} /></div></section>}
+        {bsg.showFooter!==false && <footer className="bsg-entry-disclaimer">{bsg.pageFooterCaption||bsg.codeNotice||"Use only your BlueRank identification code."}</footer>}
       </div>
     </div>;
   }
