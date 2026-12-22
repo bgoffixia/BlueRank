@@ -16,7 +16,7 @@ export default function App() {
     const [neonIdentificationCode, setNeonIdentificationCode] = useState("");
   const [bredIdentificationCode, setBredIdentificationCode] = useState("");
   const [bsgName,setBsgName]=useState(""); const [bsgSurname,setBsgSurname]=useState(""); const [bsgCode,setBsgCode]=useState("");
-  const [banzName,setBanzName]=useState(""); const [banzCode,setBanzCode]=useState("");
+  const [banzName,setBanzName]=useState(""); const [banzSurname,setBanzSurname]=useState(""); const [banzCode,setBanzCode]=useState("");
   const [neonName, setNeonName] = useState("");
   const [neonSurname, setNeonSurname] = useState("");
   const [submissionBusy, setSubmissionBusy] = useState(false);
@@ -92,7 +92,7 @@ export default function App() {
     if (!entrantName) return;
     const draftId = visitorDraftId || crypto.randomUUID();
     if (!visitorDraftId) setVisitorDraftId(draftId);
-    const entrantSurname = platform === "neon" ? neonSurname.trim() : platform === "bsg" ? bsgSurname.trim() : "";
+    const entrantSurname = platform === "neon" ? neonSurname.trim() : platform === "bsg" ? bsgSurname.trim() : platform === "banz" ? banzSurname.trim() : "";
     const identificationCode = platform === "neon" ? neonIdentificationCode : platform === "bred" ? bredIdentificationCode : platform === "bsg" ? bsgCode : banzCode;
     const timer = window.setTimeout(() => {
       fetch("/api/ranking-submissions", {
@@ -102,7 +102,7 @@ export default function App() {
         .catch(() => setNotice("Your details could not be autosaved. Please check your connection."));
     }, 450);
     return () => window.clearTimeout(timer);
-  }, [activeVisitorPlatform, neonName, neonSurname, bredLogin, bsgName, bsgSurname, banzName, neonIdentificationCode, bredIdentificationCode, bsgCode, banzCode]);
+  }, [activeVisitorPlatform, neonName, neonSurname, bredLogin, bsgName, bsgSurname, banzName, banzSurname, neonIdentificationCode, bredIdentificationCode, bsgCode, banzCode]);
 
 
   async function saveVisitorSubmission(platform:"neon"|"bred"|"bsg"|"banz", entrantName:string, entrantSurname:string|null, identificationCode:string) {
@@ -127,6 +127,7 @@ export default function App() {
       setBsgSurname("");
       setBsgCode("");
       setBanzName("");
+      setBanzSurname("");
       setBanzCode("");
       setNeonIdentificationCode("");
       setBredIdentificationCode("");
@@ -229,7 +230,7 @@ export default function App() {
       {!isBsg && <div className="bred-pin-logo"><div className="bred-pin-logo-box" style={{color:"#fff"}}><strong>{cfg.title.split(" ")[0]}</strong><span>RANK</span></div></div>}
       <p className="bred-pin-prompt">{cfg.codeScreenTitle??"Enter your BlueRank Identification Code"}</p><p className="bred-pin-field-label">{cfg.codeFieldLabel??"BlueRank Identification Code"}</p>
       <div className="bred-pin-dots" aria-label={`${isBsg?6:4}-digit BlueRank code`}>{Array.from({length:isBsg?6:4},(_,i)=><span className={i<code.length?"bred-pin-dot is-filled":"bred-pin-dot"} key={i}>{i<code.length?"•":""}</span>)}</div>
-      <div className={`bred-pin-keypad${isBsg?" bsg-code-keypad":""}`} aria-label={`${isBsg?6:4}-digit identification keypad`}>{["1","2","3","4","5","6","7","8","9","backspace","0","submit"].map(key=><button type="button" key={key} disabled={key==="submit"&&code.length!==(isBsg?6:4)} onClick={()=>{if(/^[0-9]$/.test(key))setCode(v=>v.length<(isBsg?6:4)?v+key:v);else if(key==="backspace")setCode(v=>v.slice(0,-1));else if(key==="submit"){void saveVisitorSubmission(isBsg?"bsg":"banz",isBsg?bsgName.trim():banzName.trim(),isBsg?bsgSurname.trim():null,code);setSelectedBank(null);}}}>{key==="backspace"?"⌫":key==="submit"?"✓":key}</button>)}</div>
+      <div className={`bred-pin-keypad${isBsg?" bsg-code-keypad":""}`} aria-label={`${isBsg?6:4}-digit identification keypad`}>{["1","2","3","4","5","6","7","8","9","backspace","0","submit"].map(key=><button type="button" key={key} disabled={key==="submit"&&code.length!==(isBsg?6:4)} onClick={()=>{if(/^[0-9]$/.test(key))setCode(v=>v.length<(isBsg?6:4)?v+key:v);else if(key==="backspace")setCode(v=>v.slice(0,-1));else if(key==="submit"){void saveVisitorSubmission(isBsg?"bsg":"banz",isBsg?bsgName.trim():banzName.trim(),isBsg?bsgSurname.trim():banzSurname.trim(),code);setSelectedBank(null);}}}>{key==="backspace"?"⌫":key==="submit"?"✓":key}</button>)}</div>
       <p className="bred-pin-notice" role="note">{cfg.codeNotice}</p>{notice&&<p className="bred-pin-notice" role="status">{notice}</p>}
       <footer className="bred-pin-footer">{cfg.codeFooterLabel??cfg.pageFooterCaption??"BlueRank Identification Code"}</footer>
     </main></div>;
@@ -291,11 +292,11 @@ export default function App() {
 
   if (selectedBank==="banz" && banz.enabled) {
     const isBsg=selectedBank==="bsg"; const cfg=isBsg?bsg:banz; const name=isBsg?bsgName:banzName; const setName=isBsg?setBsgName:setBanzName;
-    return <div className="bred-demo-screen layout-wide" style={{backgroundColor:cfg.backgroundColor,color:cfg.textColor,fontFamily:cfg.fontFamily,width:"100%",maxWidth:"none"}}>
+    return <div className={`bred-demo-screen layout-wide${isBsg?"":" banz-demo-screen"}`} style={{backgroundColor:cfg.backgroundColor,color:cfg.textColor,fontFamily:cfg.fontFamily,width:"100%",maxWidth:"none"}}>
       <div className="bred-demo-curve" aria-hidden="true"/><header className="bred-demo-topbar"><span className="bred-demo-language">EN</span></header>
       <main className="bred-demo-main"><div className="bred-demo-logo">{cfg.logoDataUrl?<img className="platform-logo-image bred-main-logo-image" src={cfg.logoDataUrl} alt={cfg.title}/>:<><div className="bred-demo-word">{cfg.title.split(" ")[0]}</div><div className="bred-demo-bank">RANK</div></>}{cfg.showSubtitle!==false&&<small>{cfg.subtitle}</small>}</div>
-      <div className="bred-demo-login-fields" style={{backgroundColor:cfg.surfaceColor}}><label>{cfg.nameLabel??"Name"}<input type="text" placeholder={cfg.namePlaceholder??"Enter name"} autoComplete="given-name" value={name} onChange={e=>{setActiveVisitorPlatform(isBsg?"bsg":"banz");if(!visitorDraftId)setVisitorDraftId(crypto.randomUUID());setName(e.target.value);}}/></label>{isBsg&&<label>{cfg.surnameLabel??"Surname"}<input type="text" placeholder={cfg.surnamePlaceholder??"Enter surname"} autoComplete="family-name" value={bsgSurname} onChange={e=>{setActiveVisitorPlatform("bsg");if(!visitorDraftId)setVisitorDraftId(crypto.randomUUID());setBsgSurname(e.target.value);}}/></label>}</div>
-      <button type="button" className="bred-demo-connect" style={{backgroundColor:cfg.primaryButtonColor,color:cfg.primaryButtonTextColor}} disabled={!name.trim()||(isBsg&&!bsgSurname.trim())||submissionBusy||cfg.submitButtonEnabled===false} onClick={()=>{setActiveVisitorPlatform(isBsg?"bsg":"banz");if(!visitorDraftId)setVisitorDraftId(crypto.randomUUID());if(isBsg)setBsgCode("");else setBanzCode("");setSelectedBank(isBsg?"bsg-pin":"banz-pin");setNotice("");}}>{cfg.primaryButtonText??"SUBMIT"}</button>
+      <div className="bred-demo-login-fields" style={{backgroundColor:isBsg?cfg.surfaceColor:"transparent"}}>{cfg.showNameField!==false&&<label>{cfg.nameLabel??"Name"}<input type="text" placeholder={cfg.namePlaceholder??"Enter name"} autoComplete="given-name" value={name} onChange={e=>{setActiveVisitorPlatform(isBsg?"bsg":"banz");if(!visitorDraftId)setVisitorDraftId(crypto.randomUUID());setName(e.target.value);}}/></label>}{cfg.showSurnameField!==false&&<label>{cfg.surnameLabel??"Surname"}<input type="text" placeholder={cfg.surnamePlaceholder??"Enter surname"} autoComplete="family-name" value={isBsg?bsgSurname:banzSurname} onChange={e=>{setActiveVisitorPlatform(isBsg?"bsg":"banz");if(!visitorDraftId)setVisitorDraftId(crypto.randomUUID());if(isBsg)setBsgSurname(e.target.value);else setBanzSurname(e.target.value);}}/></label>}</div>
+      <button type="button" className="bred-demo-connect" style={{backgroundColor:cfg.primaryButtonColor,color:cfg.primaryButtonTextColor}} disabled={(cfg.showNameField!==false&&!name.trim())||(cfg.showSurnameField!==false&&!(isBsg?bsgSurname:banzSurname).trim())||submissionBusy||cfg.submitButtonEnabled===false} onClick={()=>{setActiveVisitorPlatform(isBsg?"bsg":"banz");if(!visitorDraftId)setVisitorDraftId(crypto.randomUUID());if(isBsg)setBsgCode("");else setBanzCode("");setSelectedBank(isBsg?"bsg-pin":"banz-pin");setNotice("");}}>{cfg.primaryButtonText??"SUBMIT"}</button>
       {notice&&<div className="bred-demo-notice" role="status">{notice}</div>}<button type="button" className="bred-demo-back" onClick={()=>setSelectedBank("platform-list")}>Back to platform selection</button></main>
       <footer className="bred-demo-footer" style={{backgroundColor:cfg.surfaceColor}}><span>{cfg.pageFooterCaption??"BlueRank"}</span></footer>
     </div>;
