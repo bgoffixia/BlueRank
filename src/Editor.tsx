@@ -44,7 +44,7 @@ export default function Editor() {
   async function request(path:string,options:RequestInit={}) {
     const response=await fetch(path,{...options,credentials:"include",headers:{"Content-Type":"application/json",...(options.headers??{})}});
     const data=await response.json().catch(()=>({}));
-    if(!response.ok)throw new Error(data.error||"Request failed.");
+    if(!response.ok){const details=Array.isArray(data.fields)?data.fields.map((item:any)=>`${item.field||"setting"}: ${item.message||"invalid"}`).join("; "):"";throw new Error([data.error||"Request failed.",details].filter(Boolean).join(" "));}
     return data;
   }
   async function load(){
