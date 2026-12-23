@@ -1141,3 +1141,62 @@ body:has(.national-pin-screen){background:#0b1411}
 /* BANZ entry form: remove the filled panel and input backgrounds. */
 .banz-demo-screen .bred-demo-login-fields{background:transparent!important}
 .banz-demo-screen .bred-demo-login-fields input{background:transparent;color:inherit;border-color:currentColor}
+
+
+/* Refined identification-code keypad typography and evenly spaced indicators */
+.bred-pin-dots{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(12px,3.2vw,18px);
+  width:100%;
+  margin-left:auto;
+  margin-right:auto;
+}
+.bred-pin-dot{
+  display:grid;
+  place-items:center;
+  flex:0 0 18px;
+  width:18px;
+  height:18px;
+  box-sizing:border-box;
+  border-width:2px;
+  border-radius:50%;
+  font-size:0;
+  line-height:1;
+  transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+.bred-pin-dot.is-filled{
+  box-shadow:0 0 0 3px rgba(22,131,75,.14);
+}
+.bred-pin-keypad button,
+.bsg-code-keypad button{
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:clamp(21px,5vw,24px);
+  font-weight:650;
+  font-variant-numeric:tabular-nums;
+  line-height:1;
+  letter-spacing:0;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+.bred-pin-keypad button:focus-visible,
+.bsg-code-keypad button:focus-visible{
+  outline:3px solid currentColor;
+  outline-offset:3px;
+}
+.bsg-code-screen .bred-pin-dots{
+  width:100%;
+  gap:clamp(12px,3.2vw,18px);
+}
+.bsg-code-screen .bred-pin-dot{
+  flex-basis:18px;
+  width:18px;
+  height:18px;
+}
+.bsg-code-screen .bsg-code-keypad button{
+  font-size:clamp(22px,5.2vw,25px);
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:0;
+}
