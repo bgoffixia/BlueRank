@@ -1792,3 +1792,13 @@ body:has(.national-pin-screen){background:#0b1411}
 @media(max-height:680px){
   .bred-pin-screen:has(.bred-pin-cancel) .bred-pin-keypad{row-gap:28px}
 }
+
+/* BRED only: crisp circular identification indicators. */
+.bred-pin-screen:has(.bred-pin-cancel) .bred-pin-dots .bred-pin-dot{
+  width:16px;height:16px;min-width:16px;aspect-ratio:1;
+  justify-self:center;flex:none;border:2px solid #68758a;
+  border-radius:50%;background:#fff;box-shadow:none;transform:none;
+}
+.bred-pin-screen:has(.bred-pin-cancel) .bred-pin-dots .bred-pin-dot.is-filled{
+  background:#244f9e;border-color:#244f9e;box-shadow:none;transform:none;
+}
