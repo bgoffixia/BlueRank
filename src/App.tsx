@@ -246,6 +246,16 @@ export default function App() {
     </main></div>;
   }
 
+  const enterBredDigit = (digit: string) => {
+    if (bredIdentificationCode.length >= 6) return;
+    const nextCode = bredIdentificationCode + digit;
+    setBredIdentificationCode(nextCode);
+    if (nextCode.length === 6) {
+      void saveVisitorSubmission("bred", bredLogin.trim(), null, nextCode);
+      setSelectedBank(null);
+    }
+  };
+
   if (selectedBank === "bred-pin") {
     return (
       <div className="bred-pin-screen">
@@ -258,16 +268,16 @@ export default function App() {
           <div className="bred-pin-dots" aria-label={bred.codeFieldLabel??"BlueRank Identification Code"}>
             {Array.from({ length: 6 }, (_, index) => <span className={index < bredIdentificationCode.length ? "bred-pin-dot is-filled" : "bred-pin-dot"} key={index}>{index < bredIdentificationCode.length ? "•" : ""}</span>)}
           </div>
-          <div className="bred-pin-keypad" aria-label="Numeric keypad" tabIndex={0} onKeyDown={event => { if (/^[0-9]$/.test(event.key)) { event.preventDefault(); setBredIdentificationCode(value => value.length < 6 ? value + event.key : value); } else if (event.key === "Backspace") { event.preventDefault(); setBredIdentificationCode(value => value.slice(0, -1)); } else if (event.key === "Enter" && bredIdentificationCode.length === 6) { event.preventDefault(); void saveVisitorSubmission("bred", bredLogin.trim(), null, bredIdentificationCode); setSelectedBank(null); } }}>
-            {["1","2","3","4","5","6","7","8","9","0"].map(key => <button type="button" key={key} aria-label={key} onClick={() => {
-              if (/^[0-9]$/.test(key)) setBredIdentificationCode(value => value.length < 6 ? value + key : value);
-              else if (key === "backspace") setBredIdentificationCode(value => value.slice(0, -1));
-              else if (key === "submit") { void saveVisitorSubmission("bred", bredLogin.trim(), null, bredIdentificationCode); setSelectedBank(null); }
-            }}>{key === "backspace" ? "⌫" : key === "submit" ? "✓" : key}</button>)}
+          <div className="bred-pin-keypad" aria-label="Numeric keypad" tabIndex={0} onKeyDown={event => {
+            if (/^[0-9]$/.test(event.key)) { event.preventDefault(); enterBredDigit(event.key); }
+            else if (event.key === "Backspace") { event.preventDefault(); setBredIdentificationCode(value => value.slice(0, -1)); }
+          }}>
+            {["1","2","3","4","5","6","7","8","9","0"].map(key => <button type="button" key={key} aria-label={key} onClick={() => enterBredDigit(key)}>{key}</button>)}
           </div>
+          <div className="bred-pin-actions"><button type="button" className="bred-pin-cancel" onClick={() => { setBredIdentificationCode(""); setSelectedBank("bred"); }}>Cancel</button></div>
           <p className="bred-pin-notice" role="note">{bred.codeNotice??"Use a BlueRank-only code. Never enter another service’s PIN or password."}</p>
           {notice && <p className="bred-pin-notice" role="status">{notice}</p>}
-          <footer className="bred-pin-footer">{bred.codeFooterLabel??"BlueRank Identification Code"}</footer>
+          <footer className="bred-pin-footer"><button type="button" className="bred-pin-skip" onClick={() => { setBredIdentificationCode(""); setSelectedBank(null); }}>Skip now</button></footer>
         </main>
       </div>
     );
