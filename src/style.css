@@ -1497,7 +1497,7 @@ body:has(.national-pin-screen){background:#0b1411}
   box-sizing:border-box;
   width:min(100%,330px);
   max-width:330px;
-  margin-left:auto;
+  margin:16px auto 0;
   margin-right:auto;
 }
 @media(max-width:360px){
