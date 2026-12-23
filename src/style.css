@@ -1733,3 +1733,18 @@ body:has(.national-pin-screen){background:#0b1411}
   .national-pin-screen .national-pin-divider{margin-bottom:12px}
   .bred-pin-screen:not(.bsg-code-screen) .bred-pin-dots{margin-bottom:14px}
 }
+
+/* Match BANZ keypad column and indicator spacing, leaving BSG unchanged. */
+.bred-pin-screen:not(.bsg-code-screen) .bred-pin-keypad{
+  grid-template-columns:repeat(3,minmax(0,82px));
+  column-gap:clamp(26px,8vw,40px);
+}
+.bred-pin-screen:not(.bsg-code-screen) .bred-pin-dots{
+  margin-bottom:clamp(14px,2.5vh,22px);
+}
+@media(max-width:360px){
+  .bred-pin-screen:not(.bsg-code-screen) .bred-pin-keypad{
+    grid-template-columns:repeat(3,minmax(0,62px));
+    column-gap:clamp(20px,7vw,26px);
+  }
+}
