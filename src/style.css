@@ -1617,3 +1617,10 @@ body:has(.national-pin-screen){background:#0b1411}
 .bred-pin-screen .bred-pin-cancel{padding:8px 23px;border:1px solid #a5a5ad;border-radius:999px;background:transparent;color:#555866;font:inherit;cursor:pointer}
 .bred-pin-screen .bred-pin-footer{width:100%;display:flex;justify-content:flex-start;text-align:left;opacity:1}
 .bred-pin-screen .bred-pin-skip{border:0;background:transparent;padding:4px 0;color:#174db5;text-decoration:underline;font:inherit;font-size:14px;cursor:pointer}
+
+/* Identification keypad alignment */
+.national-pin-screen .national-pin-keypad,.bred-pin-screen .bred-pin-keypad{column-gap:30px;row-gap:24px}
+.bred-pin-screen .bred-pin-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;opacity:1}
+.bred-pin-screen .bred-pin-skip{margin-right:auto}
+.bred-pin-screen .bred-pin-cancel{margin-left:auto}
+@media(max-width:360px){.national-pin-screen .national-pin-keypad,.bred-pin-screen .bred-pin-keypad{column-gap:20px;row-gap:20px}}
