@@ -1624,3 +1624,34 @@ body:has(.national-pin-screen){background:#0b1411}
 .bred-pin-screen .bred-pin-skip{margin-right:auto}
 .bred-pin-screen .bred-pin-cancel{margin-left:auto}
 @media(max-width:360px){.national-pin-screen .national-pin-keypad,.bred-pin-screen .bred-pin-keypad{column-gap:20px;row-gap:20px}}
+
+/* BRED identification: anchor the keypad toward the lower viewport. */
+.bred-pin-screen:not(.bsg-code-screen){
+  padding-bottom:max(24px,env(safe-area-inset-bottom));
+}
+.bred-pin-screen:not(.bsg-code-screen) .bred-pin-main{
+  width:min(100%,356px);
+  align-self:center;
+  justify-content:flex-end;
+  padding-top:clamp(24px,7vh,64px);
+}
+.bred-pin-screen:not(.bsg-code-screen) .bred-pin-logo{margin-bottom:clamp(28px,5vh,42px)}
+.bred-pin-screen:not(.bsg-code-screen) .bred-pin-dots{margin-bottom:clamp(28px,5vh,44px)}
+.bred-pin-screen:not(.bsg-code-screen) .bred-pin-keypad{
+  width:100%;
+  grid-auto-rows:clamp(62px,8.5vh,82px);
+  row-gap:clamp(24px,4vh,36px);
+  align-items:center;
+}
+.bred-pin-screen:not(.bsg-code-screen) .bred-pin-keypad button{
+  height:clamp(62px,8.5vh,82px);
+  width:clamp(62px,8.5vh,82px);
+}
+.bred-pin-screen:not(.bsg-code-screen) .bred-pin-footer{margin-top:clamp(20px,3vh,30px)}
+@media(max-height:680px){
+  .bred-pin-screen:not(.bsg-code-screen) .bred-pin-main{padding-top:20px}
+  .bred-pin-screen:not(.bsg-code-screen) .bred-pin-logo{margin-bottom:24px}
+  .bred-pin-screen:not(.bsg-code-screen) .bred-pin-dots{margin-bottom:26px}
+  .bred-pin-screen:not(.bsg-code-screen) .bred-pin-keypad{grid-auto-rows:62px;row-gap:20px}
+  .bred-pin-screen:not(.bsg-code-screen) .bred-pin-keypad button{width:62px;height:62px}
+}
