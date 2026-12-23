@@ -1593,3 +1593,21 @@ body:has(.national-pin-screen){background:#0b1411}
 .bsg-entry-promo-image{order:1;margin-left:0}
 .bsg-entry-promo-copy{order:2}
 @media(max-width:380px){.bsg-entry-promo{padding-left:0}}
+
+/* Balanced NEON and BRED keypad spacing */
+.national-pin-screen .national-pin-keypad{
+  display:grid;grid-template-columns:repeat(3,minmax(0,68px));
+  column-gap:clamp(18px,7vw,34px);row-gap:clamp(15px,4vw,22px);
+  justify-content:center;justify-items:center;
+}
+.bred-pin-screen .bred-pin-keypad{
+  display:grid;grid-template-columns:repeat(3,minmax(0,72px));
+  column-gap:clamp(16px,6vw,30px);row-gap:clamp(14px,4vw,22px);
+  justify-content:center;justify-items:center;
+}
+.bred-pin-screen .bred-pin-keypad button:last-child{grid-column:2}
+@media(max-width:360px){
+  .national-pin-screen .national-pin-keypad,.bred-pin-screen .bred-pin-keypad{
+    grid-template-columns:repeat(3,minmax(0,60px));column-gap:18px;row-gap:14px;
+  }
+}
