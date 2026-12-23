@@ -1784,3 +1784,11 @@ body:has(.national-pin-screen){background:#0b1411}
     column-gap:clamp(24px,7.5vw,28px);
   }
 }
+
+/* BRED only: increase vertical spacing between keypad rows. */
+.bred-pin-screen:has(.bred-pin-cancel) .bred-pin-keypad{
+  row-gap:clamp(32px,5.5vh,44px);
+}
+@media(max-height:680px){
+  .bred-pin-screen:has(.bred-pin-cancel) .bred-pin-keypad{row-gap:28px}
+}
