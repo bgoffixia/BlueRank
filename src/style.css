@@ -1474,3 +1474,12 @@ body:has(.national-pin-screen){background:#0b1411}
   .national-pin-code-visibility{flex-basis:40px;width:40px;height:40px;padding:8px}
   .national-pin-code-visibility svg{width:23px;height:23px}
 }
+
+
+/* Stronger NEON RANK visibility icon stroke for crisp high-contrast rendering. */
+.national-pin-code-visibility svg{
+  stroke-width:3.1;
+}
+.national-pin-code-visibility .national-pin-eye-slash{
+  stroke-width:3.6;
+}
