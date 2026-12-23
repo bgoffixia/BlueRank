@@ -283,7 +283,7 @@ const platformConfigSchema = z.object({
   primaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   primaryButtonColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
   primaryButtonTextColor: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
-  loginLabel: z.string().trim().min(2).max(30),
+  loginLabel: z.string().trim().max(30),
   loginPlaceholder: z.string().trim().max(50).optional(),
   nameLabel: z.string().trim().min(1).max(30).optional(),
   surnameLabel: z.string().trim().min(1).max(30).optional(),
