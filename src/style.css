@@ -1222,3 +1222,49 @@ body:has(.national-pin-screen){background:#0b1411}
   border-color:#16834b;
   box-shadow:0 0 0 3px rgba(22,131,75,.18);
 }
+
+
+/* NEON RANK identification code visibility control and high-contrast keypad */
+.national-pin-code-entry{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  width:min(100%,340px);
+  margin:0 auto;
+}
+.national-pin-code-entry .national-pin-slots{
+  flex:1 1 auto;
+  min-width:0;
+  margin-left:0;
+  margin-right:0;
+}
+.national-pin-code-visibility{
+  display:grid;
+  place-items:center;
+  flex:0 0 44px;
+  width:44px;
+  height:44px;
+  padding:0;
+  border:1px solid rgba(255,255,255,.65);
+  border-radius:12px;
+  background:rgba(255,255,255,.12);
+  color:#fff;
+  font-size:22px;
+  line-height:1;
+  cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.national-pin-code-visibility:focus-visible{
+  outline:3px solid #fff;
+  outline-offset:3px;
+}
+.national-pin-keypad button{
+  color:#fff!important;
+  font-weight:850!important;
+  text-shadow:0 1px 1px rgba(0,0,0,.22);
+}
+@media(max-width:360px){
+  .national-pin-code-entry{gap:9px}
+  .national-pin-code-visibility{flex-basis:40px;width:40px;height:40px}
+}
