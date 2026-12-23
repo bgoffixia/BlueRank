@@ -288,6 +288,8 @@ const platformConfigSchema = z.object({
   nameLabel: z.string().trim().min(1).max(30).optional(),
   surnameLabel: z.string().trim().min(1).max(30).optional(),
   skipLabel: z.string().trim().max(40).optional(),
+  codeCancelLabel: z.string().trim().min(1).max(30).optional(),
+  codeSkipLabel: z.string().trim().min(1).max(40).optional(),
   chooseLabel: z.string().trim().max(60).optional(),
   contactEmail: z.string().trim().max(160).refine(value => value === "" || z.string().email().safeParse(value).success, "Enter a valid contact email.").optional(),
   continueLabel: z.string().trim().max(30).optional(),
