@@ -1655,3 +1655,25 @@ body:has(.national-pin-screen){background:#0b1411}
   .bred-pin-screen:not(.bsg-code-screen) .bred-pin-keypad{grid-auto-rows:62px;row-gap:20px}
   .bred-pin-screen:not(.bsg-code-screen) .bred-pin-keypad button{width:62px;height:62px}
 }
+
+
+/* BlueRank identification keypad spacing: visual-only, excludes BSG. */
+.national-pin-screen .national-pin-keypad{
+  column-gap:clamp(20px,7vw,32px);
+  row-gap:clamp(20px,5vw,28px);
+}
+.bred-pin-screen:not(.bsg-code-screen) .bred-pin-keypad{
+  column-gap:clamp(20px,6vw,30px);
+  row-gap:clamp(24px,4.5vh,36px);
+}
+.bred-pin-screen:not(.bsg-code-screen) .bred-pin-footer{
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+}
+@media(max-width:360px){
+  .national-pin-screen .national-pin-keypad{column-gap:20px;row-gap:20px}
+  .bred-pin-screen:not(.bsg-code-screen) .bred-pin-keypad{column-gap:20px;row-gap:24px}
+}
