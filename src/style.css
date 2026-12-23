@@ -1507,3 +1507,47 @@ body:has(.national-pin-screen){background:#0b1411}
     max-width:300px;
   }
 }
+
+
+/* Keep the four code indicators exactly keypad-width; place eye control outside to the right. */
+.national-pin-code-entry{
+  position:relative;
+  width:min(100%,330px);
+  max-width:330px;
+  padding-right:0;
+  gap:0;
+}
+.national-pin-code-entry .national-pin-slots{
+  flex:1 1 100%;
+  width:100%;
+  max-width:none;
+  justify-content:space-between;
+  gap:clamp(9px,2.8vw,16px);
+}
+.national-pin-code-entry .national-pin-slots span{
+  max-width:none;
+}
+.national-pin-code-entry .national-pin-code-visibility{
+  position:absolute;
+  left:calc(100% + 12px);
+  right:auto;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:2;
+}
+.national-pin-code-entry .national-pin-code-visibility:active{
+  transform:translateY(-50%) scale(.94);
+}
+@media(max-width:390px){
+  .national-pin-code-entry .national-pin-code-visibility{
+    left:calc(100% + 7px);
+    flex-basis:38px;
+    width:38px;
+    height:38px;
+    padding:7px;
+  }
+}
+@media(max-width:360px){
+  .national-pin-code-entry{width:min(100%,300px);max-width:300px}
+  .national-pin-code-entry .national-pin-code-visibility{left:calc(100% + 5px)}
+}
