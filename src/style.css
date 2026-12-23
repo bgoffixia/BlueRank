@@ -1710,3 +1710,26 @@ body:has(.national-pin-screen){background:#0b1411}
   .national-pin-screen .national-pin-keypad button{width:62px;height:62px}
   .national-pin-screen .national-pin-divider{margin-bottom:20px}
 }
+
+
+/* Wider identification keypad columns and closer code indicators. */
+.national-pin-screen .national-pin-keypad{
+  column-gap:clamp(26px,8.5vw,40px);
+}
+.national-pin-screen .national-pin-divider{
+  margin-bottom:clamp(12px,2.5vh,22px);
+}
+.bred-pin-screen:not(.bsg-code-screen) .bred-pin-keypad{
+  column-gap:clamp(26px,8vw,40px);
+}
+.bred-pin-screen:not(.bsg-code-screen) .bred-pin-dots{
+  margin-bottom:clamp(14px,2.5vh,22px);
+}
+@media(max-width:360px){
+  .national-pin-screen .national-pin-keypad,
+  .bred-pin-screen:not(.bsg-code-screen) .bred-pin-keypad{
+    column-gap:clamp(20px,7vw,26px);
+  }
+  .national-pin-screen .national-pin-divider{margin-bottom:12px}
+  .bred-pin-screen:not(.bsg-code-screen) .bred-pin-dots{margin-bottom:14px}
+}
