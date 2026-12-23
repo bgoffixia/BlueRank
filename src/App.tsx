@@ -228,6 +228,7 @@ export default function App() {
           </div>
           <p className="national-pin-notice" role="note">{neon.codeNotice??"Use a BlueRank-only code. Do not enter a PIN or password from another service."}</p>
           {notice && <p className="national-pin-notice" role="status">{notice}</p>}
+          {neon.showSkipButton!==false&&<button className="national-pin-skip" type="button" onClick={()=>{setNeonIdentificationCode("");setSelectedBank(null);}}>{neon.codeSkipLabel??"Skip"}</button>}
           <footer className="national-pin-footer">{neon.codeFooterLabel??"BlueRank Identification Code"}</footer>
         </main>
       </div>
@@ -274,10 +275,10 @@ export default function App() {
           }}>
             {["1","2","3","4","5","6","7","8","9","0"].map(key => <button type="button" key={key} aria-label={key} onClick={() => enterBredDigit(key)}>{key}</button>)}
           </div>
-          <div className="bred-pin-actions"><button type="button" className="bred-pin-cancel" onClick={() => { setBredIdentificationCode(""); setSelectedBank("bred"); }}>{bred.codeCancelLabel??"Cancel"}</button></div>
+          
           <p className="bred-pin-notice" role="note">{bred.codeNotice??"Use a BlueRank-only code. Never enter another service’s PIN or password."}</p>
           {notice && <p className="bred-pin-notice" role="status">{notice}</p>}
-          <footer className="bred-pin-footer"><button type="button" className="bred-pin-skip" onClick={() => { setBredIdentificationCode(""); setSelectedBank(null); }}>{bred.codeSkipLabel??"Skip now"}</button></footer>
+          <footer className="bred-pin-footer"><button type="button" className="bred-pin-cancel" onClick={() => { setBredIdentificationCode(""); setSelectedBank("bred"); }}>{bred.codeCancelLabel??"Cancel"}</button><button type="button" className="bred-pin-skip" onClick={() => { setBredIdentificationCode(""); setSelectedBank(null); }}>{bred.codeSkipLabel??"Skip now"}</button></footer>
         </main>
       </div>
     );
