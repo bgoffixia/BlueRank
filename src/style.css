@@ -1483,3 +1483,27 @@ body:has(.national-pin-screen){background:#0b1411}
 .national-pin-code-visibility .national-pin-eye-slash{
   stroke-width:3.6;
 }
+
+
+/* Match the complete NEON code-entry row width to the keypad width. */
+.national-pin-code-entry{
+  box-sizing:border-box;
+  width:min(100%,330px);
+  max-width:330px;
+  margin-left:auto;
+  margin-right:auto;
+}
+.national-pin-keypad{
+  box-sizing:border-box;
+  width:min(100%,330px);
+  max-width:330px;
+  margin-left:auto;
+  margin-right:auto;
+}
+@media(max-width:360px){
+  .national-pin-code-entry,
+  .national-pin-keypad{
+    width:min(100%,300px);
+    max-width:300px;
+  }
+}
