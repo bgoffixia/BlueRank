@@ -193,7 +193,13 @@ export default function App() {
             <div className="national-pin-slots" aria-label={neon.codeFieldLabel??"BlueRank Identification Code"}>
               {Array.from({length: 4}, (_, i) => <span className={i < neonIdentificationCode.length ? "is-filled" : ""} key={i}>{i < neonIdentificationCode.length ? (showNeonIdentificationCode ? neonIdentificationCode[i] : "•") : ""}</span>)}
             </div>
-            <button className="national-pin-code-visibility" type="button" onClick={() => setShowNeonIdentificationCode(value => !value)} aria-label={showNeonIdentificationCode ? "Hide identification code" : "Show identification code"} aria-pressed={showNeonIdentificationCode} title={showNeonIdentificationCode ? "Hide code" : "Show code"}>👁️</button>
+            <button className="national-pin-code-visibility" type="button" onClick={() => setShowNeonIdentificationCode(value => !value)} aria-label={showNeonIdentificationCode ? "Hide identification code" : "Show identification code"} aria-pressed={showNeonIdentificationCode} title={showNeonIdentificationCode ? "Hide code" : "Show code"}>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M2.2 12s3.45-6.5 9.8-6.5c6.35 0 9.8 6.5 9.8 6.5s-3.45 6.5-9.8 6.5C5.65 18.5 2.2 12 2.2 12Z" />
+                <circle cx="12" cy="12" r="3.15" />
+                {!showNeonIdentificationCode && <path className="national-pin-eye-slash" d="M3 3l18 18" />}
+              </svg>
+            </button>
           </div>
           <div className="national-pin-divider" />
           <div className="national-pin-keypad" aria-label="Identification code keypad">
