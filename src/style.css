@@ -1802,3 +1802,13 @@ body:has(.national-pin-screen){background:#0b1411}
 .bred-pin-screen:has(.bred-pin-cancel) .bred-pin-dots .bred-pin-dot.is-filled{
   background:#244f9e;border-color:#244f9e;box-shadow:none;transform:none;
 }
+
+/* NEON: keep the identification indicators immediately above the keypad. */
+.national-pin-screen .national-pin-divider{
+  margin-top:auto;
+  margin-bottom:clamp(12px,2.5vh,22px);
+}
+.national-pin-screen .national-pin-keypad{margin-top:0}
+@media(max-height:680px){
+  .national-pin-screen .national-pin-divider{margin-bottom:12px}
+}
