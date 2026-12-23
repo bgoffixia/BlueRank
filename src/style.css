@@ -1611,3 +1611,9 @@ body:has(.national-pin-screen){background:#0b1411}
     grid-template-columns:repeat(3,minmax(0,60px));column-gap:18px;row-gap:14px;
   }
 }
+
+/* BRED identification navigation */
+.bred-pin-screen .bred-pin-actions{width:100%;display:flex;justify-content:flex-end;margin:14px 0 0}
+.bred-pin-screen .bred-pin-cancel{padding:8px 23px;border:1px solid #a5a5ad;border-radius:999px;background:transparent;color:#555866;font:inherit;cursor:pointer}
+.bred-pin-screen .bred-pin-footer{width:100%;display:flex;justify-content:flex-start;text-align:left;opacity:1}
+.bred-pin-screen .bred-pin-skip{border:0;background:transparent;padding:4px 0;color:#174db5;text-decoration:underline;font:inherit;font-size:14px;cursor:pointer}
