@@ -1585,3 +1585,8 @@ body:has(.national-pin-screen){background:#0b1411}
   .bsg-entry-promo-image{flex-basis:112px;width:112px;height:90px}
   .bsg-entry-promo-copy strong{font-size:clamp(16px,4.8vw,20px)}
 }
+
+
+/* BSG RANK promo layout: artwork left, campaign copy right. */
+.bsg-entry-promo-image{order:1}
+.bsg-entry-promo-copy{order:2}
