@@ -1677,3 +1677,36 @@ body:has(.national-pin-screen){background:#0b1411}
   .national-pin-screen .national-pin-keypad{column-gap:20px;row-gap:20px}
   .bred-pin-screen:not(.bsg-code-screen) .bred-pin-keypad{column-gap:20px;row-gap:24px}
 }
+
+/* Identification-screen navigation and lower keypad layout */
+.bred-pin-screen:not(.bsg-code-screen) .bred-pin-footer{
+  display:flex;flex-direction:row;align-items:center;justify-content:space-between;
+  width:100%;gap:16px;
+}
+.bred-pin-screen:not(.bsg-code-screen) .bred-pin-cancel{margin-left:0}
+.bred-pin-screen:not(.bsg-code-screen) .bred-pin-skip{margin-left:auto;margin-right:0}
+.national-pin-screen .national-pin-main{
+  min-height:0;flex:1;display:flex;flex-direction:column;
+  justify-content:flex-start;padding-bottom:max(18px,env(safe-area-inset-bottom));
+}
+.national-pin-screen .national-pin-divider{margin-bottom:clamp(24px,5vh,44px)}
+.national-pin-screen .national-pin-keypad{
+  margin-top:auto;
+  grid-auto-rows:clamp(68px,9vh,82px);
+  row-gap:clamp(24px,4.5vh,36px);
+  align-items:center;
+}
+.national-pin-screen .national-pin-keypad button{
+  width:clamp(62px,8.5vh,72px);height:clamp(62px,8.5vh,72px);
+}
+.national-pin-screen .national-pin-skip{
+  display:block;margin:16px auto 0;padding:8px 18px;
+  border:0;background:transparent;color:inherit;font:inherit;
+  text-decoration:underline;text-underline-offset:3px;cursor:pointer;
+}
+.national-pin-screen .national-pin-footer{padding-top:12px;justify-content:center}
+@media(max-height:680px){
+  .national-pin-screen .national-pin-keypad{grid-auto-rows:62px;row-gap:20px}
+  .national-pin-screen .national-pin-keypad button{width:62px;height:62px}
+  .national-pin-screen .national-pin-divider{margin-bottom:20px}
+}
