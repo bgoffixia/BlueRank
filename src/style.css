@@ -1587,6 +1587,8 @@ body:has(.national-pin-screen){background:#0b1411}
 }
 
 
-/* BSG RANK promo layout: artwork left, campaign copy right. */
-.bsg-entry-promo-image{order:1}
+/* BSG RANK promo layout: artwork flush to the left edge, campaign copy right. */
+.bsg-entry-promo{padding-left:0}
+.bsg-entry-promo-image{order:1;margin-left:0}
 .bsg-entry-promo-copy{order:2}
+@media(max-width:380px){.bsg-entry-promo{padding-left:0}}
