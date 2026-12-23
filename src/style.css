@@ -1812,3 +1812,22 @@ body:has(.national-pin-screen){background:#0b1411}
 @media(max-height:680px){
   .national-pin-screen .national-pin-divider{margin-bottom:12px}
 }
+
+/* NEON: use the flexible space above the code row, not below it. */
+.national-pin-screen .national-pin-code-entry{
+  flex:0 0 auto;
+  margin-top:auto;
+  margin-bottom:4px;
+}
+.national-pin-screen .national-pin-code-entry .national-pin-slots{
+  margin-bottom:0;
+}
+.national-pin-screen .national-pin-divider{
+  flex:0 0 1px;
+  margin-top:12px;
+  margin-bottom:clamp(12px,2.5vh,22px);
+}
+.national-pin-screen .national-pin-keypad{margin-top:0}
+@media(max-height:680px){
+  .national-pin-screen .national-pin-divider{margin-top:8px;margin-bottom:12px}
+}
