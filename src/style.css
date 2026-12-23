@@ -1200,3 +1200,25 @@ body:has(.national-pin-screen){background:#0b1411}
   font-variant-numeric:tabular-nums;
   letter-spacing:0;
 }
+
+
+/* Show each entered identification digit as a clearly filled progress dot. */
+.bred-pin-dot{
+  background:#fff;
+  border:2px solid #68758a;
+}
+.bred-pin-dot.is-filled{
+  background:#244f9e;
+  border-color:#244f9e;
+  box-shadow:0 0 0 3px rgba(36,79,158,.16);
+  transform:scale(1.06);
+}
+.bsg-code-screen .bred-pin-dot{
+  background:#fff;
+  border-color:#4a8b65;
+}
+.bsg-code-screen .bred-pin-dot.is-filled{
+  background:#16834b;
+  border-color:#16834b;
+  box-shadow:0 0 0 3px rgba(22,131,75,.18);
+}
