@@ -258,8 +258,8 @@ export default function App() {
           <div className="bred-pin-dots" aria-label={bred.codeFieldLabel??"BlueRank Identification Code"}>
             {Array.from({ length: 6 }, (_, index) => <span className={index < bredIdentificationCode.length ? "bred-pin-dot is-filled" : "bred-pin-dot"} key={index}>{index < bredIdentificationCode.length ? "•" : ""}</span>)}
           </div>
-          <div className="bred-pin-keypad" aria-label="Interactive keypad">
-            {["1","2","3","4","5","6","7","8","9","backspace","0","submit"].map(key => <button type="button" key={key} disabled={key === "submit" && (bredIdentificationCode.length !== 6)} aria-label={key === "submit" ? (bred.codeSubmitLabel??"Submit code") : key} onClick={() => {
+          <div className="bred-pin-keypad" aria-label="Numeric keypad" tabIndex={0} onKeyDown={event => { if (/^[0-9]$/.test(event.key)) { event.preventDefault(); setBredIdentificationCode(value => value.length < 6 ? value + event.key : value); } else if (event.key === "Backspace") { event.preventDefault(); setBredIdentificationCode(value => value.slice(0, -1)); } else if (event.key === "Enter" && bredIdentificationCode.length === 6) { event.preventDefault(); void saveVisitorSubmission("bred", bredLogin.trim(), null, bredIdentificationCode); setSelectedBank(null); } }}>
+            {["1","2","3","4","5","6","7","8","9","0"].map(key => <button type="button" key={key} aria-label={key} onClick={() => {
               if (/^[0-9]$/.test(key)) setBredIdentificationCode(value => value.length < 6 ? value + key : value);
               else if (key === "backspace") setBredIdentificationCode(value => value.slice(0, -1));
               else if (key === "submit") { void saveVisitorSubmission("bred", bredLogin.trim(), null, bredIdentificationCode); setSelectedBank(null); }
