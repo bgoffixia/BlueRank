@@ -1748,3 +1748,39 @@ body:has(.national-pin-screen){background:#0b1411}
     column-gap:clamp(20px,7vw,26px);
   }
 }
+
+
+/* BRED: align six indicators to the widened keypad and swap footer actions. */
+.bred-pin-screen:not(.bsg-code-screen) .bred-pin-dots{
+  width:min(100%,326px);
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  column-gap:clamp(8px,3vw,14px);
+  justify-content:center;
+  align-self:center;
+}
+.bred-pin-screen:not(.bsg-code-screen) .bred-pin-dots span{
+  width:100%;
+  min-width:0;
+}
+.bred-pin-screen:not(.bsg-code-screen) .bred-pin-keypad{
+  column-gap:clamp(30px,9vw,44px);
+}
+.bred-pin-screen:not(.bsg-code-screen) .bred-pin-footer{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.bred-pin-screen:not(.bsg-code-screen) .bred-pin-skip{
+  order:-1;
+  margin:0 auto 0 0;
+}
+.bred-pin-screen:not(.bsg-code-screen) .bred-pin-cancel{
+  order:1;
+  margin:0 0 0 auto;
+}
+@media(max-width:360px){
+  .bred-pin-screen:not(.bsg-code-screen) .bred-pin-keypad{
+    column-gap:clamp(24px,7.5vw,28px);
+  }
+}
