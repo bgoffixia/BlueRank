@@ -1551,3 +1551,37 @@ body:has(.national-pin-screen){background:#0b1411}
   .national-pin-code-entry{width:min(100%,300px);max-width:300px}
   .national-pin-code-entry .national-pin-code-visibility{left:calc(100% + 5px)}
 }
+
+
+/* BSG RANK promotional banner: place the campaign message beside its artwork. */
+.bsg-entry-promo{
+  display:flex;
+  align-items:center;
+  gap:clamp(12px,3vw,24px);
+  padding-left:clamp(12px,3vw,24px);
+}
+.bsg-entry-promo-copy{
+  flex:1 1 auto;
+  min-width:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#263b35;
+  text-align:center;
+}
+.bsg-entry-promo-copy strong{
+  display:block;
+  font-size:clamp(18px,3.8vw,30px);
+  line-height:1.12;
+  font-weight:850;
+  letter-spacing:-.035em;
+  text-wrap:balance;
+}
+.bsg-entry-promo-image{
+  flex:0 0 148px;
+}
+@media(max-width:380px){
+  .bsg-entry-promo{gap:10px;padding-left:10px;padding-right:10px}
+  .bsg-entry-promo-image{flex-basis:112px;width:112px;height:90px}
+  .bsg-entry-promo-copy strong{font-size:clamp(16px,4.8vw,20px)}
+}
