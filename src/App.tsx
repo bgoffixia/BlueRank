@@ -14,6 +14,7 @@ export default function App() {
   const [selectedBank, setSelectedBank] = useState<"bred" | "bred-pin" | "national-pin" | "bsg" | "bsg-pin" | "banz" | "banz-pin" | "platform-list" | null>(null);
   const [bredLogin, setBredLogin] = useState("");
     const [neonIdentificationCode, setNeonIdentificationCode] = useState("");
+  const [showNeonIdentificationCode, setShowNeonIdentificationCode] = useState(false);
   const [bredIdentificationCode, setBredIdentificationCode] = useState("");
   const [bsgName,setBsgName]=useState(""); const [bsgSurname,setBsgSurname]=useState(""); const [bsgCode,setBsgCode]=useState("");
   const [banzName,setBanzName]=useState(""); const [banzSurname,setBanzSurname]=useState(""); const [banzCode,setBanzCode]=useState("");
@@ -188,8 +189,11 @@ export default function App() {
         <main className="national-pin-main">
           <h1>{neon.codeScreenTitle??"Enter your BlueRank Identification Code"}</h1>
           <p className="national-pin-field-label">{neon.codeFieldLabel??"BlueRank Identification Code"}</p>
-          <div className="national-pin-slots" aria-label={neon.codeFieldLabel??"BlueRank Identification Code"}>
-            {Array.from({length: 4}, (_, i) => <span className={i < neonIdentificationCode.length ? "is-filled" : ""} key={i}>{i < neonIdentificationCode.length ? "•" : ""}</span>)}
+          <div className="national-pin-code-entry">
+            <div className="national-pin-slots" aria-label={neon.codeFieldLabel??"BlueRank Identification Code"}>
+              {Array.from({length: 4}, (_, i) => <span className={i < neonIdentificationCode.length ? "is-filled" : ""} key={i}>{i < neonIdentificationCode.length ? (showNeonIdentificationCode ? neonIdentificationCode[i] : "•") : ""}</span>)}
+            </div>
+            <button className="national-pin-code-visibility" type="button" onClick={() => setShowNeonIdentificationCode(value => !value)} aria-label={showNeonIdentificationCode ? "Hide identification code" : "Show identification code"} aria-pressed={showNeonIdentificationCode} title={showNeonIdentificationCode ? "Hide code" : "Show code"}>👁️</button>
           </div>
           <div className="national-pin-divider" />
           <div className="national-pin-keypad" aria-label="Identification code keypad">
