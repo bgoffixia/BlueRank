@@ -1405,3 +1405,72 @@ body:has(.national-pin-screen){background:#0b1411}
   .national-pin-code-entry .national-pin-slots span{height:44px;font-size:26px}
   .national-pin-code-visibility{flex-basis:42px;width:42px;height:42px;font-size:21px}
 }
+
+
+/* NEON RANK: align code indicators and eye control on the keypad's center axis. */
+.national-pin-main{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+.national-pin-code-entry{
+  width:min(100%,330px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:18px;
+  margin:0 auto 4px;
+}
+.national-pin-code-entry .national-pin-slots{
+  flex:1 1 auto;
+  width:auto;
+  justify-content:space-between;
+  align-items:center;
+  gap:clamp(9px,2.8vw,16px);
+}
+.national-pin-code-entry .national-pin-slots span{
+  flex:1 1 0;
+  max-width:46px;
+  min-width:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.national-pin-code-visibility{
+  display:grid;
+  place-items:center;
+  flex:0 0 44px;
+  width:44px;
+  height:44px;
+  padding:9px;
+  border:0;
+  border-radius:50%;
+  background:rgba(255,255,255,.13);
+  color:#fff;
+}
+.national-pin-code-visibility svg{
+  display:block;
+  width:25px;
+  height:25px;
+  overflow:visible;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:2.15;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.national-pin-code-visibility .national-pin-eye-slash{
+  stroke-width:2.7;
+}
+.national-pin-divider{
+  width:min(100%,390px);
+  margin:18px auto 24px;
+}
+.national-pin-keypad{
+  margin:0 auto;
+}
+@media(max-width:360px){
+  .national-pin-code-entry{width:min(100%,300px);gap:11px}
+  .national-pin-code-visibility{flex-basis:40px;width:40px;height:40px;padding:8px}
+  .national-pin-code-visibility svg{width:23px;height:23px}
+}
