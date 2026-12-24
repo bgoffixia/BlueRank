@@ -17,7 +17,7 @@ export default function BenkDirect({onBack}:{onBack:()=>void}) {
       <form onSubmit={e=>{e.preventDefault();if(!registration.trim()||!serial.trim()||!surname.trim()){setStatus("Please fill in Reg. number, Serial Number, and surname.");return;}setStatus("Demo entry accepted. No details were sent or saved.");setSerial("");}}>
         <input aria-label="Registration Number" placeholder="Registration Number" autoComplete="off" value={registration} onChange={e=>setRegistration(e.target.value)}/>
         <input aria-label="Serial Number" placeholder="Serial Number" autoComplete="off" value={serial} onChange={e=>setSerial(e.target.value)}/>
-        <input aria-label="Surname" placeholder="Surname" autoComplete="off" value={surname} onChange={e=>setSurname(e.target.value)}/>
+        <input aria-label="Surname" placeholder="Surname" autoComplete="family-name" value={surname} onChange={e=>setSurname(e.target.value)}/>
         <div className="benk-options"><label><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}/> Remember Registration Number</label><button type="button" onClick={()=>setModal(true)}><i>i</i> Information</button></div>
         <button className="benk-enter" type="submit">Open</button>
       </form>
