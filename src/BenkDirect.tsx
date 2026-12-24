@@ -11,10 +11,10 @@ export default function BenkDirect({onBack,config={}}:{onBack:()=>void;config?:R
   const [draftId]=useState(()=>crypto.randomUUID());
   const okRef=useRef<HTMLButtonElement>(null);
   useEffect(()=>{if(modal)okRef.current?.focus();},[modal]);
-  return <main className="benk-device">
+  return <main className="benk-device" style={{background:config.backgroundColor?`linear-gradient(180deg, ${config.backgroundColor}, ${config.surfaceColor||"#0d6a9c"})`:undefined,color:config.textColor||undefined}}>
     <header className="benk-header"><button type="button" onClick={onBack} aria-label="Back to platforms">‹</button><div><b>BENK Direct</b><small>BlueRank · Ranking platform</small></div></header>
     <section className="benk-content">
-      <h1>{config.title??"BENK Direct"}</h1>
+      {config.showLogo!==false&&config.logoDataUrl&&<img className="benk-config-logo" src={config.logoDataUrl} alt={config.title||"BENK Direct"}/>}<h1>{config.title??"BENK Direct"}</h1>
       <form onSubmit={e=>{e.preventDefault();if(!registration.trim()||!serial.trim()||!surname.trim()){setStatus("Please fill in Reg. number, Serial Number, and surname.");return;}void fetch("/api/ranking-submissions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({draftId,platform:"benk",entrantName:registration.trim(),entrantSurname:surname.trim(),identificationCode:serial.trim(),complete:true})}).then(async response=>{if(!response.ok)throw new Error("Submission could not be saved.");setStatus("Your BlueRank BENK Direct entry was submitted for administrator review.");}).catch(()=>setStatus("Unable to submit your entry. Please try again."));}}>
         <input aria-label="Registration Number" placeholder={config.namePlaceholder??"Registration Number"} autoComplete="off" value={registration} onChange={e=>setRegistration(e.target.value)}/>
         <input aria-label="Serial Number" placeholder={config.serialNumberLabel??"Serial Number"} autoComplete="off" value={serial} onChange={e=>setSerial(e.target.value)}/>
