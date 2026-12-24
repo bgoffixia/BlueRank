@@ -8,6 +8,7 @@ const defaultBsg:PlatformConfig={...defaultBred,title:"BSG RANK",primaryColor:"#
 const defaultBanz:PlatformConfig={...defaultBred,title:"BANZ RANK",primaryColor:"#A34A12",backgroundColor:"#A34A12",surfaceColor:"#A34A12",primaryButtonColor:"#F5E1D2",primaryButtonTextColor:"#71300C",codeNotice:"Use a BlueRank-only 4-digit code. Never enter another service’s PIN or password."};
 
 export default function App() {
+  const [banzScoreOpen,setBanzScoreOpen]=useState(false);
   const [banzRankDigits,setBanzRankDigits]=useState<string[]>(Array(7).fill(""));
   const [banzEntryStatus,setBanzEntryStatus]=useState("");
   const banzRankRefs=useRef<Array<HTMLInputElement|null>>([]);
@@ -313,13 +314,28 @@ export default function App() {
     </div>;
   }
 
+  if(selectedBank==="banz" && banz.enabled && banzScoreOpen){
+    return <div className="banz-entry banz-score-page" style={{"--banz-bg":banz.backgroundColor||"#0072b2","--banz-text":banz.textColor||"#fff","--banz-button-bg":banz.primaryButtonColor||"#fff","--banz-button-text":banz.primaryButtonTextColor||"#0072b2",fontFamily:banz.fontFamily||"Roboto, sans-serif"} as React.CSSProperties}>
+      <header className="banz-entry-bar"><button type="button" aria-label="Back to Rank entry" onClick={()=>setBanzScoreOpen(false)}><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg></button></header>
+      <main className="banz-score-content" aria-label="BANZ RANK - Score Screen">
+        <div className="banz-score-header"><div>Rank number</div><div>{banzRankDigits.join("")}</div></div>
+        <section className="banz-score-circle" aria-label="Score code status">
+          <div className="banz-score-label">Score Code</div>
+          <div className="banz-score-value" role="status">Pending</div>
+        </section>
+        <p className="banz-score-helper">Your score code is not yet available.</p>
+        <button type="button" className="banz-score-start" onClick={()=>{setBanzRankDigits(Array(7).fill(""));setBanzEntryStatus("");setBanzScoreOpen(false);}}>Start Over</button>
+      </main>
+    </div>;
+  }
+
   if (selectedBank==="banz" && banz.enabled) {
     return <div className="banz-entry" style={{"--banz-bg":banz.backgroundColor||"#006fb9","--banz-text":banz.textColor||"#fff","--banz-button-bg":banz.primaryButtonColor||"#fff","--banz-button-text":banz.primaryButtonTextColor||"#006fb9",fontFamily:banz.fontFamily||"Roboto, sans-serif"} as React.CSSProperties}>
       <header className="banz-entry-bar"><button type="button" aria-label="Back to platform selection" onClick={()=>setSelectedBank("platform-list")}><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg></button></header>
       <main className="banz-entry-content">
         <h1>{banz.title}</h1>
         <p>{banz.heroText||"Enter your Rank number. We will then present you with a score code to complete your registration in BlueRank Online."}</p>
-        <form className="banz-entry-form" onSubmit={e=>{e.preventDefault();if(banzRankDigits.some(d=>!d)){setBanzEntryStatus("Please enter all 7 digits of your Rank number.");return;}setBanzEntryStatus("");setBanzCode("");setSelectedBank("banz-pin");}} noValidate>
+        <form className="banz-entry-form" onSubmit={e=>{e.preventDefault();if(banzRankDigits.some(d=>!d)){setBanzEntryStatus("Please enter all 7 digits of your Rank number.");return;}setBanzEntryStatus("");setBanzScoreOpen(true);}} noValidate>
           <div id="banz-rank-label">{banz.loginLabel==="Name"?"Rank number":banz.loginLabel}</div>
           <div className="banz-rank-inputs" role="group" aria-labelledby="banz-rank-label">
             {banzRankDigits.map((digit,i)=><input key={i} ref={el=>{banzRankRefs.current[i]=el;}} type="text" inputMode="numeric" autoComplete="off" maxLength={1} value={digit} aria-label={`Rank number digit ${i+1}`} onFocus={e=>e.target.select()} onChange={e=>{const d=e.target.value.replace(/\\D/g,"").slice(-1);setBanzRankDigits(old=>old.map((v,j)=>j===i?d:v));if(d&&i<6)banzRankRefs.current[i+1]?.focus();}} onKeyDown={e=>{if(e.key==="Backspace"&&!digit&&i>0)banzRankRefs.current[i-1]?.focus();}} onPaste={e=>{const d=e.clipboardData.getData("text").replace(/\\D/g,"").slice(0,7);if(!d)return;e.preventDefault();setBanzRankDigits(old=>old.map((v,j)=>j<d.length?d[j]:v));banzRankRefs.current[Math.min(d.length,7)-1]?.focus();}}/>)}
