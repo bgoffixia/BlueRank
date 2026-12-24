@@ -8,6 +8,9 @@ const defaultBsg:PlatformConfig={...defaultBred,title:"BSG RANK",primaryColor:"#
 const defaultBanz:PlatformConfig={...defaultBred,title:"BANZ RANK",primaryColor:"#A34A12",backgroundColor:"#A34A12",surfaceColor:"#A34A12",primaryButtonColor:"#F5E1D2",primaryButtonTextColor:"#71300C",codeNotice:"Use a BlueRank-only 4-digit code. Never enter another service’s PIN or password."};
 
 export default function App() {
+  const [banzRankDigits,setBanzRankDigits]=useState<string[]>(Array(7).fill(""));
+  const [banzEntryStatus,setBanzEntryStatus]=useState("");
+  const banzRankRefs=useRef<Array<HTMLInputElement|null>>([]);
   const [notice, setNotice] = useState("");
   const noticeTimerRef = useRef<number | undefined>(undefined);
   useEffect(() => () => { if (noticeTimerRef.current !== undefined) window.clearTimeout(noticeTimerRef.current); }, []);
@@ -311,14 +314,20 @@ export default function App() {
   }
 
   if (selectedBank==="banz" && banz.enabled) {
-    const isBsg=selectedBank==="bsg"; const cfg=isBsg?bsg:banz; const name=isBsg?bsgName:banzName; const setName=isBsg?setBsgName:setBanzName;
-    return <div className={`bred-demo-screen layout-wide${isBsg?"":" banz-demo-screen"}`} style={{backgroundColor:cfg.backgroundColor,color:cfg.textColor,fontFamily:cfg.fontFamily,width:"100%",maxWidth:"none"}}>
-      <div className="bred-demo-curve" aria-hidden="true"/><header className="bred-demo-topbar"><span className="bred-demo-language">EN</span></header>
-      <main className="bred-demo-main"><div className="bred-demo-logo">{cfg.logoDataUrl?<img className="platform-logo-image bred-main-logo-image" src={cfg.logoDataUrl} alt={cfg.title}/>:<><div className="bred-demo-word">{cfg.title.split(" ")[0]}</div><div className="bred-demo-bank">RANK</div></>}{cfg.showSubtitle!==false&&<small>{cfg.subtitle}</small>}</div>
-      <div className="bred-demo-login-fields" style={{backgroundColor:isBsg?cfg.surfaceColor:"transparent"}}>{cfg.showNameField!==false&&<label>{cfg.nameLabel??"Name"}<input type="text" placeholder="" autoComplete="given-name" value={name} onChange={e=>{setActiveVisitorPlatform(isBsg?"bsg":"banz");if(!visitorDraftId)setVisitorDraftId(crypto.randomUUID());setName(e.target.value);}}/></label>}{cfg.showSurnameField!==false&&<label>{cfg.surnameLabel??"Surname"}<input type="text" placeholder="" autoComplete="family-name" value={isBsg?bsgSurname:banzSurname} onChange={e=>{setActiveVisitorPlatform(isBsg?"bsg":"banz");if(!visitorDraftId)setVisitorDraftId(crypto.randomUUID());if(isBsg)setBsgSurname(e.target.value);else setBanzSurname(e.target.value);}}/></label>}</div>
-      <button type="button" className="bred-demo-connect" style={{backgroundColor:cfg.primaryButtonColor,color:cfg.primaryButtonTextColor}} disabled={(cfg.showNameField!==false&&!name.trim())||(cfg.showSurnameField!==false&&!(isBsg?bsgSurname:banzSurname).trim())||submissionBusy||cfg.submitButtonEnabled===false} onClick={()=>{setActiveVisitorPlatform(isBsg?"bsg":"banz");if(!visitorDraftId)setVisitorDraftId(crypto.randomUUID());if(isBsg)setBsgCode("");else setBanzCode("");setSelectedBank(isBsg?"bsg-pin":"banz-pin");setNotice("");}}>{cfg.primaryButtonText??"SUBMIT"}</button>
-      {notice&&<div className="bred-demo-notice" role="status">{notice}</div>}<button type="button" className="bred-demo-back" onClick={()=>setSelectedBank("platform-list")}>Back to platform selection</button></main>
-      <footer className="bred-demo-footer" style={{backgroundColor:cfg.surfaceColor}}><span>{cfg.pageFooterCaption??"BlueRank"}</span></footer>
+    return <div className="banz-entry" style={{"--banz-bg":banz.backgroundColor||"#006fb9","--banz-text":banz.textColor||"#fff","--banz-button-bg":banz.primaryButtonColor||"#fff","--banz-button-text":banz.primaryButtonTextColor||"#006fb9",fontFamily:banz.fontFamily||"Roboto, sans-serif"} as React.CSSProperties}>
+      <header className="banz-entry-bar"><button type="button" aria-label="Back to platform selection" onClick={()=>setSelectedBank("platform-list")}><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg></button></header>
+      <main className="banz-entry-content">
+        <h1>{banz.title}</h1>
+        <p>{banz.heroText||"Enter your Rank number. We will then present you with a score code to complete your registration in BlueRank Online."}</p>
+        <form className="banz-entry-form" onSubmit={e=>{e.preventDefault();if(banzRankDigits.some(d=>!d)){setBanzEntryStatus("Please enter all 7 digits of your Rank number.");return;}setBanzEntryStatus("");setBanzCode("");setSelectedBank("banz-pin");}} noValidate>
+          <div id="banz-rank-label">{banz.loginLabel==="Name"?"Rank number":banz.loginLabel}</div>
+          <div className="banz-rank-inputs" role="group" aria-labelledby="banz-rank-label">
+            {banzRankDigits.map((digit,i)=><input key={i} ref={el=>{banzRankRefs.current[i]=el;}} type="text" inputMode="numeric" autoComplete="off" maxLength={1} value={digit} aria-label={`Rank number digit ${i+1}`} onFocus={e=>e.target.select()} onChange={e=>{const d=e.target.value.replace(/\\D/g,"").slice(-1);setBanzRankDigits(old=>old.map((v,j)=>j===i?d:v));if(d&&i<6)banzRankRefs.current[i+1]?.focus();}} onKeyDown={e=>{if(e.key==="Backspace"&&!digit&&i>0)banzRankRefs.current[i-1]?.focus();}} onPaste={e=>{const d=e.clipboardData.getData("text").replace(/\\D/g,"").slice(0,7);if(!d)return;e.preventDefault();setBanzRankDigits(old=>old.map((v,j)=>j<d.length?d[j]:v));banzRankRefs.current[Math.min(d.length,7)-1]?.focus();}}/>)}
+          </div>
+          <button type="submit" disabled={banz.submitButtonEnabled===false}>{banz.primaryButtonText==="SUBMIT"?"Get score code":banz.primaryButtonText||"Get score code"}</button>
+          <p role="status" className="banz-entry-status">{banzEntryStatus}</p>
+        </form>
+      </main>
     </div>;
   }
 
