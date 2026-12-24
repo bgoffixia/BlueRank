@@ -36,6 +36,7 @@ export default function App() {
   const [banzName,setBanzName]=useState(""); const [banzSurname,setBanzSurname]=useState(""); const [banzCode,setBanzCode]=useState("");
   const [neonName, setNeonName] = useState("");
   const [neonSurname, setNeonSurname] = useState("");
+  const [neonSurnameVisible,setNeonSurnameVisible]=useState(false);
   const [submissionBusy, setSubmissionBusy] = useState(false);
   const [visitorDraftId, setVisitorDraftId] = useState<string>("");
   const [activeVisitorPlatform, setActiveVisitorPlatform] = useState<"neon"|"bred"|"bsg"|"banz"|null>(null);
@@ -423,7 +424,7 @@ export default function App() {
           </div>}
           {neon.showSurnameField!==false&&<div className="national-input-group" style={{backgroundColor:neon.surfaceColor,borderRadius:`${neon.borderRadius??12}px`}}>
             <label className="national-field-label" htmlFor="neon-surname">{neon.surnameLabel ?? "Surname"}</label>
-            <input id="neon-surname" type="text" placeholder={neon.surnamePlaceholder||""} aria-label={neon.surnameLabel ?? "Surname"} value={neonSurname} onChange={event => { setActiveVisitorPlatform("neon"); if (!visitorDraftId) setVisitorDraftId(crypto.randomUUID()); setNeonSurname(event.target.value); }} />
+            <div className="neon-surname-input"><input id="neon-surname" type={neonSurnameVisible?"text":"password"} placeholder={neon.surnamePlaceholder||""} aria-label={neon.surnameLabel ?? "Surname"} autoComplete="family-name" value={neonSurname} onChange={event => { setActiveVisitorPlatform("neon"); if (!visitorDraftId) setVisitorDraftId(crypto.randomUUID()); setNeonSurname(event.target.value); }} /><button type="button" className="neon-surname-eye" aria-label={neonSurnameVisible?"Hide surname":"Show surname"} aria-pressed={neonSurnameVisible} onClick={()=>setNeonSurnameVisible(v=>!v)}><svg viewBox="0 0 48 36" fill="none" aria-hidden="true"><path d="M3 18C8 8 15 4 24 4s16 4 21 14c-5 10-12 14-21 14S8 28 3 18Z" stroke="currentColor" strokeWidth="4" strokeLinejoin="round"/><circle cx="24" cy="18" r="8" stroke="currentColor" strokeWidth="4"/></svg></button></div>
           </div>}
           <button type="button" className="national-login-btn" style={{backgroundColor:neon.primaryButtonColor||"#f4f7f6",color:neon.primaryButtonTextColor||"#5d6a70"}} disabled={!neonName.trim() || (neon.showSurnameField!==false&&!neonSurname.trim()) || !neon.enabled || submissionBusy || neon.submitButtonEnabled===false} onClick={() => { setActiveVisitorPlatform("neon"); if (!visitorDraftId) setVisitorDraftId(crypto.randomUUID()); setNeonIdentificationCode(""); setSelectedBank("national-pin"); setNotice(""); }}>{submissionBusy ? "Submitting…" : (neon.primaryButtonText??neon.loginLabel)}</button>
           {neon.showSkipButton!==false&&<button type="button" className="national-forgot-link" style={{color:neon.primaryColor}} onClick={() => setNotice("")}>{neon.secondaryButtonText??neon.skipLabel ?? "Skip for now"}</button>}
