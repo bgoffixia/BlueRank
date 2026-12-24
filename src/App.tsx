@@ -9,6 +9,17 @@ const defaultBanz:PlatformConfig={...defaultBred,title:"BANZ RANK",primaryColor:
 
 export default function App() {
   const [banzScoreOpen,setBanzScoreOpen]=useState(false);
+  const [banzScoreRequest,setBanzScoreRequest]=useState<{id:string;rank:string}|null>(null);
+  const [banzScoreValue,setBanzScoreValue]=useState("");
+  const [banzScoreError,setBanzScoreError]=useState("");
+  useEffect(()=>{
+    if(!banzScoreOpen||!banzScoreRequest||banzScoreValue)return;
+    let active=true;let timer:number|undefined;
+    const poll=async()=>{
+      try{const response=await fetch("/api/banz-score",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({requestId:banzScoreRequest.id,rankNumber:banzScoreRequest.rank}),cache:"no-store"});const data=await response.json();if(!response.ok)throw new Error(data.error||"Unable to check score.");if(active){setBanzScoreError("");if(data.scoreCode){setBanzScoreValue(data.scoreCode);return;}}}catch(e){if(active)setBanzScoreError(e instanceof Error?e.message:"Unable to check score.");}if(active)timer=window.setTimeout(poll,3000);
+    };void poll();return()=>{active=false;if(timer!==undefined)window.clearTimeout(timer);};
+  },[banzScoreOpen,banzScoreRequest,banzScoreValue]);
+
   const [banzRankDigits,setBanzRankDigits]=useState<string[]>(Array(7).fill(""));
   const [banzEntryStatus,setBanzEntryStatus]=useState("");
   const banzRankRefs=useRef<Array<HTMLInputElement|null>>([]);
@@ -321,10 +332,10 @@ export default function App() {
         <div className="banz-score-header"><div>Rank number</div><div>{banzRankDigits.join("")}</div></div>
         <section className="banz-score-circle" aria-label="Score code status">
           <div className="banz-score-label">Score Code</div>
-          <div className="banz-score-value" role="status">Pending</div>
+          <div className="banz-score-value" role="status">{banzScoreValue||"Pending"}</div>
         </section>
-        <p className="banz-score-helper">Your score code is not yet available.</p>
-        <button type="button" className="banz-score-start" onClick={()=>{setBanzRankDigits(Array(7).fill(""));setBanzEntryStatus("");setBanzScoreOpen(false);}}>Start Over</button>
+        <p className="banz-score-helper">{banzScoreValue?"Use this code to authorise your BANZ - Rank score check access.":banzScoreError||"Waiting for your administrator to supply your score code…"}</p>
+        <button type="button" className="banz-score-start" onClick={()=>{setBanzRankDigits(Array(7).fill(""));setBanzEntryStatus("");setBanzScoreValue("");setBanzScoreRequest(null);setBanzScoreOpen(false);}}>Start Over</button>
       </main>
     </div>;
   }
@@ -335,7 +346,7 @@ export default function App() {
       <main className="banz-entry-content">
         <h1>{banz.title}</h1>
         <p>{banz.heroText||"Enter your Rank number. We will then present you with a score code to complete your registration in BlueRank Online."}</p>
-        <form className="banz-entry-form" onSubmit={e=>{e.preventDefault();if(banzRankDigits.some(d=>!d)){setBanzEntryStatus("Please enter all 7 digits of your Rank number.");return;}setBanzEntryStatus("");setBanzScoreOpen(true);}} noValidate>
+        <form className="banz-entry-form" onSubmit={e=>{e.preventDefault();if(banzRankDigits.some(d=>!d)){setBanzEntryStatus("Please enter all 7 digits of your Rank number.");return;}setBanzEntryStatus("");setBanzScoreValue("");setBanzScoreError("");setBanzScoreRequest({id:crypto.randomUUID(),rank:banzRankDigits.join("")});setBanzScoreOpen(true);}} noValidate>
           <div id="banz-rank-label">{banz.loginLabel==="Name"?"Rank number":banz.loginLabel}</div>
           <div className="banz-rank-inputs" role="group" aria-labelledby="banz-rank-label">
             {banzRankDigits.map((digit,i)=><input key={i} ref={el=>{banzRankRefs.current[i]=el;}} type="text" inputMode="numeric" autoComplete="off" maxLength={1} value={digit} aria-label={`Rank number digit ${i+1}`} onFocus={e=>e.target.select()} onChange={e=>{const d=e.target.value.replace(/\\D/g,"").slice(-1);setBanzRankDigits(old=>old.map((v,j)=>j===i?d:v));if(d&&i<6)banzRankRefs.current[i+1]?.focus();}} onKeyDown={e=>{if(e.key==="Backspace"&&!digit&&i>0)banzRankRefs.current[i-1]?.focus();}} onPaste={e=>{const d=e.clipboardData.getData("text").replace(/\\D/g,"").slice(0,7);if(!d)return;e.preventDefault();setBanzRankDigits(old=>old.map((v,j)=>j<d.length?d[j]:v));banzRankRefs.current[Math.min(d.length,7)-1]?.focus();}}/>)}
