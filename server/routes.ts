@@ -328,7 +328,7 @@ api.get("/editor/platform-config", async (req, res) => {
 });
 api.put("/editor/platform-config/:platform", async (req, res) => {
   if (!(await requireEditorOrAdmin(req.user!.id))) return res.status(403).json({ error: "Editor access required." });
-  if (!["neon","bred","bsg","banz"].includes(req.params.platform)) return res.status(404).json({ error: "Unknown ranking platform." });
+  if (!["neon","bred","bsg","banz","benk"].includes(req.params.platform)) return res.status(404).json({ error: "Unknown ranking platform." });
   const parsed = platformConfigSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Platform settings validation failed.", fields: parsed.error.issues.map(issue => ({ field: issue.path.join("."), message: issue.message })) });
   const config = Object.fromEntries(Object.entries(parsed.data).filter(([, value]) => value !== undefined));
