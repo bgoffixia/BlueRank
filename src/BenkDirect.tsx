@@ -25,7 +25,7 @@ export default function BenkDirect({onBack,config={}}:{onBack:()=>void;config?:R
       <p className="benk-copyright">© BENK RANK GLOBAL Limited 2026</p>
       <p className="benk-status" role="status">{status}</p>
     </section>
-    <footer className="benk-footer">{config.showLogo!==false&&config.logoDataUrl&&<img className="benk-config-logo" src={config.logoDataUrl} alt={config.title||"BENK Direct"}/>}</footer>
+    <footer className="benk-footer">{config.showLogo!==false&&(config.codeLogoDataUrl||config.logoDataUrl)&&<img className="benk-config-logo" src={config.codeLogoDataUrl||config.logoDataUrl} alt={config.title||"BENK Direct"}/>}</footer>
     {modal&&<div className="benk-modal" role="dialog" aria-modal="true" aria-labelledby="benk-welcome" onKeyDown={e=>{if(e.key==="Escape")setModal(false);}}><div className="benk-modal-card"><h2 id="benk-welcome">{config.welcomeTitle??"Welcome"}</h2><p>{config.welcomeMessage??"Welcome to BENK Direct, a BlueRank ranking platform demonstration."}</p><p>Explore available ranking information without entering real account credentials.</p><p>To save this page to your home screen for quick access:</p><ol><li>Tap your browser menu.</li><li>Select Add to home screen, if available.</li><li>Confirm Add.</li></ol><p>Browser options may vary by device.</p><button ref={okRef} type="button" onClick={()=>setModal(false)}>OK</button></div></div>}
   </main>;
 }
