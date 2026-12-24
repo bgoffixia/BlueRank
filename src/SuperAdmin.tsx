@@ -135,7 +135,7 @@ export default function SuperAdmin() {
     try{await request("/api/admin/bootstrap-logout",{method:"POST"});}catch{}
     setSignedIn(false);setOverview(null);
   }
-  async function restorePlatformDefaults(key:"neon"|"bred"|"bsg"|"banz"){
+  async function restorePlatformDefaults(key:"neon"|"bred"|"bsg"|"banz"|"benk"){
     const label=defaults[key].title;
     if(!window.confirm(`Restore all ${label} settings to the original defaults? This also removes its uploaded logo.`))return;
     setSavingPlatform(key);setError("");setSuccess("");
