@@ -1870,3 +1870,10 @@ body:has(.national-pin-screen){background:#0b1411}
 .banz-score-helper{margin-top:40px;max-width:340px;font-size:16px;line-height:1.45;opacity:.88}
 .banz-score-start{margin-top:42px;min-width:166px;height:46px;padding:0 28px;border:0;border-radius:2px;background:var(--banz-button-bg);color:var(--banz-button-text);font-size:14px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;cursor:pointer;box-shadow:0 2px 6px #0003}
 .banz-score-start:active{transform:translateY(1px);opacity:.92}
+
+/* Match NEON entry to its identification screen background. */
+.national-screen:not(.national-platform-list-screen){
+  background:
+    radial-gradient(ellipse at 50% 18%,rgba(91,231,137,.18),transparent 48%),
+    linear-gradient(160deg,#079c45 0%,#078b3d 52%,#087d39 100%);
+}
