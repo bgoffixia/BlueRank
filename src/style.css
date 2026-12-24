@@ -1877,3 +1877,16 @@ body:has(.national-pin-screen){background:#0b1411}
     radial-gradient(ellipse at 50% 18%,rgba(91,231,137,.18),transparent 48%),
     linear-gradient(160deg,#079c45 0%,#078b3d 52%,#087d39 100%);
 }
+
+/* Ranking entry refinements, scoped away from other platforms. */
+.national-screen:not(.national-platform-list-screen){background:radial-gradient(ellipse at 50% 18%,rgba(116,245,159,.21),transparent 50%),linear-gradient(160deg,#10ad52 0%,#0b9845 52%,#0b8940 100%)}
+.national-screen:not(.national-platform-list-screen) .national-logo{margin-bottom:clamp(76px,11vh,108px)}
+.national-screen:not(.national-platform-list-screen) .national-input-group{background:transparent!important}
+.national-screen:not(.national-platform-list-screen) .national-login-btn{background:#fff!important;opacity:1!important;filter:none!important;color:#135236!important}
+.national-pin-screen .national-pin-field-label,.national-pin-screen .national-pin-footer{display:none!important}
+.national-pin-screen .neon-check-active{opacity:1!important;color:#fff!important;filter:none!important}
+.bred-identification-screen .bred-pin-field-label,.bred-identification-screen .bred-pin-notice{display:none!important}
+.bred-ranking-entry{background:linear-gradient(150deg,#2786f2 0%,#1469d5 48%,#0c52b9 100%)!important}
+.bred-ranking-entry .bred-demo-login-fields{background:transparent!important}
+.bred-ranking-entry .bred-demo-login-fields input,.bred-ranking-entry .bred-demo-login-fields input::placeholder{color:#fff!important;opacity:1!important;font-weight:800!important;text-shadow:0 0 6px rgba(255,255,255,.28)}
+.bred-ranking-entry .bred-demo-connect{background:#fff!important;opacity:1!important;filter:none!important;border-radius:999px!important;color:#123d80!important}
