@@ -158,7 +158,7 @@ export default function App() {
     }
   }
 
-  if (selectedBank === "benk") return <BenkDirect onBack={() => setSelectedBank("platform-list")} />;
+  if (selectedBank === "benk") return <BenkDirect config={platformConfigs.benk||{}} onBack={() => setSelectedBank("platform-list")} />;
 
   if (selectedBank === "platform-list") {
     return (
