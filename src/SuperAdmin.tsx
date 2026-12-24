@@ -177,7 +177,7 @@ export default function SuperAdmin() {
     reader.onerror=()=>setError("Unable to read that promo image.");
     reader.readAsDataURL(file);
   }
-  function updatePlatform(key:"neon"|"bred"|"bsg"|"banz",field:keyof PlatformConfig,value:string|boolean|number){
+  function updatePlatform(key:"neon"|"bred"|"bsg"|"banz"|"benk",field:keyof PlatformConfig,value:string|boolean|number){
     setPlatforms(current=>({...current,[key]:{...current[key],[field]:value}}));
   }
   async function changeRole(id:string,role:"applicant"|"staff"){
