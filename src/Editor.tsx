@@ -12,6 +12,7 @@ const defaults: Record<Platform,Config> = {
 
 const names: Record<Platform,string> = { neon:"NEON RANK", bred:"BRED RANK", bsg:"BSG RANK", banz:"BANZ RANK" };
 const descriptions: Record<Platform,string> = { neon:"Neon platform settings", bred:"BRED platform settings", bsg:"BSG platform settings", banz:"BANZ platform settings" };
+const banzScoreFields = [["banzRankLabel","Rank number","text"],["banzEntrySubtitle","Enter your Rank number. We will then present you with a score code to complete your registration in BlueRank Online.","textarea"],["banzGetScoreLabel","Get score code","text"],["banzValidationMessage","Please enter all 7 digits of your Rank number.","text"],["banzScoreTitle","Score Code","text"],["banzPendingLabel","Pending","text"],["banzWaitingMessage","Waiting for your administrator to supply your score code…","text"],["banzScoreHelper","Use this code to authorise your BANZ - Rank score check access.","textarea"],["banzStartOverLabel","Start Over","text"],["banzEntryMenuLabel","Back to platform selection","text"],["banzScoreMenuLabel","Back to Rank entry","text"]] as const;
 const sections = [
   {title:"General & branding",description:"Set the platform name, availability and main visitor-facing copy.",fields:[
     ["enabled","Platform enabled","toggle"],["title","Platform title","text"],["heroText","Hero text","text"],["subtitle","Subtitle","textarea"],["logoDataUrl","Platform logo","image"],["promoImageDataUrl","Promotional image","image"]
@@ -25,6 +26,7 @@ const sections = [
   {title:"Identification screen",description:"Set the identification code screen instructions and responses.",fields:[
     ["codeScreenTitle","Screen title","text"],["codeFieldLabel","Code field label","text"],["codeNotice","Information notice","textarea"],["codeSuccessMessage","Success message","textarea"],["codeSubmitLabel","Submit button label","text"],["codeBackLabel","Back button label","text"],["codeCancelLabel","Cancel button label","text"],["codeSkipLabel","Identification skip button label","text"],["codeDeleteLabel","Delete button label","text"],["codeFooterLabel","Code footer label","text"],["pageFooterCaption","Page footer caption","text"]
   ]},
+  {title:"BANZ Rank entry & score page",description:"Edit visitor-facing entry and score-page copy.",fields:banzScoreFields},
   {title:"Visibility & contact",description:"Choose which visitor elements are displayed.",fields:[
     ["showLogo","Show logo","toggle"],["showSubtitle","Show subtitle","toggle"],["showNameField","Show name field","toggle"],["showSurnameField","Show surname field","toggle"],["showSkipButton","Show skip button","toggle"],["showBackButton","Show back button","toggle"],["showPlatformPicker","Show platform picker","toggle"],["showContactLink","Show contact link","toggle"],["showFooter","Show footer","toggle"],["submitButtonEnabled","Enable submit button","toggle"],["contactEmail","Contact email","email"],["contactLinkLabel","Contact link label","text"],["pageFooterCaption","Footer caption","text"]
   ]}
