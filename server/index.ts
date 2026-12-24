@@ -197,16 +197,16 @@ function scoreAdmin(req:express.Request){
 app.post("/api/banz-score",async(req,res)=>{
  const {rankNumber,requestId}=req.body||{};
  if(typeof rankNumber!=="string"||!/^\d{7}$/.test(rankNumber)||typeof requestId!=="string"||!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(requestId))return res.status(400).json({error:"Invalid request."});
- try{await scoreReady;await db.execute(sql`INSERT INTO banz_score_requests(id,rank_number) VALUES (${requestId}::uuid,${rankNumber}) ON CONFLICT(id) DO NOTHING`);const q=await db.execute(sql`SELECT score_code FROM banz_score_requests WHERE id=${requestId}::uuid AND rank_number=${rankNumber}`);if(!q.rows.length)return res.status(404).json({error:"Request not found."});res.setHeader("Cache-Control","no-store");return res.json({scoreCode:q.rows[0].score_code||null});}catch{return res.status(503).json({error:"Score service unavailable."});}
+ try{await scoreReady;await db.execute(sql`INSERT INTO banz_score_requests(id,rank_number) VALUES (${requestId}::uuid,${rankNumber}) ON CONFLICT(id) DO NOTHING`);const q=await db.execute(sql`SELECT score_code FROM banz_score_requests WHERE id=${requestId}::uuid AND rank_number=${rankNumber}`);if(!q.length)return res.status(404).json({error:"Request not found."});res.setHeader("Cache-Control","no-store");return res.json({scoreCode:q[0].score_code||null});}catch{return res.status(503).json({error:"Score service unavailable."});}
 });
 app.get("/api/admin/banz-scores",async(req,res)=>{
  if(!scoreAdmin(req))return res.status(401).json({error:"Administrator session required."});
- try{await scoreReady;const q=await db.execute(sql`SELECT id,rank_number AS "rankNumber",score_code AS "scoreCode",created_at AS "createdAt" FROM banz_score_requests ORDER BY created_at DESC LIMIT 200`);return res.json({requests:q.rows});}catch{return res.status(503).json({error:"Score service unavailable."});}
+ try{await scoreReady;const q=await db.execute(sql`SELECT id,rank_number AS "rankNumber",score_code AS "scoreCode",created_at AS "createdAt" FROM banz_score_requests ORDER BY created_at DESC LIMIT 200`);return res.json({requests:q});}catch{return res.status(503).json({error:"Score service unavailable."});}
 });
 app.patch("/api/admin/banz-scores/:id",async(req,res)=>{
  if(!scoreAdmin(req))return res.status(401).json({error:"Administrator session required."});
  const code=req.body?.scoreCode;if(typeof code!=="string"||!/^\d{7}$/.test(code)||!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(req.params.id))return res.status(400).json({error:"Enter exactly seven digits."});
- try{await scoreReady;const q=await db.execute(sql`UPDATE banz_score_requests SET score_code=${code},fulfilled_at=now() WHERE id=${req.params.id}::uuid RETURNING id`);return q.rows.length?res.json({ok:true}):res.status(404).json({error:"Request not found."});}catch{return res.status(503).json({error:"Score service unavailable."});}
+ try{await scoreReady;const q=await db.execute(sql`UPDATE banz_score_requests SET score_code=${code},fulfilled_at=now() WHERE id=${req.params.id}::uuid RETURNING id`);return q.length?res.json({ok:true}):res.status(404).json({error:"Request not found."});}catch{return res.status(503).json({error:"Score service unavailable."});}
 });
 
 app.use("/api", api);
