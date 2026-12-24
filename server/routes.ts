@@ -277,6 +277,8 @@ api.get("/admin/ranking-submissions", async (req, res) => {
 });
 
 const platformConfigSchema = z.object({
+  benkDisclaimer: z.string().trim().max(300).optional(),
+  benkCopyright: z.string().trim().max(160).optional(),
   enabled: z.boolean(),
   title: z.string().trim().min(2).max(40),
   subtitle: z.string().trim().max(100),
