@@ -28,3 +28,5 @@
 
 /* Keep BENK Direct full width on every viewport. */
 .benk-device{width:100%;max-width:none;margin-inline:0}
+
+.benk-config-logo{display:block;max-width:min(180px,70%);max-height:80px;width:auto;height:auto;object-fit:contain;margin:0 auto 12px}
