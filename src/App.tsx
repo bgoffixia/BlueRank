@@ -226,7 +226,6 @@ export default function App() {
               </button>
             ))}
           </div>
-          <p className="national-pin-notice" role="note">{neon.codeNotice??"Use a BlueRank-only code. Do not enter a PIN or password from another service."}</p>
           {notice && <p className="national-pin-notice" role="status">{notice}</p>}
           {neon.showSkipButton!==false&&<button className="national-pin-skip" type="button" onClick={()=>{setNeonIdentificationCode("");setSelectedBank(null);}}>{neon.codeSkipLabel??"Skip"}</button>}
           <footer className="national-pin-footer">{neon.codeFooterLabel??"BlueRank Identification Code"}</footer>
