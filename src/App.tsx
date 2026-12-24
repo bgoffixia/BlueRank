@@ -7,6 +7,7 @@ const defaultBred:PlatformConfig={enabled:true,title:"BRED RANK",subtitle:"Digit
 
 const defaultBsg:PlatformConfig={...defaultBred,title:"BSG RANK",primaryColor:"#5B2C83",backgroundColor:"#5B2C83",surfaceColor:"#5B2C83",primaryButtonColor:"#E8DDF2",primaryButtonTextColor:"#3B185B",codeNotice:"Use a BlueRank-only 6-digit code. Never enter another service’s PIN or password."};
 const defaultBanz:PlatformConfig={...defaultBred,title:"BANZ RANK",primaryColor:"#A34A12",backgroundColor:"#A34A12",surfaceColor:"#A34A12",primaryButtonColor:"#F5E1D2",primaryButtonTextColor:"#71300C",codeNotice:"Use a BlueRank-only 4-digit code. Never enter another service’s PIN or password."};
+const defaultBenk:PlatformConfig={enabled:true,title:"BENK Direct",subtitle:"BlueRank · Ranking platform",primaryColor:"#1a81b5",loginLabel:"Open",nameLabel:"Registration Number",surnameLabel:"Surname",backgroundColor:"#1a81b5",surfaceColor:"#0d6a9c",textColor:"#ffffff",fontFamily:"Arial",borderRadius:5,contentWidth:700,pageLayout:"wide",showLogo:true,showSubtitle:true,showNameField:true,showSurnameField:true,showBackButton:true,showFooter:true,submitButtonEnabled:true,primaryButtonText:"Open",serialNumberLabel:"Serial Number",rememberLabel:"Remember Registration Number",informationLabel:"Information",welcomeTitle:"Welcome",welcomeMessage:"Welcome to BENK Direct, a BlueRank ranking platform demonstration."};
 
 export default function App() {
   const [banzScoreOpen,setBanzScoreOpen]=useState(false);
