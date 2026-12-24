@@ -1858,3 +1858,15 @@ body:has(.national-pin-screen){background:#0b1411}
 .banz-entry-form>button{margin-top:38px;min-width:224px;height:46px;padding:0 24px;border:0;border-radius:2px;background:var(--banz-button-bg);color:var(--banz-button-text);font-size:14px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;cursor:pointer;box-shadow:0 2px 6px #0004}
 .banz-entry-form>button:disabled{opacity:.55;cursor:not-allowed}
 .banz-entry-status{margin-top:18px;min-height:20px;font-size:13px;opacity:.88}
+
+/* BANZ score-code page */
+.banz-score-content{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 24px 48px}
+.banz-score-header{margin-top:6px;font-size:19px;font-weight:400;letter-spacing:.2px}
+.banz-score-header>div:first-child{opacity:.88}
+.banz-score-header>div+div{margin-top:8px;font-size:18px;letter-spacing:1px}
+.banz-score-circle{margin-top:32px;width:248px;height:248px;max-width:100%;border-radius:50%;background:rgba(0,62,105,.34);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+.banz-score-label{font-size:18px;margin-bottom:12px;opacity:.88}
+.banz-score-value{font-size:30px;font-weight:400;letter-spacing:1.5px;overflow-wrap:anywhere}
+.banz-score-helper{margin-top:40px;max-width:340px;font-size:16px;line-height:1.45;opacity:.88}
+.banz-score-start{margin-top:42px;min-width:166px;height:46px;padding:0 28px;border:0;border-radius:2px;background:var(--banz-button-bg);color:var(--banz-button-text);font-size:14px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;cursor:pointer;box-shadow:0 2px 6px #0003}
+.banz-score-start:active{transform:translateY(1px);opacity:.92}
