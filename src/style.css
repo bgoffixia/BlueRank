@@ -1897,3 +1897,8 @@ body:has(.national-pin-screen){background:#0b1411}
 .national-screen:not(.national-platform-list-screen) .neon-surname-eye{position:absolute;right:0;top:50%;transform:translateY(-50%);width:48px;height:48px;padding:8px 3px;border:0;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
 .national-screen:not(.national-platform-list-screen) .neon-surname-eye svg{width:40px;height:30px;display:block}
 .national-screen:not(.national-platform-list-screen) .neon-surname-eye:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:4px}
+
+/* Strong name/surname placeholders across ranking entry pages. */
+.national-input-group input::placeholder,.bred-ranking-entry input[autocomplete="given-name"]::placeholder,.bred-ranking-entry input[autocomplete="family-name"]::placeholder,.bsg-entry-input input[autocomplete="given-name"]::placeholder,.bsg-entry-input input[autocomplete="family-name"]::placeholder,input[autocomplete="family-name"][aria-label="Surname"]::placeholder{font-weight:800!important;opacity:1}
+.national-screen:not(.national-platform-list-screen) .neon-surname-eye{width:44px;height:44px;padding:10px 6px}
+.national-screen:not(.national-platform-list-screen) .neon-surname-eye svg{width:32px;height:24px}
