@@ -69,7 +69,7 @@ export default function App() {
           bred: { ...defaultBred, ...data.platforms?.bred },
           bsg: { ...defaultBsg, ...data.platforms?.bsg },
           banz: { ...defaultBanz, ...data.platforms?.banz },
-          benk: { ...defaultBenk, ...data.platforms?.benk },
+          benk: { ...defaultBenk, ...data?.platforms?.benk },
         });
       } catch { /* Keep the last known public settings during a temporary connection issue. */ }
     };
@@ -104,7 +104,7 @@ export default function App() {
   }, []);
   const neon = platforms.neon;
   const bred = platforms.bred;
-  const bsg=platforms.bsg; const banz=platforms.banz;
+  const bsg=platforms.bsg; const banz=platforms.banz; const benk=platforms.benk;
 
   useEffect(() => {
     const platform = activeVisitorPlatform;
@@ -161,7 +161,7 @@ export default function App() {
     }
   }
 
-  if (selectedBank === "benk") return <BenkDirect config={platforms.benk||{}} onBack={() => setSelectedBank("platform-list")} />;
+  if (selectedBank === "benk" && benk.enabled) return <BenkDirect config={benk} onBack={() => setSelectedBank("platform-list")} />;
 
   if (selectedBank === "platform-list") {
     return (
