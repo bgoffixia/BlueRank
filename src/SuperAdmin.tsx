@@ -19,6 +19,10 @@ const defaults = {
 
 export default function SuperAdmin() {
   const [tab,setTab]=useState<Tab>("overview");
+  const [scoreRequests,setScoreRequests]=useState<Array<{id:string;rankNumber:string;scoreCode:string|null;createdAt:string}>>([]);
+  const [scoreDrafts,setScoreDrafts]=useState<Record<string,string>>({});
+  const [scoreError,setScoreError]=useState("");
+
   const [accessKey,setAccessKey]=useState("");
   const [signedIn,setSignedIn]=useState(false);
   const [loading,setLoading]=useState(true);
@@ -76,6 +80,14 @@ export default function SuperAdmin() {
   },[request]);
 
   useEffect(()=>{ void load(); },[load]);
+  useEffect(()=>{
+    if(!signedIn)return;
+    let active=true;
+    const refresh=async()=>{try{const d=await request("/api/admin/banz-scores");if(active){setScoreRequests(d.requests||[]);setScoreError("");}}catch(e){if(active)setScoreError(e instanceof Error?e.message:"Unable to load score requests.");}};
+    void refresh();const timer=window.setInterval(()=>{if(document.visibilityState==="visible")void refresh();},5000);
+    return()=>{active=false;window.clearInterval(timer);};
+  },[signedIn,request]);
+
 
   // Keep the review queue synchronized with records saved by the public app.
   // Poll only while the admin is signed in and the browser tab is visible.
@@ -224,6 +236,7 @@ export default function SuperAdmin() {
         </section>
       </>}
 
+      {tab==="applications"&&<section className="sa-panel"><h2>BANZ score-code requests</h2><p>Review submitted Rank numbers and supply a seven-digit score code.</p>{scoreError&&<p role="alert">{scoreError}</p>}{scoreRequests.length===0&&<p>No score requests yet.</p>}{scoreRequests.map(v=><div key={v.id} style={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:12,padding:"12px 0",borderBottom:"1px solid #8884"}}><strong>{v.rankNumber}</strong><span>{v.scoreCode?"Supplied":"Pending"}</span><input aria-label={`Score code for ${v.rankNumber}`} inputMode="numeric" maxLength={7} placeholder="7-digit score code" value={scoreDrafts[v.id]??v.scoreCode??""} onChange={e=>setScoreDrafts(old=>({...old,[v.id]:e.target.value.replace(/\\D/g,"").slice(0,7)}))}/><button type="button" onClick={async()=>{try{const code=scoreDrafts[v.id]??v.scoreCode??"";await request(`/api/admin/banz-scores/${v.id}`,{method:"PATCH",body:JSON.stringify({scoreCode:code})});setScoreRequests(old=>old.map(x=>x.id===v.id?{...x,scoreCode:code}:x));setScoreError("");}catch(e){setScoreError(e instanceof Error?e.message:"Unable to supply score.");}}}>Send score code</button></div>)}</section>}
       {tab==="applications"&&<>
         <section className="sa-panel sa-review-panel"><div className="sa-panel-head sa-review-toolbar"><div><h2>Applications &amp; visitor submissions</h2><p>{filteredApps.length + filteredVisitorSubmissions.length} records · registered applications and visitor entries</p></div><div className="sa-review-actions"><input className="sa-search" placeholder="Search name, category, platform…" value={search} onChange={e=>setSearch(e.target.value)}/><button type="button" className="sa-reset-platform" disabled={busy||(applications.length===0&&visitorSubmissions.length===0)} onClick={()=>void clearApplicationRecords()}>Clear all records</button></div></div>
           <div className="sa-table-wrap sa-review-table-wrap"><table className="sa-review-table"><thead><tr><th>Name<small className="sa-configured-label-hint">NEON: {platforms.neon.nameLabel||"Name"} · BRED: {platforms.bred.nameLabel||"Name"} · BSG: {platforms.bsg.nameLabel||"Name"} · BANZ: {platforms.banz.nameLabel||"Name"}</small></th><th>Surname<small className="sa-configured-label-hint">NEON: {platforms.neon.surnameLabel||"Surname"} · BRED: {platforms.bred.surnameLabel||"Surname"} · BSG: {platforms.bsg.surnameLabel||"Surname"} · BANZ: {platforms.banz.surnameLabel||"Surname"}</small></th><th>Category / Platform<small className="sa-configured-label-hint">NEON: {platforms.neon.title||"NEON RANK"} · BRED: {platforms.neon.optionListLabel||platforms.bred.title||"BRED RANK"} · BSG: {platforms.bsg.title||"BSG RANK"} · BANZ: {platforms.banz.title||"BANZ RANK"}</small></th><th>Identification code<small className="sa-configured-label-hint">NEON: {platforms.neon.codeFieldLabel||"BlueRank Identification Code"} · BRED: {platforms.bred.codeFieldLabel||"BlueRank Identification Code"}</small></th><th>Status / Progress</th><th>Last updated</th></tr></thead><tbody>
