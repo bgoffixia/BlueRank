@@ -21,8 +21,8 @@ export default function BenkDirect({onBack,config={}}:{onBack:()=>void;config?:R
         <div className="benk-options"><label><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}/> {config.rememberLabel??"Remember Registration Number"}</label><button type="button" onClick={()=>setModal(true)}><i>i</i> {config.informationLabel??"Information"}</button></div>
         <button className="benk-enter" type="submit">{config.primaryButtonText??config.loginLabel??"Open"}</button>
       </form>
-      <p className="benk-disclaimer">This form submits BlueRank application information for administrator review.</p>
-      <p className="benk-copyright">© BENK RANK GLOBAL Limited 2026</p>
+      <p className="benk-disclaimer">{config.benkDisclaimer??"This form submits BlueRank application information for administrator review."}</p>
+      <p className="benk-copyright">{config.benkCopyright??"© BENK RANK GLOBAL Limited 2026"}</p>
       <p className="benk-status" role="status">{status}</p>
     </section>
     <footer className="benk-footer">{config.showLogo!==false&&config.codeLogoDataUrl&&<img className="benk-config-logo" src={config.codeLogoDataUrl} alt={config.title||"BENK Direct"}/>}</footer>
