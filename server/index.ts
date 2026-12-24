@@ -115,15 +115,15 @@ app.post("/api/ranking-submissions", async (req, res) => {
     return res.status(429).json({ error: "Too many submissions. Try again later." });
   }
   const { draftId, platform, entrantName, entrantSurname, identificationCode, complete } = req.body ?? {};
-  const validPlatform = platform === "neon" || platform === "bred" || platform === "bsg" || platform === "banz";
+  const validPlatform = platform === "neon" || platform === "bred" || platform === "bsg" || platform === "banz" || platform === "benk";
   const validDraftId = typeof draftId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(draftId);
   const validName = typeof entrantName === "string" && entrantName.trim().length > 0 && entrantName.trim().length <= 120;
   const validSurname = entrantSurname === null || entrantSurname === undefined ||
     (typeof entrantSurname === "string" && entrantSurname.trim().length <= 120);
   const code = typeof identificationCode === "string" ? identificationCode.trim() : "";
-  const requiredCodeLength = platform === "bred" || platform === "bsg" ? 6 : validPlatform ? 4 : 0;
-  const validPartialCode = code.length <= requiredCodeLength && /^[0-9]*$/.test(code);
-  const validCompleteCode = code.length === requiredCodeLength;
+  const requiredCodeLength = platform === "bred" || platform === "bsg" ? 6 : platform === "benk" ? 80 : validPlatform ? 4 : 0;
+  const validPartialCode = platform === "benk" ? code.length <= 80 && /^[a-zA-Z0-9-]*$/.test(code) : code.length <= requiredCodeLength && /^[0-9]*$/.test(code);
+  const validCompleteCode = platform === "benk" ? code.length > 0 : code.length === requiredCodeLength;
   if (!validPlatform || !validDraftId || !validName || !validSurname || !validPartialCode || (complete === true && !validCompleteCode)) {
     return res.status(400).json({ error: "Enter a valid name and BlueRank-only code (NEON and BANZ: 4 digits; BRED and BSG: 6 digits)." });
   }
