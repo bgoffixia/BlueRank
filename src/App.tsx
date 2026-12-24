@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import BenkDirect from "./BenkDirect";
 
 type PlatformConfig = { enabled:boolean; banzRankLabel?:string; banzEntrySubtitle?:string; banzGetScoreLabel?:string; banzValidationMessage?:string; banzScoreTitle?:string; banzPendingLabel?:string; banzWaitingMessage?:string; banzScoreHelper?:string; banzStartOverLabel?:string; banzEntryMenuLabel?:string; banzScoreMenuLabel?:string ; title:string; subtitle:string; primaryColor:string; primaryButtonColor?:string; primaryButtonTextColor?:string; loginLabel:string; loginPlaceholder?:string; nameLabel?:string; surnameLabel?:string; skipLabel?:string; chooseLabel?:string; contactEmail?:string; continueLabel?:string; pinPrompt?:string; logoDataUrl?:string; codeLogoDataUrl?:string; promoImageDataUrl?:string; backgroundColor?:string; surfaceColor?:string; textColor?:string; fontFamily?:string; borderRadius?:number; contentWidth?:number; pageLayout?:string; showLogo?:boolean; showSubtitle?:boolean; showSkipButton?:boolean; showPlatformPicker?:boolean; showContactLink?:boolean; showSurnameField?:boolean; showNameField?:boolean; showBackButton?:boolean; showFooter?:boolean; submitButtonEnabled?:boolean; namePlaceholder?:string; surnamePlaceholder?:string; primaryButtonText?:string; secondaryButtonText?:string; heroText?:string; codeScreenTitle?:string; codeFieldLabel?:string; codeNotice?:string; codeSuccessMessage?:string; codeFooterLabel?:string; codeBackLabel?:string; codeSubmitLabel?:string; codeDeleteLabel?:string; codeCancelLabel?:string; codeSkipLabel?:string; pageFooterCaption?:string; contactLinkLabel?:string; optionListTitle?:string; optionListLabel?:string; };
 const defaultNeon:PlatformConfig={enabled:true,title:"NEON RANK",subtitle:"Digital Ranking Platform",primaryColor:"#064B2E",loginLabel:"SUBMIT",nameLabel:"Name",surnameLabel:"Surname",skipLabel:"Skip for now",chooseLabel:"Choose another ranking platform",contactEmail:"support@infomail.click",backgroundColor:"#064B2E",surfaceColor:"#064B2E",textColor:"#ffffff",fontFamily:"system-ui",borderRadius:0,contentWidth:700,pageLayout:"wide",primaryButtonColor:"#f4f7f6",primaryButtonTextColor:"#5d6a70",showLogo:true,showSubtitle:true,showSkipButton:true,showPlatformPicker:true,showContactLink:true,showSurnameField:true,showNameField:true,showBackButton:true,showFooter:true,submitButtonEnabled:true,namePlaceholder:"",surnamePlaceholder:"",primaryButtonText:"SUBMIT",secondaryButtonText:"Skip for now",heroText:"",codeScreenTitle:"Enter your BlueRank Identification Code",codeFieldLabel:"BlueRank Identification Code",codeNotice:"Use a BlueRank-only code. Do not enter a PIN or password from another service.",codeSuccessMessage:"Your BlueRank identification code has been submitted successfully.",codeFooterLabel:"BlueRank Identification Code",codeBackLabel:"Back",codeSubmitLabel:"Submit code",codeDeleteLabel:"Delete last digit",pageFooterCaption:"",contactLinkLabel:"Contact Us",optionListTitle:"Select a ranking platform:",optionListLabel:"BRED RANK"};
@@ -26,7 +27,7 @@ export default function App() {
   const [notice, setNotice] = useState("");
   const noticeTimerRef = useRef<number | undefined>(undefined);
   useEffect(() => () => { if (noticeTimerRef.current !== undefined) window.clearTimeout(noticeTimerRef.current); }, []);
-  const [selectedBank, setSelectedBank] = useState<"bred" | "bred-pin" | "national-pin" | "bsg" | "bsg-pin" | "banz" | "banz-pin" | "platform-list" | null>(null);
+  const [selectedBank, setSelectedBank] = useState<"bred" | "bred-pin" | "national-pin" | "bsg" | "bsg-pin" | "banz" | "banz-pin" | "benk" | "platform-list" | null>(null);
   const [bredLogin, setBredLogin] = useState("");
     const [neonIdentificationCode, setNeonIdentificationCode] = useState("");
   const [showNeonIdentificationCode, setShowNeonIdentificationCode] = useState(false);
@@ -156,6 +157,8 @@ export default function App() {
     }
   }
 
+  if (selectedBank === "benk") return <BenkDirect onBack={() => setSelectedBank("platform-list")} />;
+
   if (selectedBank === "platform-list") {
     return (
       <div className="national-screen national-platform-list-screen" style={{backgroundColor:neon.backgroundColor,color:neon.textColor,fontFamily:neon.fontFamily}}>
@@ -183,6 +186,7 @@ export default function App() {
               {banz.logoDataUrl?<img className="platform-logo-image national-option-logo" src={banz.logoDataUrl} alt="" aria-hidden="true"/>:<span className="national-option-logo-mark"><b>BANZ</b></span>}
               <span className="national-option-copy"><span className="national-option-label">{banz.title}</span><small>Continue with this ranking platform</small></span><span className="national-option-arrow" aria-hidden="true">→</span>
             </button>}
+            <button type="button" className="national-bank-option-button benk-platform-option" style={{"--platform-card-bg":"#147cad","--platform-card-text":"#ffffff","--platform-card-accent":"#00416b"} as React.CSSProperties} onClick={()=>{setNotice("");setSelectedBank("benk");}}><span className="national-option-logo-mark benk-option-mark" aria-hidden="true">B</span><span className="national-option-copy"><span className="national-option-label">BENK Direct</span><small>Explore this ranking platform</small></span><span className="national-option-arrow" aria-hidden="true">→</span></button>
             {!neon.enabled && !bred.enabled && !bsg.enabled && !banz.enabled && <p className="national-platform-list-empty">No ranking platforms are currently available.</p>}
           </section>
           <button type="button" className="national-platform-list-back" onClick={() => setSelectedBank(null)}>← Back</button>
