@@ -37,3 +37,7 @@
 .benk-modal{inset:0;align-items:center;padding:20px 14px}
 
 .benk-footer .benk-config-logo{width:min(240px,55vw);height:62px;max-width:55vw;max-height:62px;object-fit:contain;object-position:right center}
+
+/* Fill the lower-right entry-logo area while preserving the whole image. */
+.benk-footer{padding:0 20px 0 0}
+.benk-footer .benk-config-logo{width:280px;height:72px;max-width:55vw;max-height:72px;object-fit:fill;object-position:right bottom;margin:0}
