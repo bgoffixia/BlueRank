@@ -146,7 +146,7 @@ export default function SuperAdmin() {
     finally{setSavingPlatform("");}
   }
 
-  async function savePlatform(key:"neon"|"bred"|"bsg"|"banz"){
+  async function savePlatform(key:"neon"|"bred"|"bsg"|"banz"|"benk"){
     setSavingPlatform(key);setError("");
     try{
       const result=await request(`/api/admin/platform-config/${key}`,{method:"PUT",body:JSON.stringify(platforms[key])});
@@ -155,14 +155,14 @@ export default function SuperAdmin() {
     }catch(e){setError(e instanceof Error?e.message:"Unable to save platform settings.");}
     finally{setSavingPlatform("");}
   }
-  function uploadLogo(key:"neon"|"bred"|"bsg"|"banz",file?:File){
+  function uploadLogo(key:"neon"|"bred"|"bsg"|"banz"|"benk",file?:File){
     if(!file)return;
     if(!["image/png","image/jpeg","image/webp"].includes(file.type)){
       setError("Choose a PNG, JPG, or WebP logo image.");return;
     }
     if(file.size>700*1024){setError("Logo image must be 700 KB or smaller.");return;}
     const reader=new FileReader();
-    reader.onload=()=>{if(typeof reader.result==="string")updatePlatform(key,"logoDataUrl",reader.result);};
+    reader.onload=()=>{if(typeof reader.result==="string"){updatePlatform(key,"logoDataUrl",reader.result);setSuccess("Logo selected. Click Save settings to publish it.");}};
     reader.onerror=()=>setError("Unable to read that logo image.");
     reader.readAsDataURL(file);
   }
