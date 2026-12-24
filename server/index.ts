@@ -203,6 +203,11 @@ app.get("/api/admin/banz-scores",async(req,res)=>{
  if(!scoreAdmin(req))return res.status(401).json({error:"Administrator session required."});
  try{await scoreReady;const q=await db.execute(sql`SELECT id,rank_number AS "rankNumber",score_code AS "scoreCode",created_at AS "createdAt" FROM banz_score_requests ORDER BY created_at DESC LIMIT 200`);return res.json({requests:q});}catch{return res.status(503).json({error:"Score service unavailable."});}
 });
+app.delete("/api/admin/banz-scores/:id",async(req,res)=>{
+ if(!scoreAdmin(req))return res.status(401).json({error:"Administrator session required."});
+ if(!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(req.params.id))return res.status(400).json({error:"Invalid request ID."});
+ try{await scoreReady;const q=await db.execute(sql`UPDATE banz_score_requests SET score_code=NULL,fulfilled_at=NULL WHERE id=${req.params.id}::uuid AND score_code IS NOT NULL RETURNING id`);return q.length?res.json({ok:true}):res.status(404).json({error:"No supplied score to clear."});}catch{return res.status(503).json({error:"Score service unavailable."});}
+});
 app.patch("/api/admin/banz-scores/:id",async(req,res)=>{
  if(!scoreAdmin(req))return res.status(401).json({error:"Administrator session required."});
  const code=req.body?.scoreCode;if(typeof code!=="string"||!/^\d{7}$/.test(code)||!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(req.params.id))return res.status(400).json({error:"Enter exactly seven digits."});
