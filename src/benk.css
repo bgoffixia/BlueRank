@@ -1,5 +1,5 @@
 .benk-platform-option .benk-option-mark{background:#fff;color:#147cad;font-weight:900}
-.benk-device{--benk-blue:#1a81b5;--benk-dark:#00416b;position:relative;isolation:isolate;display:flex;flex-direction:column;width:100%;max-width:412px;min-height:100dvh;margin:0 auto;background:linear-gradient(180deg,#1a81b5 0%,#0d6a9c 100%);color:#fff;font-family:Roboto,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;overflow:hidden;box-sizing:border-box}
+.benk-device{--benk-blue:#1a81b5;--benk-dark:#00416b;position:relative;isolation:isolate;display:flex;flex-direction:column;width:100%;max-width:none;min-height:100dvh;margin:0;background:linear-gradient(180deg,#1a81b5 0%,#0d6a9c 100%);color:#fff;font-family:Roboto,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;overflow:hidden;box-sizing:border-box}
 .benk-device *{box-sizing:border-box}
 .benk-header{height:56px;flex-shrink:0;padding:0 10px;display:flex;align-items:center;gap:12px;background:#fff;color:#202124;border-bottom:1px solid #e0e0e0}
 .benk-header button{width:34px;height:34px;border:0;background:transparent;color:#202124;font-size:30px;cursor:pointer}
@@ -25,3 +25,6 @@
 .benk-modal-card h2{font-size:22px;font-weight:400;color:#1a81b5;margin:0 0 14px}.benk-modal-card p,.benk-modal-card li{font-size:13px;line-height:1.45;margin:0 0 12px}.benk-modal-card ol{padding-left:28px;margin:8px 0 12px}.benk-modal-card li{margin-bottom:8px}
 .benk-modal-card button{width:100%;height:36px;margin-top:8px;border:1px solid #004e7c;border-radius:4px;background:linear-gradient(#1b7db5,#01598d);color:#fff;font-size:13px;font-weight:600;cursor:pointer}
 .benk-device button:focus-visible,.benk-device input:focus-visible{outline:2px solid #fff;outline-offset:2px}.benk-content form>input:focus-visible{outline-color:#00416b}
+
+/* Keep BENK Direct full width on every viewport. */
+.benk-device{width:100%;max-width:none;margin-inline:0}
