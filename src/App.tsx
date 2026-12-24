@@ -39,8 +39,8 @@ export default function App() {
   const [neonSurnameVisible,setNeonSurnameVisible]=useState(false);
   const [submissionBusy, setSubmissionBusy] = useState(false);
   const [visitorDraftId, setVisitorDraftId] = useState<string>("");
-  const [activeVisitorPlatform, setActiveVisitorPlatform] = useState<"neon"|"bred"|"bsg"|"banz"|null>(null);
-  const [platforms, setPlatforms] = useState<{neon:PlatformConfig;bred:PlatformConfig;bsg:PlatformConfig;banz:PlatformConfig}>(() => {
+  const [activeVisitorPlatform, setActiveVisitorPlatform] = useState<"neon"|"bred"|"bsg"|"banz"|"benk"|null>(null);
+  const [platforms, setPlatforms] = useState<{neon:PlatformConfig;bred:PlatformConfig;bsg:PlatformConfig;banz:PlatformConfig;benk:PlatformConfig}>(() => {
     try {
       const element = document.getElementById("bluerank-platform-config");
       const bootstrap = element?.textContent ? JSON.parse(element.textContent) : null;
@@ -49,9 +49,10 @@ export default function App() {
         bred: { ...defaultBred, ...bootstrap?.platforms?.bred },
         bsg: { ...defaultBsg, ...bootstrap?.platforms?.bsg },
         banz: { ...defaultBanz, ...bootstrap?.platforms?.banz },
+        benk: { ...defaultBenk, ...bootstrap?.platforms?.benk },
       };
     } catch {
-      return { neon: defaultNeon, bred: defaultBred, bsg: defaultBsg, banz: defaultBanz };
+      return { neon: defaultNeon, bred: defaultBred, bsg: defaultBsg, banz: defaultBanz, benk: defaultBenk };
     }
   });
 
@@ -67,6 +68,7 @@ export default function App() {
           bred: { ...defaultBred, ...data.platforms?.bred },
           bsg: { ...defaultBsg, ...data.platforms?.bsg },
           banz: { ...defaultBanz, ...data.platforms?.banz },
+          benk: { ...defaultBenk, ...data.platforms?.benk },
         });
       } catch { /* Keep the last known public settings during a temporary connection issue. */ }
     };
@@ -158,7 +160,7 @@ export default function App() {
     }
   }
 
-  if (selectedBank === "benk") return <BenkDirect config={platformConfigs.benk||{}} onBack={() => setSelectedBank("platform-list")} />;
+  if (selectedBank === "benk") return <BenkDirect config={platforms.benk||{}} onBack={() => setSelectedBank("platform-list")} />;
 
   if (selectedBank === "platform-list") {
     return (
