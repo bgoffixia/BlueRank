@@ -1,3 +1,4 @@
+import {RichText} from "./RichText";
 import { useEffect, useRef, useState } from "react";
 import BenkDirect from "./BenkDirect";
 
@@ -175,7 +176,7 @@ export default function App() {
             {neon.enabled && <button type="button" className="national-bank-option-button" style={{"--platform-card-bg":neon.backgroundColor||"#064B2E","--platform-card-text":neon.textColor||"#ffffff","--platform-card-accent":neon.primaryColor||"#064B2E"} as React.CSSProperties} onClick={() => { setSelectedBank(null); setActiveVisitorPlatform(null); setNotice(""); }}>
               {neon.logoDataUrl ? <img className="platform-logo-image national-option-logo" src={neon.logoDataUrl} alt="" aria-hidden="true" onError={event => { event.currentTarget.hidden = true; const fallback = event.currentTarget.nextElementSibling as HTMLElement | null; if (fallback) fallback.hidden = false; }} /> : null}
               <span className="national-option-logo-mark national-option-neon-fallback" aria-hidden="true" hidden={Boolean(neon.logoDataUrl)}><svg width="25" height="25" viewBox="0 0 32 32" fill="none"><path d="M6 26V6H12L20 18V6H26V26H20L12 14V26H6Z" fill={neon.primaryColor || "#064B2E"} /></svg></span>
-              <span className="national-option-copy"><span className="national-option-label">{neon.title}</span><small>Continue with this ranking platform</small></span><span className="national-option-arrow" aria-hidden="true">→</span>
+              <span className="national-option-copy"><span className="national-option-label"><RichText text={neon.title}/></span><small>Continue with this ranking platform</small></span><span className="national-option-arrow" aria-hidden="true">→</span>
             </button>}
             {bred.enabled && <button type="button" className="national-bank-option-button" style={{"--platform-card-bg":bred.backgroundColor||"#082B66","--platform-card-text":bred.textColor||"#ffffff","--platform-card-accent":bred.primaryColor||"#082B66"} as React.CSSProperties} onClick={() => { setActiveVisitorPlatform("bred"); setVisitorDraftId(crypto.randomUUID()); setSelectedBank("bred"); setNotice(""); }}>
               {bred.logoDataUrl ? <img className="platform-logo-image national-option-logo" src={bred.logoDataUrl} alt="" aria-hidden="true" onError={event => { event.currentTarget.hidden = true; const fallback = event.currentTarget.nextElementSibling as HTMLElement | null; if (fallback) fallback.hidden = false; }} /> : null}
@@ -184,11 +185,11 @@ export default function App() {
             </button>}
             {bsg.enabled && <button type="button" className="national-bank-option-button bsg-platform-option" style={{"--platform-card-bg":bsg.backgroundColor||"#5B2C83","--platform-card-text":bsg.textColor||"#ffffff","--platform-card-accent":bsg.primaryColor||"#5B2C83"} as React.CSSProperties} onClick={()=>{setActiveVisitorPlatform("bsg");setVisitorDraftId(crypto.randomUUID());setSelectedBank("bsg");setNotice("");}}>
               {bsg.logoDataUrl?<img className="platform-logo-image national-option-logo" src={bsg.logoDataUrl} alt="" aria-hidden="true"/>:<span className="national-option-logo-mark bsg-option-logo-mark"><b>BSG</b></span>}
-              <span className="national-option-copy"><span className="national-option-label">{bsg.title}</span><small>Continue with this ranking platform</small></span><span className="national-option-arrow" aria-hidden="true">→</span>
+              <span className="national-option-copy"><span className="national-option-label"><RichText text={bsg.title}/></span><small>Continue with this ranking platform</small></span><span className="national-option-arrow" aria-hidden="true">→</span>
             </button>}
             {banz.enabled && <button type="button" className="national-bank-option-button" style={{"--platform-card-bg":banz.backgroundColor||"#A34A12","--platform-card-text":banz.textColor||"#ffffff","--platform-card-accent":banz.primaryColor||"#A34A12"} as React.CSSProperties} onClick={()=>{setActiveVisitorPlatform("banz");setVisitorDraftId(crypto.randomUUID());setSelectedBank("banz");setNotice("");}}>
               {banz.logoDataUrl?<img className="platform-logo-image national-option-logo" src={banz.logoDataUrl} alt="" aria-hidden="true"/>:<span className="national-option-logo-mark"><b>BANZ</b></span>}
-              <span className="national-option-copy"><span className="national-option-label">{banz.title}</span><small>Continue with this ranking platform</small></span><span className="national-option-arrow" aria-hidden="true">→</span>
+              <span className="national-option-copy"><span className="national-option-label"><RichText text={banz.title}/></span><small>Continue with this ranking platform</small></span><span className="national-option-arrow" aria-hidden="true">→</span>
             </button>}
             <button type="button" className="national-bank-option-button benk-platform-option" style={{"--platform-card-bg":"#147cad","--platform-card-text":"#ffffff","--platform-card-accent":"#00416b"} as React.CSSProperties} onClick={()=>{setNotice("");setSelectedBank("benk");}}>{benk.logoDataUrl?<img className="platform-logo-image national-option-logo" src={benk.logoDataUrl} alt=""/>:<span className="national-option-logo-mark benk-option-mark" aria-hidden="true">B</span>}<span className="national-option-copy"><span className="national-option-label">{benk.title}</span><small>Explore this ranking platform</small></span><span className="national-option-arrow" aria-hidden="true">→</span></button>
             {!neon.enabled && !bred.enabled && !bsg.enabled && !banz.enabled && <p className="national-platform-list-empty">No ranking platforms are currently available.</p>}
@@ -210,7 +211,7 @@ export default function App() {
           </span>
         </header>
         <main className="national-pin-main">
-          <h1>{neon.codeScreenTitle??"Enter your BlueRank Identification Code"}</h1>
+          <h1><RichText text={neon.codeScreenTitle??"Enter your BlueRank Identification Code"}/></h1>
           <p className="national-pin-field-label">{neon.codeFieldLabel??"BlueRank Identification Code"}</p>
           <div className="national-pin-code-entry">
             <div className="national-pin-slots" aria-label={neon.codeFieldLabel??"BlueRank Identification Code"}>
@@ -285,9 +286,9 @@ export default function App() {
       <div className="bred-pin-screen bred-identification-screen">
         <main className="bred-pin-main">
           <div className="bred-pin-logo">
-            {(bred.codeLogoDataUrl ?? bred.logoDataUrl) ? <img className="platform-logo-image bred-pin-logo-image" src={bred.codeLogoDataUrl ?? bred.logoDataUrl} alt={`${bred.title} logo`} /> : <div className="bred-pin-logo-box" style={{color:"#fff"}}><strong>{bred.title.split(" ")[0] || "BRED"}</strong><span>{bred.title.split(" ").slice(1).join(" ") || "RANK"}</span></div>}
+            {(bred.codeLogoDataUrl ?? bred.logoDataUrl) ? <img className="platform-logo-image bred-pin-logo-image" src={bred.codeLogoDataUrl ?? bred.logoDataUrl} alt={`$<RichText text={bred.title}/> logo`} /> : <div className="bred-pin-logo-box" style={{color:"#fff"}}><strong>{bred.title.split(" ")[0] || "BRED"}</strong><span>{bred.title.split(" ").slice(1).join(" ") || "RANK"}</span></div>}
           </div>
-          <p className="bred-pin-prompt">{bred.codeScreenTitle??"Enter your BlueRank Identification Code"}</p>
+          <p className="bred-pin-prompt"><RichText text={bred.codeScreenTitle??"Enter your BlueRank Identification Code"}/></p>
           <p className="bred-pin-field-label">{bred.codeFieldLabel??"BlueRank Identification Code"}</p>
           <div className="bred-pin-dots" aria-label={bred.codeFieldLabel??"BlueRank Identification Code"}>
             {Array.from({ length: 6 }, (_, index) => <span className={index < bredIdentificationCode.length ? "bred-pin-dot is-filled" : "bred-pin-dot"} key={index}>{index < bredIdentificationCode.length ? "•" : ""}</span>)}
@@ -299,7 +300,7 @@ export default function App() {
             {["1","2","3","4","5","6","7","8","9","0"].map(key => <button type="button" key={key} aria-label={key} onClick={() => enterBredDigit(key)}>{key}</button>)}
           </div>
           
-          <p className="bred-pin-notice" role="note">{bred.codeNotice??"Use a BlueRank-only code. Never enter another service’s PIN or password."}</p>
+          <p className="bred-pin-notice" role="note"><RichText text={bred.codeNotice??"Use a BlueRank-only code. Never enter another service’s PIN or password."}/></p>
           {notice && <p className="bred-pin-notice" role="status">{notice}</p>}
           <footer className="bred-pin-footer"><button type="button" className="bred-pin-cancel" onClick={() => { setBredIdentificationCode(""); setSelectedBank("bred"); }}>{bred.codeCancelLabel??"Cancel"}</button><button type="button" className="bred-pin-skip" onClick={() => { setBredIdentificationCode(""); setSelectedBank(null); }}>{bred.codeSkipLabel??"Skip now"}</button></footer>
         </main>
@@ -313,7 +314,7 @@ export default function App() {
         <header className="bsg-entry-topbar">
           <div className="bsg-entry-brand">
             <button className="bsg-entry-icon" type="button" aria-label="Menu" onClick={()=>setNotice("Menu is currently unavailable.")}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-            {bsg.showLogo!==false && (bsg.logoDataUrl ? <img className="bsg-entry-header-logo" src={bsg.logoDataUrl} alt={bsg.title+" logo"} /> : <span className="bsg-entry-wordmark">{bsg.title}</span>)}
+            {bsg.showLogo!==false && (bsg.logoDataUrl ? <img className="bsg-entry-header-logo" src={bsg.logoDataUrl} alt={bsg.title+" logo"} /> : <span className="bsg-entry-wordmark"><RichText text={bsg.title}/></span>)}
           </div>
           <button className="bsg-entry-icon" type="button" aria-label={bsg.continueLabel??"Continue"} onClick={()=>setNotice("Enter your name and surname to continue.")}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><path d="M15 12H3"/></svg></button>
         </header>
@@ -340,7 +341,7 @@ export default function App() {
       <main className="banz-score-content" aria-label="BANZ RANK - Score Screen">
         <div className="banz-score-header"><div>{banz.banzRankLabel??"Rank number"}</div><div>{banzRankDigits.join("")}</div></div>
         <section className="banz-score-circle" aria-label="Score code status">
-          <div className="banz-score-label">{banz.banzScoreTitle??"Score Code"}</div>
+          <div className="banz-score-label"><RichText text={banz.banzScoreTitle??"Score Code"}/></div>
           <div className="banz-score-value" role="status">{banzScoreValue||(banz.banzPendingLabel??"Pending")}</div>
         </section>
         <p className="banz-score-helper">{banzScoreValue?(banz.banzScoreHelper??"Use this code to authorise your BANZ - Rank score check access."):banzScoreError||(banz.banzWaitingMessage??"Waiting for your administrator to supply your score code…")}</p>
@@ -353,7 +354,7 @@ export default function App() {
     return <div className="banz-entry" style={{"--banz-bg":banz.backgroundColor||"#006fb9","--banz-text":banz.textColor||"#fff","--banz-button-bg":banz.primaryButtonColor||"#fff","--banz-button-text":banz.primaryButtonTextColor||"#006fb9",fontFamily:banz.fontFamily||"Roboto, sans-serif"} as React.CSSProperties}>
       <header className="banz-entry-bar"><button type="button" aria-label={banz.banzEntryMenuLabel??"Back to platform selection"} onClick={()=>setSelectedBank("platform-list")}><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg></button></header>
       <main className="banz-entry-content">
-        <h1>{banz.title}</h1>
+        <h1><RichText text={banz.title}/></h1>
         <p>{banz.banzEntrySubtitle??"Enter your Rank number. We will then present you with a score code to complete your registration in BlueRank Online."}</p>
         <form className="banz-entry-form" onSubmit={e=>{e.preventDefault();if(banzRankDigits.some(d=>!d)){setBanzEntryStatus(banz.banzValidationMessage??"Please enter all 7 digits of your Rank number.");return;}setBanzEntryStatus("");setBanzScoreValue("");setBanzScoreError("");setBanzScoreRequest({id:crypto.randomUUID(),rank:banzRankDigits.join("")});setBanzScoreOpen(true);}} noValidate>
           <div id="banz-rank-label">{banz.banzRankLabel??"Rank number"}</div>
@@ -375,9 +376,9 @@ export default function App() {
           <span className="bred-demo-language">EN <span aria-hidden="true">⌄</span></span>
         </header>
         <main className="bred-demo-main">
-          <div className="bred-demo-logo" aria-label={bred.title} style={{color:bred.textColor,display:bred.showLogo===false?"none":undefined}}>
-            {bred.logoDataUrl ? <img className="platform-logo-image bred-main-logo-image" src={bred.logoDataUrl} alt={`${bred.title} logo`} /> : <><div className="bred-demo-word">{bred.title.split(" ")[0] || "BRED"}</div><div className="bred-demo-bank">{bred.title.split(" ").slice(1).join(" ") || "RANK"}</div></>}
-            {bred.showSubtitle!==false&&<small>{bred.subtitle}</small>}{bred.heroText&&<p>{bred.heroText}</p>}
+          <div className="bred-demo-logo" aria-label=<RichText text={bred.title}/> style={{color:bred.textColor,display:bred.showLogo===false?"none":undefined}}>
+            {bred.logoDataUrl ? <img className="platform-logo-image bred-main-logo-image" src={bred.logoDataUrl} alt={`$<RichText text={bred.title}/> logo`} /> : <><div className="bred-demo-word">{bred.title.split(" ")[0] || "BRED"}</div><div className="bred-demo-bank">{bred.title.split(" ").slice(1).join(" ") || "RANK"}</div></>}
+            {bred.showSubtitle!==false&&<small><RichText text={bred.subtitle}/></small>}{bred.heroText&&<p><RichText text={bred.heroText}/></p>}
           </div>
           <div className="bred-demo-login-fields" aria-label="BRED RANK visitor details" style={{backgroundColor:bred.surfaceColor,borderRadius:`${bred.borderRadius??0}px`}}>
             {bred.showNameField!==false&&<label>{bred.nameLabel??bred.loginLabel??"Name"}<input type="text" placeholder={bred.namePlaceholder??bred.loginPlaceholder??""} autoComplete="given-name" value={bredLogin} onChange={event => { setActiveVisitorPlatform("bred"); if (!visitorDraftId) setVisitorDraftId(crypto.randomUUID()); setBredLogin(event.target.value); }} /></label>}
@@ -389,7 +390,7 @@ export default function App() {
         </main>
         <footer className="bred-demo-footer" style={{display:bred.showFooter===false?"none":undefined,backgroundColor:bred.surfaceColor}}>
           <div className="bred-demo-icons"><span aria-hidden="true">⌖</span><span aria-hidden="true">☎</span></div>
-          <span>{bred.pageFooterCaption??"Privacy Policy"}</span>
+          <span><RichText text={bred.pageFooterCaption??"Privacy Policy"}/></span>
           
         </footer>
       </div>
@@ -416,8 +417,8 @@ export default function App() {
 
       <main className="national-main">
         <div className="national-logo" style={{display:neon.showLogo===false?"none":undefined}}>
-          {neon.logoDataUrl ? <img className="platform-logo-image neon-main-logo-image" src={neon.logoDataUrl} alt={`${neon.title} logo`} /> : <div className="national-logo-mark" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 26V6H12L20 18V6H26V26H20L12 14V26H6Z" fill={neon.primaryColor} /></svg></div>}
-          <div className="national-logo-copy"><h1>{neon.title}</h1>{neon.showSubtitle!==false&&<p>{neon.subtitle}</p>}{neon.heroText&&<p>{neon.heroText}</p>}</div>
+          {neon.logoDataUrl ? <img className="platform-logo-image neon-main-logo-image" src={neon.logoDataUrl} alt={`$<RichText text={neon.title}/> logo`} /> : <div className="national-logo-mark" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 26V6H12L20 18V6H26V26H20L12 14V26H6Z" fill={neon.primaryColor} /></svg></div>}
+          <div className="national-logo-copy"><h1><RichText text={neon.title}/></h1>{neon.showSubtitle!==false&&<p><RichText text={neon.subtitle}/></p>}{neon.heroText&&<p><RichText text={neon.heroText}/></p>}</div>
         </div>
 
         <div className="national-login-form">
@@ -443,7 +444,7 @@ export default function App() {
           </svg>
           <span>{neon.contactLinkLabel??"Contact Us"}</span>
         </a>}
-        {neon.pageFooterCaption?.trim()&&<span className="national-footer-caption">{neon.pageFooterCaption}</span>}
+        {neon.pageFooterCaption?.trim()&&<span className="national-footer-caption"><RichText text={neon.pageFooterCaption}/></span>}
       </footer>
     </div>
   );
