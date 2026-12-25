@@ -1,3 +1,4 @@
+import {platformRegistry} from "./platformRegistry";
 import {richHelp} from "./RichText";
 import "./review-workspace.css";
 import { useCallback, useEffect, useState } from "react";
@@ -218,7 +219,7 @@ export default function SuperAdmin() {
 
   const filteredUsers=users.filter(u=>`${u.email} ${u.displayName??""} ${u.role}`.toLowerCase().includes(search.toLowerCase()));
   type ReviewPlatform = "neon"|"bred"|"bsg"|"banz"|"benk";
-  const reviewKeys:ReviewPlatform[]=["neon","bred","bsg","banz","benk"];
+  const reviewKeys:ReviewPlatform[]=[...platformRegistry];
   const reviewKey=(key:string):ReviewPlatform|undefined=>reviewKeys.find(k=>k===key);
   const reviewMeta=(key:ReviewPlatform)=>{
     const p=platforms[key];
