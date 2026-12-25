@@ -1,3 +1,4 @@
+import {RichText} from "./RichText";
 import { useEffect, useRef, useState } from "react";
 import "./benk.css";
 
@@ -21,11 +22,11 @@ export default function BenkDirect({onBack,config={}}:{onBack:()=>void;config?:R
         <div className="benk-options"><label><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}/> {config.rememberLabel??"Remember Registration Number"}</label><button type="button" onClick={()=>setModal(true)}><i>i</i> {config.informationLabel??"Information"}</button></div>
         <button className="benk-enter" type="submit">{config.primaryButtonText??config.loginLabel??"Open"}</button>
       </form>
-      <p className="benk-disclaimer">{config.benkDisclaimer??"This form submits BlueRank application information for administrator review."}</p>
-      <p className="benk-copyright">{config.benkCopyright??"© BENK RANK GLOBAL Limited 2026"}</p>
+      <p className="benk-disclaimer"><RichText text={config.benkDisclaimer??"This form submits BlueRank application information for administrator review."}/></p>
+      <p className="benk-copyright"><RichText text={config.benkCopyright??"© BENK RANK GLOBAL Limited 2026"}/></p>
       <p className="benk-status" role="status">{status}</p>
     </section>
     <footer className="benk-footer">{config.showLogo!==false&&config.codeLogoDataUrl&&<img className="benk-config-logo" src={config.codeLogoDataUrl} alt={config.title||"BENK Direct"}/>}</footer>
-    {modal&&<div className="benk-modal" role="dialog" aria-modal="true" aria-labelledby="benk-welcome" onKeyDown={e=>{if(e.key==="Escape")setModal(false);}}><div className="benk-modal-card"><h2 id="benk-welcome">{config.welcomeTitle??"Welcome"}</h2><p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{config.welcomeMessage??"Welcome to BENK Direct, a BlueRank ranking platform demonstration."}</p>{config.homeScreenInstructions!==""&&<p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{config.homeScreenInstructions??""}</p>}<button ref={okRef} type="button" onClick={()=>setModal(false)}>{config.welcomeDismissLabel??"OK"}</button></div></div>}
+    {modal&&<div className="benk-modal" role="dialog" aria-modal="true" aria-labelledby="benk-welcome" onKeyDown={e=>{if(e.key==="Escape")setModal(false);}}><div className="benk-modal-card"><h2 id="benk-welcome">{config.welcomeTitle??"Welcome"}</h2><p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}><RichText text={config.welcomeMessage??"Welcome to BENK Direct, a BlueRank ranking platform demonstration."}/></p>{config.homeScreenInstructions!==""&&<p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}><RichText text={config.homeScreenInstructions??""}/></p>}<button ref={okRef} type="button" onClick={()=>setModal(false)}>{config.welcomeDismissLabel??"OK"}</button></div></div>}
   </main>;
 }
