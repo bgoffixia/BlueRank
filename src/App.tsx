@@ -1,3 +1,4 @@
+import {visualCSS} from "./scopedVisual";
 import {RichText} from "./RichText";
 import { useEffect, useRef, useState } from "react";
 import BenkDirect from "./BenkDirect";
@@ -59,19 +60,10 @@ export default function App() {
   });
 
   useEffect(()=>{
-    const key=selectedBank==="bred-pin"?"bred":selectedBank==="bsg-pin"?"bsg":selectedBank==="banz-pin"?"banz":selectedBank==="national-pin"||selectedBank===null||selectedBank==="platform-list"?"neon":selectedBank;
-    const c=platforms[key];
     const style=document.createElement("style");style.dataset.blueRankVisual="true";
-    const roots=[".national-screen",".national-pin-screen",".bred-pin-screen",".bsg-entry-screen",".banz-entry",".benk-page"];
-    const rules:string[]=[];
-    const put=(selector:string,prop:string,v:unknown,min:number,max:number,unit="px")=>{if(typeof v==="number"&&Number.isFinite(v)&&v>=min&&v<=max)rules.push(roots.map(r=>r+" "+selector).join(",")+"{"+prop+":"+v+unit+" !important;}");};
-    put(":is(p,h1,h2,h3,label,small)","font-size",c.uiFontSize,8,100);
-    put(":is(p,h1,h2,h3,label,small)","font-weight",c.uiFontWeight,100,900,"");
-    put("button","font-size",c.uiButtonSize,8,100);put("button","border-radius",c.uiButtonRadius,0,100);put("button","padding",c.uiButtonPadding,0,100);
-    put(":is(main,form)","gap",c.uiSpacing,0,100);put(":is(main,form)","padding",c.uiContentPadding,0,100);
-    if(typeof c.uiPositionX==="number"||typeof c.uiPositionY==="number"){const x=Math.max(-100,Math.min(100,c.uiPositionX||0)),y=Math.max(-100,Math.min(100,c.uiPositionY||0));rules.push(roots.map(r=>r+" main").join(",")+"{translate:"+x+"px "+y+"px !important;}");}
-    style.textContent=rules.join("\\n");document.head.appendChild(style);return()=>style.remove();
-  },[platforms,selectedBank]);
+    style.textContent=Object.entries(platforms).map(([key,config])=>visualCSS(key,config)).join("\\n");
+    document.head.appendChild(style);return()=>style.remove();
+  },[platforms]);
 
   useEffect(() => {
     let active = true;
