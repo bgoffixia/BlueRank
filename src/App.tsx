@@ -1,3 +1,4 @@
+import {itemCSS} from "./VisualPageEditor";
 import {visualCSS} from "./scopedVisual";
 import {RichText} from "./RichText";
 import { useEffect, useRef, useState } from "react";
@@ -30,7 +31,8 @@ export default function App() {
   const [notice, setNotice] = useState("");
   const noticeTimerRef = useRef<number | undefined>(undefined);
   useEffect(() => () => { if (noticeTimerRef.current !== undefined) window.clearTimeout(noticeTimerRef.current); }, []);
-  const [selectedBank, setSelectedBank] = useState<"bred" | "bred-pin" | "national-pin" | "bsg" | "bsg-pin" | "banz" | "banz-pin" | "benk" | "platform-list" | null>(null);
+  const [selectedBank, setSelectedBank] = useState<"bred" | "bred-pin" | "national-pin" | "bsg" | "bsg-pin" | "banz" | "banz-pin" | "benk" | "platform-list" | null>(()=>{const preview=new URLSearchParams(window.location.search).get("visualPreview");const routes:Record<string,"bred"|"bred-pin"|"national-pin"|"bsg"|"bsg-pin"|"banz"|"banz-pin"|"benk"|"platform-list">={"neon:options":"platform-list","neon:entry":"platform-list","neon:identification":"national-pin","bred:options":"platform-list","bred:entry":"bred","bred:identification":"bred-pin","bsg:options":"platform-list","bsg:entry":"bsg","bsg:identification":"bsg-pin","banz:options":"platform-list","banz:entry":"banz","banz:score":"banz-pin","benk:options":"platform-list","benk:entry":"benk"};return preview?routes[preview]??null:null;});
+  useEffect(()=>{const preview=new URLSearchParams(window.location.search).get("visualPreview");if(!preview)return;const [platform,page]=preview.split(":");const config=platforms[platform as keyof typeof platforms];const style=document.createElement("style");style.textContent=itemCSS(config?.visualItems?.[page]);document.head.appendChild(style);return ()=>style.remove();},[platforms]);
   const [bredLogin, setBredLogin] = useState("");
     const [neonIdentificationCode, setNeonIdentificationCode] = useState("");
   const [showNeonIdentificationCode, setShowNeonIdentificationCode] = useState(false);
