@@ -1,8 +1,8 @@
 export const visualPages:Record<string,Record<string,string>>={
-neon:{options:".national-platform-list-screen",entry:".national-screen:not(.national-platform-list-screen)",identification:".national-pin-screen"},
-bred:{options:".national-platform-list-screen .national-bank-option-button",entry:".bred-entry-screen",identification:".bred-pin-screen"},
-bsg:{options:".bsg-platform-option",entry:".bsg-entry-screen",identification:".bsg-identification-screen"},
-banz:{options:".national-platform-list-screen",entry:".banz-entry:not(.banz-score-page)",score:".banz-score-page"},
+neon:{options:".national-platform-list-screen .national-bank-option-button:first-child",entry:".national-screen:not(.national-platform-list-screen)",identification:".national-pin-screen"},
+bred:{options:".national-platform-list-screen .national-bank-option-button",entry:".bred-ranking-entry",identification:".bred-identification-screen"},
+bsg:{options:".bsg-platform-option",entry:".bsg-entry-screen",identification:".bsg-code-screen"},
+banz:{options:".national-platform-list-screen .national-bank-option-button",entry:".banz-entry:not(.banz-score-page)",score:".banz-score-page"},
 benk:{options:".benk-platform-option",entry:".benk-device"}
 };
 export const visualItems:Record<string,string>={title:"h1,h2,h3",labels:"label",inputs:"input",buttons:"button",keypad:".national-pin-keypad,.bred-pin-keypad,.bsg-keypad,.banz-keypad",logo:"img",footer:"footer,.national-footer,.benk-footer",disclaimer:".benk-disclaimer",copyright:".benk-copyright"};
