@@ -36,6 +36,7 @@ const sections = [
   ]}
 ] as const;
 type FieldKind = "text"|"textarea"|"toggle"|"color"|"select"|"number"|"email"|"image";
+const visualFields=[["uiFontSize","Text size (px)"],["uiFontWeight","Text weight (100–900)"],["uiButtonSize","Button text size (px)"],["uiButtonRadius","Button radius (px)"],["uiButtonPadding","Button padding (px)"],["uiSpacing","Content spacing (px)"],["uiPositionX","Horizontal offset (px)"],["uiPositionY","Vertical offset (px)"],["uiContentPadding","Content padding (px)"]] as const;
 const selectOptions: Record<string,string[]> = {fontFamily:["Inter","Arial","Georgia","Verdana","system-ui"],pageLayout:["centered","wide","compact","minimal"]};
 function fieldLabel(key:string){return key.replace(/([A-Z])/g," $1").replace(/^./,s=>s.toUpperCase());}
 export default function Editor() {
@@ -66,6 +67,7 @@ export default function Editor() {
   async function save(){setBusy(true);setError("");setNotice("");try{const data=await request("/api/editor/platform-config/"+platform,{method:"PUT",body:JSON.stringify(configs[platform])});setConfigs(old=>({...old,[platform]:data.config}));setNotice(names[platform]+" settings saved successfully.");}catch(e){setError(e instanceof Error?e.message:"Save failed. Check the fields and try again.");}finally{setBusy(false);}}
   async function signOut(){try{await request("/api/editor/bootstrap-logout",{method:"POST"});}catch{}setSignedIn(false);}
   async function uploadImage(field:string,file?:File){if(!file)return;if(!["image/png","image/jpeg","image/webp"].includes(file.type)){setError("Choose a PNG, JPG or WebP image.");return;}const limit=field==="promoImageDataUrl"?1024*1024:700*1024;if(file.size>limit){setError("The selected image is larger than the allowed size.");return;}const reader=new FileReader();reader.onload=()=>update(field,String(reader.result||""));reader.onerror=()=>setError("The image could not be read.");reader.readAsDataURL(file);}
+  function renderVisual(field:readonly [string,string]){const [name,label]=field;const value=configs[platform]?.[name];return <label className="sa-form-field" key={name}><span>{label}</span><input type="number" min={name.includes("Position")?-100:0} max={name.includes("Position")?100:name.includes("Weight")?900:100} value={value??""} placeholder="Default" onChange={e=>update(name,e.target.value===""?undefined:Number(e.target.value))}/></label>;}
   function renderField(field:readonly [string,string,string]){
     const [name,label,kind]=field as readonly [string,string,FieldKind];const value=configs[platform]?.[name];
     if(kind==="toggle")return <label className="sa-form-toggle" key={name}><span><b>{label}</b><small>{value?"Visible / enabled":"Hidden / disabled"}</small></span><input type="checkbox" checked={value===undefined?defaults[platform][name]!==false:Boolean(value)} onChange={e=>update(name,e.target.checked)}/></label>;
@@ -82,7 +84,7 @@ export default function Editor() {
       <div className="sa-panel-head"><div><span className="sa-config-eyebrow">VISUAL CONFIGURATION</span><h1>Ranking app editor</h1><p>Customize each platform using simple forms. No JSON editing required.</p></div></div>
       <div className="sa-editor-workspace">
         <nav className="sa-config-switcher" aria-label="Platform navigation"><span className="sa-nav-heading">PLATFORMS</span>{platforms.map((p,index)=><button type="button" aria-current={platform===p?"page":undefined} className={platform===p?"active":""} onClick={()=>{setPlatform(p);setSection(0);setError("");setNotice("");}} key={p}><span className="sa-nav-index">0{index+1}</span><span className="sa-nav-copy"><b>{names[p]}</b><small>{descriptions[p]}</small></span><span className="sa-nav-arrow" aria-hidden="true">›</span></button>)}</nav>
-        <div className="sa-editor-content">
+        <div className="sa-editor-content"><section className="sa-settings-card"><h3>Public page layout & typography</h3><p>Applies to text and buttons across this platform. Save to publish. Empty values keep platform defaults.</p><div className="sa-form-grid">{visualFields.map(renderVisual)}</div></section>
           <div className="sa-editor-section-heading"><div><span className="sa-config-eyebrow">EDITING PLATFORM</span><h2>{names[platform]}</h2></div><span className="sa-editor-state">{busy?"SAVING":"EDIT MODE"}</span></div>
           <nav className="sa-settings-tabs" aria-label="Configuration sections">{sections.map((item,index)=><button type="button" key={item.title} className={section===index?"active":""} onClick={()=>setSection(index)}>{item.title}</button>)}</nav>
           <section className="sa-settings-card"><div className="sa-settings-card-head"><div><h3>{sections[section].title}</h3><p>{sections[section].description}</p></div><span>{sections[section].fields.length} SETTINGS</span></div><div className="sa-form-grid">{sections[section].fields.map(field=>renderField(field as readonly [string,string,string]))}</div></section>
