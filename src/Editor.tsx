@@ -1,7 +1,7 @@
 import {visualPages,visualItems,visualProperties} from "./scopedVisual";
 import {platformRegistry} from "./platformRegistry";
 import {richHelp} from "./RichText";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
 type Platform = "neon" | "bred" | "bsg" | "banz" | "benk";
 type Config = Record<string, any>;
@@ -64,6 +64,30 @@ export default function Editor() {
   useEffect(()=>{ void load(); },[]);
   async function signIn(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");try{await request("/api/editor/bootstrap-login",{method:"POST",body:JSON.stringify({accessKey:key})});setKey("");window.history.replaceState({}, "", "/editor");await load();}catch(e){setError(e instanceof Error?e.message:"Sign-in failed.");}finally{setBusy(false);}}
   async function restoreDefaults(){if(!window.confirm("Restore "+names[platform]+" to its original admin configuration? This will replace its current saved settings and remove uploaded images."))return;setBusy(true);setError("");setNotice("");try{const data=await request("/api/editor/platform-config/"+platform,{method:"PUT",body:JSON.stringify(defaults[platform])});setConfigs(old=>({...old,[platform]:{...defaults[platform],...data.config}}));setNotice(names[platform]+" original admin configuration restored.");}catch(e){setError(e instanceof Error?e.message:"Unable to restore the original configuration.");}finally{setBusy(false);}}
+  const appearanceTimers=useRef<Partial<Record<Platform,ReturnType<typeof setTimeout>>>>({});
+  const appearanceQueues=useRef<Partial<Record<Platform,Promise<void>>>>({});
+  function changeAppearance(page:string,item:string,property?:string,raw=""){
+    const target=platform;
+    const scoped={...(configs[target].scopedVisual??{})};
+    const pageConfig={...(scoped[page]??{})};
+    if(!item)delete scoped[page];
+    else {
+      const itemConfig={...(pageConfig[item]??{})};
+      if(property){if(raw==="")delete itemConfig[property];else itemConfig[property]=Number(raw);}
+      pageConfig[item]=itemConfig;scoped[page]=pageConfig;
+    }
+    const next={...configs[target],scopedVisual:scoped};
+    setConfigs(old=>({...old,[target]:next}));
+    setNotice("Saving appearance…");setError("");
+    const previousTimer=appearanceTimers.current[target];if(previousTimer)clearTimeout(previousTimer);
+    appearanceTimers.current[target]=setTimeout(()=>{
+      const previous=appearanceQueues.current[target]??Promise.resolve();
+      const queued=previous.catch(()=>{}).then(async()=>{
+        await request("/api/editor/platform-config/"+target,{method:"PUT",body:JSON.stringify(next)});
+      }).then(()=>{if(appearanceQueues.current[target]===queued)setNotice(names[target]+" appearance saved automatically.");}).catch(e=>{if(appearanceQueues.current[target]===queued)setError(e instanceof Error?e.message:"Appearance auto-save failed.");});
+      appearanceQueues.current[target]=queued;
+    },600);
+  }
   function update(field:string,value:unknown){setConfigs(old=>({...old,[platform]:{...old[platform],[field]:value}}));setNotice("");}
   async function save(){setBusy(true);setError("");setNotice("");try{const data=await request("/api/editor/platform-config/"+platform,{method:"PUT",body:JSON.stringify(configs[platform])});setConfigs(old=>({...old,[platform]:data.config}));setNotice(names[platform]+" settings saved successfully.");}catch(e){setError(e instanceof Error?e.message:"Save failed. Check the fields and try again.");}finally{setBusy(false);}}
   async function signOut(){try{await request("/api/editor/bootstrap-logout",{method:"POST"});}catch{}setSignedIn(false);}
@@ -85,7 +109,7 @@ export default function Editor() {
       <div className="sa-panel-head"><div><span className="sa-config-eyebrow">VISUAL CONFIGURATION</span><h1>Ranking app editor</h1><p>Customize each platform using simple forms. No JSON editing required.</p></div></div>
       <div className="sa-editor-workspace">
         <nav className="sa-config-switcher" aria-label="Platform navigation"><span className="sa-nav-heading">PLATFORMS</span>{platforms.map((p,index)=><button type="button" aria-current={platform===p?"page":undefined} className={platform===p?"active":""} onClick={()=>{setPlatform(p);setSection(0);setError("");setNotice("");}} key={p}><span className="sa-nav-index">0{index+1}</span><span className="sa-nav-copy"><b>{names[p]}</b><small>{descriptions[p]}</small></span><span className="sa-nav-arrow" aria-hidden="true">›</span></button>)}</nav>
-        <div className="sa-editor-content"><section className="sa-settings-card"><h3>Platform, page & item appearance</h3><p>Configure each page and item independently. Save to publish.</p>{Object.keys(visualPages[platform]).map(page=><details key={page}><summary>{fieldLabel(page)} page</summary>{Object.keys(visualItems).map(item=><details key={item}><summary>{fieldLabel(item)}</summary><div className="sa-form-grid">{Object.entries(visualProperties).map(([property,spec])=>{const value=configs[platform]?.scopedVisual?.[page]?.[item]?.[property];return <label className="sa-form-field" key={property}><span>{fieldLabel(property)}</span><input type="number" min={spec.min} max={spec.max} value={value??""} placeholder="Default" onChange={e=>{const raw=e.target.value;setConfigs(old=>{const scoped=old[platform].scopedVisual??{};const pageConfig=scoped[page]??{};const itemConfig={...(pageConfig[item]??{})};if(raw==="")delete itemConfig[property];else itemConfig[property]=Number(raw);return {...old,[platform]:{...old[platform],scopedVisual:{...scoped,[page]:{...pageConfig,[item]:itemConfig}}}};});setNotice("");}}/></label>;})}</div></details>)}</details>)}</section>
+        <div className="sa-editor-content"><section className="sa-settings-card"><h3>Platform, page & item appearance</h3><p>Configure each page and item independently. Appearance changes save automatically.</p>{Object.keys(visualPages[platform]).map(page=><details key={page}><summary>{fieldLabel(page)} page</summary><button type="button" className="sa-text-button" onClick={()=>{if(window.confirm("Restore visual defaults for "+names[platform]+" – "+fieldLabel(page)+" page only?"))changeAppearance(page,"");}}>Restore this page’s visual defaults</button>{Object.keys(visualItems).map(item=><details key={item}><summary>{fieldLabel(item)}</summary><div className="sa-form-grid">{Object.entries(visualProperties).map(([property,spec])=>{const value=configs[platform]?.scopedVisual?.[page]?.[item]?.[property];return <label className="sa-form-field" key={property}><span>{fieldLabel(property)}</span><input type="number" min={spec.min} max={spec.max} value={value??""} placeholder="Default" onChange={e=>changeAppearance(page,item,property,e.target.value)}/></label>;})}</div></details>)}</details>)}</section>
           <div className="sa-editor-section-heading"><div><span className="sa-config-eyebrow">EDITING PLATFORM</span><h2>{names[platform]}</h2></div><span className="sa-editor-state">{busy?"SAVING":"EDIT MODE"}</span></div>
           <nav className="sa-settings-tabs" aria-label="Configuration sections">{sections.map((item,index)=><button type="button" key={item.title} className={section===index?"active":""} onClick={()=>setSection(index)}>{item.title}</button>)}</nav>
           <section className="sa-settings-card"><div className="sa-settings-card-head"><div><h3>{sections[section].title}</h3><p>{sections[section].description}</p></div><span>{sections[section].fields.length} SETTINGS</span></div><div className="sa-form-grid">{sections[section].fields.map(field=>renderField(field as readonly [string,string,string]))}</div></section>
